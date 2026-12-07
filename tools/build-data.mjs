@@ -125,26 +125,90 @@ await writeFile(join(OUT, 'dyes.json'), JSON.stringify({ ...meta, dyes: dyes.sor
 console.log(`物品 ${Object.keys(items).length} 筆、染劑 ${dyes.length} 種 → public/data/`);
 
 // ── NPC 商店位置 ──
-// shops.json:places[i] = [NPC 名稱, 稱號, 地圖 Id, x, y](遊戲內地圖座標);items[物品] = [places 索引…]
+// shops.json:
+//   places[i] = [NPC 名稱, 稱號, 地圖 Id, x, y](遊戲內地圖座標)
+//   items[物品] = [places 索引…](用 gil 買)
+//   ex[物品] = [[[兌換用的物品, 數量]…], [places 索引…]]…(SpecialShop 兌換)
+//   cur[物品] = [名稱, 圖示](兌換用的貨幣、票據等)
+//   craft[物品] = [[職業, 等級]…](製作配方)
 const shopPlaces = await npcShopPlaces(sheet);
 const places = [];
 const placeIndex = new Map();
 const shopItems = {};
 const usedMaps = new Set();
+const placeIdx = (shopId) =>
+  (shopPlaces.get(shopId) ?? []).map((p) => {
+    const key = `${p.npc}|${p.title}|${p.map}|${p.x}|${p.y}`;
+    if (!placeIndex.has(key)) {
+      placeIndex.set(key, places.length);
+      places.push([p.npc, p.title, p.map, p.x, p.y]);
+      usedMaps.add(p.map);
+    }
+    return placeIndex.get(key);
+  });
 for (const id of Object.keys(items)) {
   const idx = new Set();
-  for (const s of itemShops.get(Number(id)) ?? []) {
-    for (const p of shopPlaces.get(s) ?? []) {
-      const key = `${p.npc}|${p.title}|${p.map}|${p.x}|${p.y}`;
-      if (!placeIndex.has(key)) {
-        placeIndex.set(key, places.length);
-        places.push([p.npc, p.title, p.map, p.x, p.y]);
-        usedMaps.add(p.map);
-      }
-      idx.add(placeIndex.get(key));
-    }
-  }
+  for (const s of itemShops.get(Number(id)) ?? []) for (const i of placeIdx(s)) idx.add(i);
   if (idx.size) shopItems[id] = [...idx];
+}
+
+// 兌換(SpecialShop)。UseCurrencyType 16 的商店用小編號代表工票,其餘的兌換物品欄就是物品 Id
+const SCRIP = { 2: 33913, 4: 33914, 6: 41784, 7: 41785 };
+const special = await sheet('SpecialShop');
+const SC = { type: special.col('UseCurrencyType') };
+const exchanges = new Map();
+for (const r of special.rows) {
+  const shopId = int(r[0]);
+  const type = int(r[SC.type]);
+  for (let i = 0; i < 60; i++) {
+    const it = int(r[special.col(`Item{Receive}[${i}][0]`)]);
+    if (!items[it]) continue;
+    const cost = [];
+    for (let j = 0; j < 3; j++) {
+      let c = int(r[special.col(`Item{Cost}[${i}][${j}]`)]);
+      const n = int(r[special.col(`Count{Cost}[${i}][${j}]`)]);
+      if (!c || !n) continue;
+      if (type === 16 && SCRIP[c]) c = SCRIP[c];
+      cost.push([c, n]);
+    }
+    if (!cost.length) continue;
+    const list = exchanges.get(it) ?? [];
+    const key = JSON.stringify(cost);
+    let e = list.find((x) => JSON.stringify(x[0]) === key);
+    if (!e) list.push((e = [cost, []]));
+    for (const p of placeIdx(shopId)) if (!e[1].includes(p)) e[1].push(p);
+    exchanges.set(it, list);
+  }
+}
+// 找不到 NPC 的兌換(大多是已結束的活動)不列出
+const ex = {};
+const usedCur = new Set();
+for (const [it, list] of exchanges) {
+  const found = list.filter((e) => e[1].length);
+  if (!found.length) continue;
+  ex[it] = found;
+  for (const [cost] of found) for (const [c] of cost) usedCur.add(c);
+}
+const cur = {};
+for (const r of item.rows) {
+  const id = int(r[0]);
+  if (usedCur.has(id)) cur[id] = [r[I.name], int(r[I.icon])];
+}
+
+// 製作配方:職業(CraftType)與等級
+const recipe = await sheet('Recipe');
+const craftType = await sheet('CraftType');
+const levelTable = await sheet('RecipeLevelTable');
+const jobName = new Map(craftType.rows.map((r) => [int(r[0]), r[craftType.col('Name')]]));
+const jobLevel = new Map(levelTable.rows.map((r) => [int(r[0]), int(r[levelTable.col('ClassJobLevel')])]));
+const RC = { result: recipe.col('Item{Result}'), type: recipe.col('CraftType'), level: recipe.col('RecipeLevelTable') };
+const craft = {};
+for (const r of recipe.rows) {
+  const it = int(r[RC.result]);
+  if (!items[it]) continue;
+  const entry = [jobName.get(int(r[RC.type])) ?? '', jobLevel.get(int(r[RC.level])) ?? 0];
+  const list = (craft[it] ??= []);
+  if (!list.some((x) => x[0] === entry[0])) list.push(entry);
 }
 
 // 地圖:繁中地名、官方標示(座標換成 0~1 的比例,和 eranaut 的 maps.json 相同)
@@ -192,9 +256,9 @@ for (const r of mapSheet.rows) {
 await writeFile(join(OUT, 'shops.json'), JSON.stringify({
   ...meta,
   _license: '地名、NPC 名稱來自 thewakingsands/ffxiv-datamining-tc;地圖底圖與圖示為 FINAL FANTASY XIV © SQUARE ENIX CO., LTD.',
-  maps, places, items: shopItems,
+  maps, places, items: shopItems, ex, cur, craft,
 }));
-console.log(`NPC 商店:${Object.keys(shopItems).length} 種物品、${places.length} 個地點、${Object.keys(maps).length} 張地圖 → public/data/shops.json`);
+console.log(`NPC 商店:${Object.keys(shopItems).length} 種物品;兌換 ${Object.keys(ex).length} 種;製作 ${Object.keys(craft).length} 種;${places.length} 個地點、${Object.keys(maps).length} 張地圖 → public/data/shops.json`);
 
 // 地圖底圖與標示圖示:只在這裡向 XIVAPI 下載一次,執行時不連外
 const GAME = join(ROOT, 'public', 'game');

@@ -19,7 +19,7 @@
 - 物品名稱、圖示編號、NPC 商店價、染劑:[thewakingsands/ffxiv-datamining-tc](https://github.com/thewakingsands/ffxiv-datamining-tc)(繁中服解包資料)
 - 可在市場交易的物品清單、市場價格:[Universalis](https://universalis.app)
 - 物品圖示:[XIVAPI](https://v2.xivapi.com)(執行時載入,由 service worker 快取)
-- NPC 商店位置:同一份解包資料(GilShop → 賣它的 NPC → Level 的地圖座標),由 `tools/npc-shops.mjs` 換算成遊戲內座標
+- NPC 商店與兌換位置、製作配方:同一份解包資料(GilShop / SpecialShop → NPC → Level 的地圖座標;Recipe),由 `tools/npc-shops.mjs` 換算成遊戲內座標
 - 地圖底圖與地圖標示圖示:建置資料時從 XIVAPI 下載一次,存在 `public/game/`(底圖轉 WebP 需要 ffmpeg)。FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
 
 ## 價格怎麼算

@@ -1,6 +1,7 @@
-// NPC 商店位置:GilShop → 哪些 NPC(含 TopicSelect、PreHandler、CustomTalk 的轉接)→ Level 的地圖與座標。
+// NPC 商店位置:GilShop / SpecialShop(兌換)→ 哪些 NPC(含 TopicSelect、PreHandler、CustomTalk 的轉接)→ Level 的地圖與座標。
 // 由 build-data.mjs 匯入使用。
 const GILSHOP = [262144, 327679];
+const SPECIALSHOP = [1769472, 1835007];
 const CUSTOMTALK = [720896, 786431];
 const TOPIC = [3276800, 3342335];
 const PREHANDLER = [3538944, 3604479];
@@ -8,7 +9,7 @@ const inRange = (v, [a, b]) => v >= a && v <= b;
 
 /**
  * @param sheet  async (name) => { rows, col }
- * @returns Map<gilShopId, Array<{ npc, title, map, x, y }>>(座標是遊戲地圖座標,取到小數一位)
+ * @returns Map<商店 Id(GilShop 或 SpecialShop), Array<{ npc, title, map, x, y }>>(座標是遊戲地圖座標,取到小數一位)
  */
 export async function npcShopPlaces(sheet) {
   const int = (s) => Number.parseInt(s, 10) || 0;
@@ -32,10 +33,10 @@ export async function npcShopPlaces(sheet) {
     for (const r of talk.rows) talkArgs.set(int(r[0]), cols.map((c) => int(r[c])).filter(Boolean));
   }
 
-  /** 一個 ENpcData 值展開成它最後指向的 GilShop */
+  /** 一個 ENpcData 值展開成它最後指向的 GilShop / SpecialShop */
   const expand = (v, out, depth = 0) => {
     if (depth > 4 || !v) return;
-    if (inRange(v, GILSHOP)) out.add(v);
+    if (inRange(v, GILSHOP) || inRange(v, SPECIALSHOP)) out.add(v);
     else if (inRange(v, TOPIC)) for (const s of topicShops.get(v) ?? []) expand(s, out, depth + 1);
     else if (inRange(v, PREHANDLER)) expand(preTarget.get(v), out, depth + 1);
     else if (inRange(v, CUSTOMTALK)) for (const s of talkArgs.get(v) ?? []) expand(s, out, depth + 1);

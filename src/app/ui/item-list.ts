@@ -48,7 +48,7 @@ const DYE_PREVIEW = 3;
     </div>
 
     @if (tab() === 'missing') {
-      <p class="tab-note">這些物品沒有價格，不計入總價。可能要透過製作、兌換、任務或活動取得。</p>
+      <p class="tab-note">這些物品沒有價格，不計入總價。有兌換管道的可以點「兌換管道」看 NPC 位置與兌換用的物品。</p>
     }
     <div class="list" role="table" [attr.aria-label]="label(tab())">
       <div class="row head" role="row">
@@ -69,9 +69,9 @@ const DYE_PREVIEW = 3;
           </span>
           <span class="name" role="cell">
             <b [title]="r.name">{{ r.name }}</b><small>#{{ r.itemId }}</small>
-            @if (shops.places(r.itemId).length) {
-              <button type="button" class="where" (click)="openMap(r)" [attr.aria-label]="r.name + ' 的 NPC 販售地點'">
-                <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>NPC 販售地點
+            @if (whereLabel(r); as w) {
+              <button type="button" class="where" [class.ex]="!shops.hasGil(r.itemId)" (click)="openMap(r)" [attr.aria-label]="r.name + ' 的' + w">
+                <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>{{ w }}
               </button>
             }
           </span>
@@ -180,12 +180,23 @@ export class ItemList {
 
   protected reason(r: PricedRow): string {
     if (!r.info) return '查不到這個物品的資料';
-    if (r.price.source === 'untradable') return '無法在市場交易，NPC 也沒賣';
-    return '市場 7 天內沒有成交，目前也沒有掛單';
+    const craft = this.shops.craft(r.itemId);
+    const ways = [this.shops.hasExchange(r.itemId) ? '可兌換' : '', craft ? `可製作（${craft}）` : ''].filter(Boolean);
+    if (r.price.source === 'untradable') return ways.length ? `無法在市場交易。${ways.join('，')}` : '無法在市場交易，也沒有 NPC 販售、兌換或配方';
+    const why = '市場 7 天內沒有成交，目前也沒有掛單';
+    return ways.length ? `${why}。${ways.join('，')}` : why;
+  }
+
+  /** 地點按鈕的文字:用 gil 買、兌換或兩者都有;都沒有時不顯示 */
+  protected whereLabel(r: PricedRow): string {
+    const gil = this.shops.hasGil(r.itemId);
+    const ex = this.shops.hasExchange(r.itemId);
+    return gil && ex ? 'NPC 販售與兌換地點' : gil ? 'NPC 販售地點' : ex ? '兌換管道' : '';
   }
 
   protected openMap(r: PricedRow): void {
-    this.shops.open(r.name, r.info?.priceMid ?? 0, this.shops.places(r.itemId));
+    const price = this.shops.hasGil(r.itemId) ? (r.info?.priceMid ?? 0) : 0;
+    this.shops.open(r.name, price, this.shops.places(r.itemId));
   }
 
   protected visibleDyes(r: PricedRow) {

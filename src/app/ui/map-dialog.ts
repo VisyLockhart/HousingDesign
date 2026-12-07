@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { iconUrl } from '../core/game-data';
 import { GameMap, ShopStore, coordToFrac, iconSrc, mapSrc } from '../core/shops';
 
 /** 縮放範圍與按鈕 / 滾輪的倍率(同 eranaut 的取得管道地圖) */
@@ -30,7 +31,13 @@ const fmt = new Intl.NumberFormat('zh-TW');
         @let m = map();
         <div class="map-head">
           <h2 id="map-title">{{ v.item }}</h2>
-          <span class="map-price">NPC 商店價 <b>{{ fmtN(v.price) }}</b> gil</span>
+          <span class="map-price">
+            @if (v.price) {
+              NPC 商店價 <b>{{ fmtN(v.price) }}</b> gil
+            } @else {
+              兌換管道
+            }
+          </span>
           <button type="button" class="map-x" (click)="close()" aria-label="關閉">×</button>
         </div>
         <div class="map-vp" #vp (wheel)="wheel($event)" (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)">
@@ -72,6 +79,14 @@ const fmt = new Intl.NumberFormat('zh-TW');
             <button type="button" role="listitem" class="map-npc" [class.on]="$index === v.i" [attr.aria-current]="$index === v.i" (click)="pick($index)">
               <b>{{ n.npc }}@if (n.title) {<small>{{ n.title }}</small>}</b>
               <span class="map-at">{{ n.area }} ({{ n.x }}, {{ n.y }})</span>
+              <span class="map-cost">
+                @for (c of n.cost; track $index) {
+                  @if ($index) {<span class="plus">＋</span>}
+                  @if (c.icon) {<img [src]="icon(c.icon)" alt="" width="18" height="18" loading="lazy" />}{{ c.name }}<span class="k">×{{ fmtN(c.count) }}</span>
+                } @empty {
+                  <span class="gil">{{ fmtN(v.price) }} gil</span>
+                }
+              </span>
             </button>
           }
         </div>
@@ -96,6 +111,7 @@ export class MapDialog {
   protected readonly zSlide = Z_SLIDE;
   protected readonly coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   protected readonly src = mapSrc;
+  protected readonly icon = iconUrl;
   protected readonly fmtN = (n: number) => fmt.format(n);
 
   protected readonly cur = computed(() => {
