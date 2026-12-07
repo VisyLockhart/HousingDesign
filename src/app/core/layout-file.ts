@@ -1,0 +1,115 @@
+/**
+ * 讀取 MakePlace / ReMakePlace / 遊戲內插件存出的佈局檔(.json)。
+ * 各版本欄位大致相同,差別在座標單位與名稱語言;這裡只取採購需要的欄位:物品 ID、染色、畫框內容、房屋部件。
+ */
+
+export type HouseSize = 'Small' | 'Medium' | 'Large' | 'Apartment' | string;
+
+export interface PlacedItem {
+  itemId: number;
+  /** 檔案裡的名稱(可能是英文、簡中或繁中),只在查不到繁中資料時當備用 */
+  name: string;
+  /** 染色,6 碼大寫 RGB(例如 2B2923);沒有染色為空字串 */
+  color: string;
+  /** 畫框、水族箱等放進去的內容物 */
+  material?: { itemId: number; name: string };
+}
+
+export interface FixturePart {
+  itemId: number;
+  name: string;
+  /** Ground Floor / Upper Floor / Basement;室外部件為空字串 */
+  level: string;
+  /** Wall / Floor / Light / Roof / Door … */
+  type: string;
+}
+
+export interface LayoutFile {
+  fileName: string;
+  houseSize: HouseSize;
+  interior: PlacedItem[];
+  exterior: PlacedItem[];
+  fixtures: FixturePart[];
+}
+
+export class LayoutFileError extends Error {}
+
+/** 解析檔案內容;不是佈局檔時丟出 LayoutFileError(訊息直接給使用者看) */
+export function parseLayout(text: string, fileName: string): LayoutFile {
+  let data: unknown;
+  try {
+    data = JSON.parse(text.replace(/^﻿/, ''));
+  } catch {
+    throw new LayoutFileError('這個檔案不是 JSON 格式。請選擇 MakePlace 存出的 .json 佈局檔。');
+  }
+  if (!isRecord(data) || (!Array.isArray(data['interiorFurniture']) && !Array.isArray(data['exteriorFurniture']))) {
+    throw new LayoutFileError('檔案裡找不到家具清單。請確認這是 MakePlace 存出的佈局檔。');
+  }
+  const fixtures = [...asArray(data['interiorFixture']), ...asArray(data['exteriorFixture'])]
+    .map(toFixture)
+    .filter((f): f is FixturePart => f !== null);
+  return {
+    fileName,
+    houseSize: typeof data['houseSize'] === 'string' ? data['houseSize'] : '',
+    interior: asArray(data['interiorFurniture']).map(toPlaced).filter((p): p is PlacedItem => p !== null),
+    exterior: asArray(data['exteriorFurniture']).map(toPlaced).filter((p): p is PlacedItem => p !== null),
+    fixtures: dedupeFixtures(fixtures),
+  };
+}
+
+/** 染色欄位轉成 6 碼 RGB:檔案存的是 RRGGBBAA(例如 2B292300);空值或格式不對視為沒有染色 */
+export function normalizeColor(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const hex = value.trim().replace(/^#/, '').toUpperCase();
+  return /^[0-9A-F]{6}([0-9A-F]{2})?$/.test(hex) ? hex.slice(0, 6) : '';
+}
+
+function toPlaced(raw: unknown): PlacedItem | null {
+  if (!isRecord(raw)) return null;
+  const itemId = toId(raw['itemId']);
+  if (!itemId) return null;
+  const props = isRecord(raw['properties']) ? raw['properties'] : {};
+  const mat = isRecord(props['material']) ? props['material'] : null;
+  const materialId = mat ? toId(mat['itemId']) : 0;
+  return {
+    itemId,
+    name: String(raw['name'] ?? ''),
+    color: normalizeColor(props['color']),
+    ...(materialId ? { material: { itemId: materialId, name: String(mat?.['name'] ?? '') } } : {}),
+  };
+}
+
+function toFixture(raw: unknown): FixturePart | null {
+  if (!isRecord(raw)) return null;
+  const itemId = toId(raw['itemId']);
+  if (!itemId) return null; // District 等不是物品的設定 itemId 為 0
+  return { itemId, name: String(raw['name'] ?? ''), level: String(raw['level'] ?? ''), type: String(raw['type'] ?? '') };
+}
+
+/**
+ * 插件存檔偶爾會把同一個部件記兩次(例如一樓照明同時出現在 Ground Floor 和 Main)。
+ * 同一層、同一類型只會有一個部件,所以以「樓層 + 類型」去重;「Main」視為一樓。
+ */
+function dedupeFixtures(list: FixturePart[]): FixturePart[] {
+  const seen = new Set<string>();
+  const out: FixturePart[] = [];
+  for (const f of list) {
+    const level = f.level === 'Main' ? 'Ground Floor' : f.level;
+    const key = `${level}|${f.type}|${f.itemId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ ...f, level });
+  }
+  return out;
+}
+
+function toId(v: unknown): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+function asArray(v: unknown): unknown[] {
+  return Array.isArray(v) ? v : [];
+}
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}

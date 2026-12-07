@@ -1,0 +1,37 @@
+# 裝修採購單
+
+把 MakePlace / ReMakePlace / 遊戲內插件存出的佈局檔(.json)整理成繁中服的家具採購清單:繁中名稱、數量、染色、需要的染劑,並用 Universalis 陸行鳥資料中心的價格估算總價。可安裝成 PWA、離線開啟。
+
+架構沿用 eranaut 的前端:Angular 22(standalone、signals、zoneless)+ Angular Service Worker,新版本偵測與更新橫幅照搬 eranaut 的 `AppUpdate`。
+
+## 指令
+
+| 指令 | 用途 |
+|---|---|
+| `npm start` | 開發伺服器(不註冊 service worker) |
+| `npm run build` | 正式建置,輸出到 `dist/furniture-list/browser` |
+| `npm test` | 單元測試(Vitest) |
+| `npm run data` | 重新產生 `public/data/items.json`、`dyes.json`;加 `:refresh` 重新下載來源 |
+| `npm run icons` | 重新產生 `public/icons/` 的 App 圖示 |
+
+## 資料來源
+
+- 物品名稱、圖示編號、NPC 商店價、染劑:[thewakingsands/ffxiv-datamining-tc](https://github.com/thewakingsands/ffxiv-datamining-tc)(繁中服解包資料)
+- 可在市場交易的物品清單、市場價格:[Universalis](https://universalis.app)
+- 物品圖示:[XIVAPI](https://v2.xivapi.com)(執行時載入,由 service worker 快取)
+
+## 價格怎麼算
+
+- **7 日成交中位數**(預設):近 7 天成交單價的中位數,NQ 與 HQ 合併,只計目前開放的 7 個伺服器。7 天內沒有成交時改用最低掛單。
+- **目前最低掛單**:目前開放伺服器中最便宜的掛單。沒有掛單時改用 7 日中位數。
+- NPC 商店有賣、而且比市場便宜的物品用商店價。染劑不能在市場交易,一律用商店價。
+- 無法交易、NPC 也沒賣的物品不計入總價,另外列出。
+
+## 發版
+
+1. 修改 `package.json` 的 `version` 與 `src/app/version.ts`(`npm test` 會檢查兩者一致)。
+2. 在 `CHANGELOG.md` 補上這一版的內容。
+3. 打 `vX.Y.Z` 標籤,建置後部署 `dist/furniture-list/browser`。
+4. 使用者開著 App 時會在 30 分鐘內(或回到前景時)看到「已有新版本」橫幅,按「立即更新」換版。
+
+`draft/index.html` 是最初的單頁草稿,保留作設計參考。

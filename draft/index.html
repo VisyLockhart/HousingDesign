@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-motion="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c121a">
+<title>裝修採購單(草稿)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 色票沿用 eranaut 深色主題(鐵灰藍 × 金屬金),只用直角 */
+:root{
+  --bg:#111923; --bg-el:#1a2431; --bg-deep:#0c121a;
+  --line:rgba(201,168,92,.22); --line-soft:rgba(183,196,212,.12);
+  --text:#e8edf3; --muted:#b7c4d4; --dim:#7f8fa3; --strong:#f1dca0;
+  --gold:#c9a85c; --gold-hi:#f1dca0; --gold-lo:#8a6d3b;
+  --steel:#8cb8e6; --steel-lo:#5f7692; --amber:#e8b84a; --ok:#7dd99a; --danger:#ff8f86;
+  --glow:rgba(241,220,160,.45);
+  --frame:inset 0 0 0 1px var(--line), inset 0 0 0 4px var(--bg-el), inset 0 0 0 5px rgba(201,168,92,.12);
+  --sans:"Noto Sans TC",system-ui,sans-serif; --serif:"Noto Serif TC",serif; --num:"Cinzel","Noto Serif TC",serif;
+  --ease:cubic-bezier(.19,1,.22,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+body{min-height:100vh;background:
+  radial-gradient(1200px 500px at 85% -10%,rgba(140,184,230,.07),transparent 60%),
+  radial-gradient(900px 400px at -10% 0%,rgba(201,168,92,.06),transparent 60%),var(--bg)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 64px}
+
+/* 草稿檢視列：正式版不會有 */
+.review{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+  padding:8px 20px;background:#2a2116;border-bottom:1px solid var(--gold-lo);font-size:13px;color:var(--gold-hi)}
+.review b{font-weight:700}
+.review label{display:flex;gap:6px;align-items:center}
+.review select{background:var(--bg-deep);border:1px solid var(--gold-lo);padding:2px 6px}
+
+/* 新版本提示(照 eranaut:不自動重整，按了才更新) */
+.update{display:flex;align-items:center;gap:12px;justify-content:center;padding:9px 20px;
+  background:linear-gradient(90deg,transparent,rgba(201,168,92,.16),transparent);border-bottom:1px solid var(--line);font-size:14px}
+.update[hidden]{display:none}
+.btn{border:1px solid var(--gold-lo);background:var(--bg-deep);padding:6px 14px;cursor:pointer;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--gold);background:#141c26}
+.btn.primary{background:var(--gold);color:#1a1307;border-color:var(--gold);font-weight:700}
+.btn.primary:hover{background:var(--gold-hi)}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);border-color:var(--line-soft)}
+
+header.top{display:flex;align-items:baseline;gap:14px;padding:22px 0 18px}
+.brand{font:700 22px/1.2 var(--serif);letter-spacing:.06em;color:var(--strong);margin:0}
+.ver{font:500 12px var(--num);color:var(--dim)}
+header.top .spacer{flex:1}
+
+/* ---------- 空白狀態 ---------- */
+.drop{position:relative;display:grid;place-items:center;text-align:center;min-height:360px;padding:40px 24px;
+  background:var(--bg-deep);box-shadow:var(--frame);cursor:pointer}
+.drop.over{box-shadow:var(--frame),0 0 0 1px var(--gold),0 0 40px rgba(201,168,92,.18)}
+.drop h2{font:700 24px/1.4 var(--serif);margin:18px 0 6px;color:var(--strong)}
+.drop p{margin:0;color:var(--muted)}
+.drop .hint{margin-top:22px;font-size:13px;color:var(--dim);max-width:46ch}
+.gem{width:46px;height:46px;transform:rotate(45deg);border:1px solid var(--gold);
+  background:linear-gradient(135deg,rgba(241,220,160,.25),transparent 60%);box-shadow:0 0 18px rgba(201,168,92,.25)}
+
+/* ---------- 檔案資訊 ---------- */
+.filebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:14px 18px;background:var(--bg-el);box-shadow:var(--frame)}
+.filebar .fname{font:700 16px var(--serif);color:var(--text);margin-right:auto;word-break:break-all}
+.kv{display:flex;flex-direction:column;line-height:1.3}
+.kv small{color:var(--dim);font-size:12px}
+.kv span{font-weight:500}
+.notice{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 14px;border-left:3px solid var(--amber);
+  background:rgba(232,184,74,.08);font-size:14px;color:#f3dcaa}
+.notice strong{color:var(--amber)}
+
+/* ---------- 總價 ---------- */
+.ledger{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;margin-top:18px;background:var(--bg-deep);box-shadow:var(--frame)}
+.total{position:relative;padding:26px 28px 24px;border-right:1px solid var(--line);overflow:hidden}
+.total .lbl{font:500 14px var(--serif);color:var(--muted)}
+.total .amount{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px;font:700 clamp(38px,6vw,58px)/1.05 var(--num);color:var(--gold-hi);
+  letter-spacing:.02em;text-shadow:0 0 14px var(--glow);font-variant-numeric:tabular-nums}
+.total .amount small{font:600 18px var(--num);color:var(--gold)}
+.total .sub{color:var(--dim);font-size:13px}
+.total .sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(241,220,160,.16) 50%,transparent 65%);transform:translateX(-120%)}
+html[data-motion="standard"] .total.play .sheen{animation:sheen 1.4s var(--ease) .9s both}
+@keyframes sheen{to{transform:translateX(120%)}}
+.basis{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--gold-lo)}
+.seg button{background:none;border:0;padding:5px 12px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1a1307;font-weight:700}
+.breakdown{padding:20px 26px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.brow{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line-soft)}
+.brow:last-child{border-bottom:0}
+.brow .n{font:600 16px var(--num);font-variant-numeric:tabular-nums;text-align:right}
+.brow .t{color:var(--muted)}
+.brow .c{font-size:12px;color:var(--dim)}
+.brow.out .n{color:var(--dim);font-family:var(--sans);font-size:14px}
+
+/* ---------- 分頁與工具列 ---------- */
+.tabs{display:flex;gap:2px;margin-top:26px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;padding:10px 16px 9px;cursor:pointer;color:var(--muted);white-space:nowrap;
+  border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--serif)}
+.tabs button[aria-selected="true"]{color:var(--strong);border-bottom-color:var(--gold)}
+.tabs .cnt{font:500 12px var(--num);color:var(--dim);margin-left:4px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0}
+.search{flex:1 1 220px;min-width:0;background:var(--bg-deep);border:1px solid var(--line-soft);padding:7px 12px}
+.search::placeholder{color:var(--dim)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-soft);background:none;padding:5px 11px;cursor:pointer;color:var(--muted);font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi);background:rgba(201,168,92,.08)}
+.tools select{background:var(--bg-deep);border:1px solid var(--line-soft);padding:6px 8px}
+.tools .exp{margin-left:auto;display:flex;gap:8px}
+
+/* ---------- 清單 ---------- */
+.list{border-top:1px solid var(--line-soft)}
+.row{display:grid;grid-template-columns:28px 44px minmax(0,1.6fr) 62px minmax(0,1.3fr) 128px 132px;gap:14px;align-items:center;
+  padding:10px 10px 10px 8px;border-bottom:1px solid var(--line-soft);border-left:2px solid transparent}
+.row:hover{background:rgba(26,36,49,.6);border-left-color:var(--gold-lo)}
+.row.head{font-size:12px;color:var(--dim);padding-top:8px;padding-bottom:8px}
+.row.head:hover{background:none;border-left-color:transparent}
+.row.done{opacity:.5}
+.row.done .name b{text-decoration:line-through;text-decoration-color:var(--gold-lo)}
+.r{text-align:right}
+.check{width:18px;height:18px;accent-color:var(--gold);cursor:pointer}
+.ico{width:40px;height:40px;background:var(--bg-deep);box-shadow:inset 0 0 0 1px var(--line-soft);display:grid;place-items:center;overflow:hidden}
+.ico img{width:40px;height:40px;display:block}
+.name b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name small{color:var(--dim);font-size:12px}
+.qty{font:600 17px var(--num);text-align:right;font-variant-numeric:tabular-nums}
+.qty::before{content:"×";font-family:var(--sans);font-size:13px;color:var(--dim);margin-right:2px}
+.price{text-align:right;font-variant-numeric:tabular-nums}
+.price .v{font:600 15px var(--num)}
+.price .src{display:block;font-size:11.5px;color:var(--dim)}
+.price .src.warn{color:var(--amber)}
+.price .src.off{color:var(--danger)}
+.subtotal{text-align:right;font:600 16px var(--num);color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.subtotal.na{font:400 13px var(--sans);color:var(--dim)}
+
+/* 染色：用菱形色塊顯示實際顏色 */
+.dyes{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.dye{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.sw{width:11px;height:11px;transform:rotate(45deg);flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+.dye .k{font:600 12px var(--num);color:var(--dim)}
+.dye.none .sw{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
+.more{font-size:12px;color:var(--steel);background:none;border:0;cursor:pointer;padding:0}
+
+/* 染劑分頁 */
+.dyegrid .row{grid-template-columns:28px 44px minmax(0,1.6fr) 62px minmax(0,1.3fr) 128px 132px}
+.bigsw{width:26px;height:26px;transform:rotate(45deg);margin:7px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 14px rgba(0,0,0,.4)}
+
+.foot{margin-top:28px;font-size:12.5px;color:var(--dim);line-height:1.7}
+.foot a{color:var(--steel)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--bg-el);box-shadow:var(--frame),0 10px 30px rgba(0,0,0,.5);
+  padding:10px 18px;font-size:14px;transition:opacity .25s,transform .35s var(--ease);pointer-events:none;z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+[hidden]{display:none!important}
+
+/* ---------- 手機 ---------- */
+@media (max-width:760px){
+  .wrap{padding:0 14px 56px}
+  .ledger{grid-template-columns:1fr}
+  .total{border-right:0;border-bottom:1px solid var(--line)}
+  .tools .exp{margin-left:0;width:100%}
+  .tools .exp .btn{flex:1}
+  .row.head{display:none}
+  .row,.dyegrid .row{grid-template-columns:24px 40px minmax(0,1fr) auto;grid-template-areas:"c i n q" "c i d d" "c i p s";gap:4px 10px;padding:12px 4px}
+  .row > .check{grid-area:c;align-self:start;margin-top:10px}
+  .row > .ico{grid-area:i;align-self:start}
+  .row > .name{grid-area:n}
+  .row > .qty{grid-area:q}
+  .row > .dyes{grid-area:d}
+  .row > .price{grid-area:p;text-align:left}
+  .row > .price .src{display:inline;margin-left:6px}
+  .row > .subtotal{grid-area:s}
+}
+@media (prefers-reduced-motion:reduce){html{--ease:linear}}
+html[data-motion="reduced"] *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+</style>
+</head>
+<body>
+
+<div class="review" role="region" aria-label="草稿檢視選項">
+  <b>草稿檢視</b>
+  <label>畫面 <select id="rvState"><option value="loaded">已載入檔案</option><option value="empty">尚未載入</option></select></label>
+  <label>特效 <select id="rvMotion"><option value="standard">標準</option><option value="reduced">關閉</option></select></label>
+  <label><input type="checkbox" id="rvUpdate" checked> 顯示新版本提示</label>
+</div>
+
+<div class="update" id="updateBar" role="status">
+  <span>已有新版本 v0.2.0</span>
+  <button class="btn primary" id="btnUpdate">立即更新</button>
+  <button class="btn ghost" id="btnLater">稍後</button>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">裝修採購單</h1>
+    <span class="ver">v0.1.0</span>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="btnOpen" hidden>換一個檔案</button>
+    <button class="btn ghost" title="伺服器、價格基準、特效">設定</button>
+  </header>
+
+  <!-- 空白狀態 -->
+  <section id="empty" hidden>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="選擇 MakePlace 存檔">
+      <div>
+        <div class="gem" style="margin:0 auto"></div>
+        <h2>把 MakePlace 存檔拖到這裡</h2>
+        <p>或點一下選擇 .json 檔案</p>
+        <p class="hint">支援 MakePlace、ReMakePlace 與遊戲內插件存出的佈局檔。檔案只在這台裝置上讀取，不會上傳。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 已載入 -->
+  <section id="loaded">
+    <div class="filebar">
+      <span class="fname" id="fname"></span>
+      <div class="kv"><small>房型</small><span id="fHouse"></span></div>
+      <div class="kv"><small>室內家具</small><span id="fCount"></span></div>
+      <div class="kv"><small>品項</small><span id="fKinds"></span></div>
+      <div class="kv"><small>需要染色</small><span id="fDyed"></span></div>
+    </div>
+    <div class="notice" id="capNotice">
+      <span>⚠</span>
+      <div><strong>室內家具剛好 400 件。</strong>如果這份檔案是用插件存的，可能被讀取上限截斷，實際件數也許更多。</div>
+    </div>
+
+    <div class="ledger">
+      <div class="total" id="totalBox">
+        <div class="sheen"></div>
+        <div class="lbl">預估總價</div>
+        <div class="amount"><span id="total">0</span><small>gil</small></div>
+        <div class="sub" id="totalSub"></div>
+        <div class="basis">
+          <span>單價依據</span>
+          <div class="seg" role="group" aria-label="單價依據">
+            <button aria-pressed="true" data-basis="median">7 日成交中位數</button>
+            <button aria-pressed="false" data-basis="ask">目前最低掛單</button>
+          </div>
+          <span id="dcInfo"></span>
+        </div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" aria-selected="true" data-tab="furniture">家具<span class="cnt" id="cFurniture"></span></button>
+      <button role="tab" aria-selected="false" data-tab="dyes">染劑<span class="cnt" id="cDyes"></span></button>
+      <button role="tab" aria-selected="false" data-tab="fixtures">房屋部件<span class="cnt" id="cFixtures"></span></button>
+      <button role="tab" aria-selected="false" data-tab="materials">畫框內容<span class="cnt" id="cMaterials"></span></button>
+    </nav>
+
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="搜尋物品名稱">
+      <div class="chips" id="filters">
+        <button class="chip" aria-pressed="true" data-f="all">全部</button>
+        <button class="chip" aria-pressed="false" data-f="dyed">有染色</button>
+        <button class="chip" aria-pressed="false" data-f="issue">價格待確認</button>
+        <button class="chip" aria-pressed="false" data-f="todo">還沒買</button>
+      </div>
+      <select id="sort" aria-label="排序">
+        <option value="subtotal">小計高到低</option>
+        <option value="qty">數量多到少</option>
+        <option value="name">名稱</option>
+      </select>
+      <div class="exp">
+        <button class="btn" id="btnCsv">匯出表格(CSV)</button>
+        <button class="btn" id="btnCopy">複製文字清單</button>
+      </div>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <p class="foot">
+      價格來源：Universalis 陸行鳥資料中心，只計目前開放的 7 個伺服器。「7 日成交中位數」是近 7 天成交單價的中位數，比平均值不容易被少數高價拉高。
+      近 7 天沒有成交時，改用目前最低掛單，並標示「最低掛單」。染劑只能向 NPC 購買，以商店售價計算。
+      物品名稱與圖示來自 Teamcraft 繁中資料與 XIVAPI。
+    </p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// 草稿用的固定資料：由 20261205test6.json 解析，價格取自 Universalis 陸行鳥(抓取時間見 fetchedAt)
+window.DRAFT_DATA = {"file": "20261205test6.json", "house": "Large", "fetchedAt": "2026-12-07T21:40:00+08:00", "dc": "陸行鳥", "items": [{"itemId": 24514, "name": "純白隔離牆", "qty": 59, "dyes": {"1A1F27": 15, "ACA8A2": 4, "5B1729": 2, "66304E": 2, "79526C": 2, "DC9BCA": 2, "2B2923": 4, "": 5, "B75C2D": 1, "FAC62B": 1, "E49E34": 1, "FECEF5": 1, "FBF1B4": 1, "C57424": 1, "5F7558": 1, "898784": 2, "8B9C63": 1, "707326": 1, "ABB054": 1, "BBBB8A": 1, "585230": 1, "3B4D3C": 1, "C99156": 1, "F2D770": 1, "DBB457": 1, "484742": 2, "9BB363": 1, "656565": 2}}, {"itemId": 21839, "name": "舞臺背板", "qty": 44, "dyes": {"2B2923": 14, "898784": 15, "5B7FC0": 5, "1A1F27": 7, "234172": 3}}, {"itemId": 6637, "name": "林間檯燈", "qty": 34, "dyes": {"": 34}}, {"itemId": 32226, "name": "木條隔離牆", "qty": 24, "dyes": {"2B2923": 22, "E4DFD0": 1, "ACA8A2": 1}}, {"itemId": 41110, "name": "牆面收藏櫃", "qty": 24, "dyes": {"2B2923": 14, "1A1F27": 10}}, {"itemId": 30410, "name": "大理石壁床", "qty": 21, "dyes": {"": 21}}, {"itemId": 28134, "name": "地板墊", "qty": 17, "dyes": {"1A1F27": 14, "30211B": 3}}, {"itemId": 6638, "name": "綠洲檯燈", "qty": 17, "dyes": {"": 17}}, {"itemId": 39406, "name": "多彩桌燈", "qty": 12, "dyes": {"": 12}}, {"itemId": 20734, "name": "東洋書櫃", "qty": 8, "dyes": {"1A1F27": 5, "484742": 2, "2B2923": 1}}, {"itemId": 39409, "name": "水幕隔離牆", "qty": 8, "dyes": {"": 8}}, {"itemId": 35575, "name": "仿製木屋閣樓天窗", "qty": 7, "dyes": {"30211B": 7}}, {"itemId": 22559, "name": "吧椅", "qty": 7, "dyes": {"": 5, "484742": 2}}, {"itemId": 20742, "name": "手持提燈", "qty": 6, "dyes": {"": 6}}, {"itemId": 24501, "name": "仿製小窗", "qty": 5, "dyes": {"2B2923": 5}}, {"itemId": 35577, "name": "懸掛壁燈", "qty": 5, "dyes": {"": 5}}, {"itemId": 21106, "name": "海濱空白隔離牆", "qty": 5, "dyes": {"": 5}}, {"itemId": 35559, "name": "雙軟墊", "qty": 5, "dyes": {"": 5}}, {"itemId": 35571, "name": "木製百葉簾", "qty": 4, "dyes": {"2B2923": 4}}, {"itemId": 24512, "name": "木製臺階", "qty": 4, "dyes": {"1A1F27": 4}}, {"itemId": 6636, "name": "海濱檯燈", "qty": 4, "dyes": {"": 4}}, {"itemId": 37357, "name": "遊末邦睡榻", "qty": 4, "dyes": {"1A1F27": 4}}, {"itemId": 44111, "name": "岩石隔離牆", "qty": 3, "dyes": {"E4DFD0": 3}}, {"itemId": 33278, "name": "濾掛式咖啡", "qty": 3, "dyes": {"": 3}}, {"itemId": 28639, "name": "皮革沙發", "qty": 3, "dyes": {"1A1F27": 2, "92816C": 1}}, {"itemId": 15153, "name": "莫古莫古沙發", "qty": 3, "dyes": {"": 3}}, {"itemId": 35572, "name": "鋼管舞杆", "qty": 3, "dyes": {"": 3}}, {"itemId": 41430, "name": "阿羅阿羅壁掛吊燈", "qty": 3, "dyes": {"": 3}}, {"itemId": 13342, "name": "卡邦庫爾-綠寶石檯燈", "qty": 2, "dyes": {"": 2}}, {"itemId": 40626, "name": "園藝蠟燭擺件", "qty": 2, "dyes": {"": 2}}, {"itemId": 35561, "name": "東方室內噴泉", "qty": 2, "dyes": {"": 2}}, {"itemId": 20732, "name": "東洋矮櫃", "qty": 2, "dyes": {"E4DFD0": 2}}, {"itemId": 41099, "name": "極北造物院座椅", "qty": 2, "dyes": {"": 2}}, {"itemId": 23894, "name": "浴室瓦片牆", "qty": 2, "dyes": {"484742": 2}}, {"itemId": 29682, "name": "白色屏風", "qty": 2, "dyes": {"": 2}}, {"itemId": 20740, "name": "翠竹盆栽", "qty": 2, "dyes": {"": 2}}, {"itemId": 28143, "name": "花籃", "qty": 2, "dyes": {"": 2}}, {"itemId": 7984, "name": "雙人羽床", "qty": 2, "dyes": {"": 2}}, {"itemId": 28137, "name": "餐具套裝", "qty": 2, "dyes": {"": 2}}, {"itemId": 28970, "name": "餐具架", "qty": 2, "dyes": {"ACA8A2": 1, "484742": 1}}, {"itemId": 7975, "name": "龍血樹盆栽", "qty": 2, "dyes": {"": 2}}, {"itemId": 44897, "name": "仿製衣櫃門", "qty": 1, "dyes": {"E4DFD0": 1}}, {"itemId": 7064, "name": "傳喚鈴", "qty": 1, "dyes": {"": 1}}, {"itemId": 39399, "name": "兔兔族修理工契約", "qty": 1, "dyes": {"": 1}}, {"itemId": 39398, "name": "兔兔族雜用商人契約", "qty": 1, "dyes": {"": 1}}, {"itemId": 6559, "name": "公會儲物櫃", "qty": 1, "dyes": {"": 1}}, {"itemId": 40658, "name": "古典書桌", "qty": 1, "dyes": {"B9A489": 1}}, {"itemId": 22558, "name": "吧台", "qty": 1, "dyes": {"2B2923": 1}}, {"itemId": 40623, "name": "園藝師工作桌", "qty": 1, "dyes": {"E4DFD0": 1}}, {"itemId": 24507, "name": "圓木塔", "qty": 1, "dyes": {"898784": 1}}, {"itemId": 27281, "name": "大理石隔離牆", "qty": 1, "dyes": {"": 1}}, {"itemId": 32230, "name": "展示櫃", "qty": 1, "dyes": {"ACA8A2": 1}}, {"itemId": 41830, "name": "巧克力馬克杯", "qty": 1, "dyes": {"656565": 1}}, {"itemId": 37360, "name": "底燈木製夾層樓板", "qty": 1, "dyes": {"": 1}}, {"itemId": 9729, "name": "散落的文件", "qty": 1, "dyes": {"": 1}}, {"itemId": 23846, "name": "服裝模特", "qty": 1, "dyes": {"": 1}}, {"itemId": 23889, "name": "木製托盤", "qty": 1, "dyes": {"E4DFD0": 1}}, {"itemId": 6524, "name": "林間長椅", "qty": 1, "dyes": {"": 1}}, {"itemId": 38617, "name": "櫃台咖啡套裝", "qty": 1, "dyes": {"": 1}}, {"itemId": 27312, "name": "水晶都傘架", "qty": 1, "dyes": {"E4DFD0": 1}}, {"itemId": 6661, "name": "沙都風景畫", "qty": 1, "dyes": {"": 1}}, {"itemId": 6541, "name": "登記台", "qty": 1, "dyes": {"": 1}}, {"itemId": 35555, "name": "管弦樂琴留聲機", "qty": 1, "dyes": {"": 1}}, {"itemId": 39378, "name": "簡易矮桌", "qty": 1, "dyes": {"1A1F27": 1}}, {"itemId": 13061, "name": "美容師傳喚鈴", "qty": 1, "dyes": {"": 1}}, {"itemId": 21843, "name": "艾奧傑亞燈籠", "qty": 1, "dyes": {"": 1}}, {"itemId": 35566, "name": "花樣蠟燭套裝", "qty": 1, "dyes": {"": 1}}, {"itemId": 29683, "name": "虹吸咖啡機", "qty": 1, "dyes": {"": 1}}, {"itemId": 41107, "name": "蠟封信紙套裝", "qty": 1, "dyes": {"": 1}}, {"itemId": 28987, "name": "讀一半的書", "qty": 1, "dyes": {"": 1}}, {"itemId": 33279, "name": "酒品陳列架", "qty": 1, "dyes": {"484742": 1}}, {"itemId": 8797, "name": "酒桶", "qty": 1, "dyes": {"E4DFD0": 1}}, {"itemId": 23882, "name": "香料架", "qty": 1, "dyes": {"": 1}}], "materials": [{"itemId": 37408, "name": "亞馬烏羅提內牆", "qty": 4}, {"itemId": 35809, "name": "加雷馬混凝土內牆", "qty": 1}], "dyes": [{"hex": "2B2923", "stainId": 6, "name": "煤煙黑", "itemId": 5734, "qty": 65}, {"hex": "1A1F27", "stainId": 68, "name": "油墨藍", "itemId": 5796, "qty": 62}, {"hex": "898784", "stainId": 3, "name": "古卜灰", "itemId": 5731, "qty": 18}, {"hex": "E4DFD0", "stainId": 1, "name": "素雪白", "itemId": 5729, "qty": 11}, {"hex": "484742", "stainId": 5, "name": "木炭灰", "itemId": 5733, "qty": 10}, {"hex": "30211B", "stainId": 21, "name": "鈷鐵棕", "itemId": 5749, "qty": 10}, {"hex": "ACA8A2", "stainId": 2, "name": "蒼白灰", "itemId": 5730, "qty": 7}, {"hex": "5B7FC0", "stainId": 69, "name": "盜龍藍", "itemId": 5797, "qty": 5}, {"hex": "656565", "stainId": 4, "name": "石板灰", "itemId": 5732, "qty": 3}, {"hex": "234172", "stainId": 71, "name": "風暴藍", "itemId": 5799, "qty": 3}, {"hex": "5B1729", "stainId": 9, "name": "羅蘭莓", "itemId": 5737, "qty": 2}, {"hex": "66304E", "stainId": 85, "name": "帝王紫", "itemId": 5813, "qty": 2}, {"hex": "79526C", "stainId": 84, "name": "仙子梅", "itemId": 5812, "qty": 2}, {"hex": "DC9BCA", "stainId": 83, "name": "蜂鳥粉", "itemId": 5811, "qty": 2}, {"hex": "B75C2D", "stainId": 16, "name": "日落橙", "itemId": 5744, "qty": 1}, {"hex": "FAC62B", "stainId": 37, "name": "蜂蜜黃", "itemId": 5765, "qty": 1}, {"hex": "E49E34", "stainId": 38, "name": "玉米黃", "itemId": 5766, "qty": 1}, {"hex": "FECEF5", "stainId": 82, "name": "蓮花粉", "itemId": 5810, "qty": 1}, {"hex": "FBF1B4", "stainId": 89, "name": "香草黃", "itemId": 30119, "qty": 1}, {"hex": "C57424", "stainId": 26, "name": "南瓜橙", "itemId": 5754, "qty": 1}, {"hex": "5F7558", "stainId": 54, "name": "金龜綠", "itemId": 5782, "qty": 1}, {"hex": "8B9C63", "stainId": 47, "name": "牧草綠", "itemId": 5775, "qty": 1}, {"hex": "707326", "stainId": 46, "name": "苔蘚綠", "itemId": 5774, "qty": 1}, {"hex": "ABB054", "stainId": 45, "name": "青檸綠", "itemId": 5773, "qty": 1}, {"hex": "BBBB8A", "stainId": 44, "name": "風精靈綠", "itemId": 5772, "qty": 1}, {"hex": "585230", "stainId": 43, "name": "泥沼綠", "itemId": 5771, "qty": 1}, {"hex": "3B4D3C", "stainId": 55, "name": "地神綠", "itemId": 5783, "qty": 1}, {"hex": "C99156", "stainId": 22, "name": "軟木棕", "itemId": 5750, "qty": 1}, {"hex": "F2D770", "stainId": 40, "name": "奶油黃", "itemId": 5768, "qty": 1}, {"hex": "DBB457", "stainId": 36, "name": "陸行鳥黃", "itemId": 5764, "qty": 1}, {"hex": "9BB363", "stainId": 50, "name": "蘋果綠", "itemId": 5778, "qty": 1}, {"hex": "92816C", "stainId": 31, "name": "葉岩棕", "itemId": 5759, "qty": 1}, {"hex": "B9A489", "stainId": 30, "name": "哥布林", "itemId": 5758, "qty": 1}], "fixtures": [{"level": "Ground Floor", "type": "Wall", "name": "純白內牆", "itemId": 44870}, {"level": "Ground Floor", "type": "Floor", "name": "塊狀地毯", "itemId": 44108}, {"level": "Ground Floor", "type": "Light", "name": "綠洲吊燈", "itemId": 6467}, {"level": "Upper Floor", "type": "Wall", "name": "純白內牆", "itemId": 44870}, {"level": "Upper Floor", "type": "Floor", "name": "樹林地板", "itemId": 7148}, {"level": "Upper Floor", "type": "Light", "name": "盆栽吊燈", "itemId": 17036}, {"level": "Basement", "type": "Wall", "name": "監視者之館內牆", "itemId": 40620}, {"level": "Basement", "type": "Floor", "name": "莊園地板", "itemId": 13096}, {"level": "Basement", "type": "Light", "name": "平貼吸頂燈", "itemId": 44872}, {"level": "Main", "type": "Light", "name": "綠洲吊燈", "itemId": 6467}], "prices": {"6524": {"median7d": 4000, "sales": 1, "min": 4500}, "6541": {"median7d": 10000, "sales": 51, "min": 5500}, "6559": {"median7d": 30000, "sales": 21, "min": 19999}, "6636": {"median7d": null, "sales": 0, "min": 700}, "6637": {"median7d": 6500, "sales": 2, "min": 4321}, "6638": {"median7d": null, "sales": 0, "min": 3000}, "6661": {"median7d": null, "sales": 0, "min": null}, "7064": {"median7d": 9799, "sales": 100, "min": 7000}, "7975": {"median7d": 8000, "sales": 35, "min": 7911}, "7984": {"median7d": 11900, "sales": 33, "min": 13900}, "8797": {"median7d": 15000, "sales": 16, "min": 20000}, "9729": {"median7d": null, "sales": 0, "min": null}, "13061": {"median7d": 699, "sales": 83, "min": 600}, "20732": {"median7d": null, "sales": 0, "min": null}, "20734": {"median7d": 19997, "sales": 100, "min": 20000}, "20740": {"median7d": 5240, "sales": 100, "min": 6000}, "20742": {"median7d": 15000, "sales": 5, "min": 15000}, "21106": {"median7d": null, "sales": 0, "min": 6000}, "21839": {"median7d": 10000, "sales": 16, "min": 9000}, "21843": {"median7d": 899, "sales": 39, "min": 888}, "22558": {"median7d": 23000, "sales": 29, "min": 22499}, "22559": {"median7d": 8000, "sales": 99, "min": 6995}, "23846": {"median7d": 10500, "sales": 3, "min": 20000}, "23882": {"median7d": 1250, "sales": 6, "min": 1000}, "23889": {"median7d": 1534, "sales": 8, "min": 500}, "23894": {"median7d": 14000, "sales": 58, "min": 9000}, "24501": {"median7d": 9000, "sales": 10, "min": 10000}, "24507": {"median7d": 6000, "sales": 10, "min": 6000}, "24512": {"median7d": 7000, "sales": 100, "min": 4900}, "24514": {"median7d": 4600, "sales": 100, "min": 3599}, "27281": {"median7d": null, "sales": 0, "min": 99997}, "27312": {"median7d": 18000, "sales": 16, "min": 25888}, "28134": {"median7d": 26000, "sales": 8, "min": 25000}, "28137": {"median7d": 644, "sales": 8, "min": 395}, "28143": {"median7d": 5000, "sales": 2, "min": 5000}, "28639": {"median7d": 10000, "sales": 93, "min": 10000}, "28970": {"median7d": 600, "sales": 19, "min": 600}, "28987": {"median7d": 250, "sales": 12, "min": 280}, "29682": {"median7d": null, "sales": 0, "min": 4999}, "29683": {"median7d": 738, "sales": 30, "min": 500}, "30410": {"median7d": 13399, "sales": 100, "min": 13495}, "32226": {"median7d": 9899, "sales": 100, "min": 8900}, "32230": {"median7d": 2000, "sales": 21, "min": 1500}, "33278": {"median7d": 800, "sales": 57, "min": 500}, "33279": {"median7d": 9995, "sales": 44, "min": 9850}, "35555": {"median7d": 110000, "sales": 15, "min": 177770}, "35559": {"median7d": 10000, "sales": 100, "min": 10000}, "35561": {"median7d": 26990, "sales": 94, "min": 25000}, "35566": {"median7d": 1000, "sales": 34, "min": 799}, "35571": {"median7d": 14000, "sales": 100, "min": 10900}, "35575": {"median7d": 16991, "sales": 100, "min": 6950}, "35577": {"median7d": 8000, "sales": 100, "min": 6499}, "35809": {"median7d": 998, "sales": 36, "min": 999}, "37357": {"median7d": 12000, "sales": 84, "min": 12000}, "37360": {"median7d": 10000, "sales": 100, "min": 8888}, "37408": {"median7d": 5800, "sales": 59, "min": 7500}, "38617": {"median7d": 389, "sales": 21, "min": 98}, "39378": {"median7d": null, "sales": 0, "min": 15000}, "39406": {"median7d": null, "sales": 0, "min": null}, "39409": {"median7d": 10200, "sales": 100, "min": 10090}, "40623": {"median7d": 500, "sales": 32, "min": 350}, "40626": {"median7d": 999, "sales": 49, "min": 1000}, "40658": {"median7d": 687, "sales": 19, "min": 300}, "41099": {"median7d": 61975, "sales": 100, "min": 88888}, "41107": {"median7d": null, "sales": 0, "min": 19800}, "41110": {"median7d": 2000, "sales": 100, "min": 500}, "41430": {"median7d": 21000, "sales": 14, "min": 29999}, "41830": {"median7d": 140, "sales": 22, "min": 100}, "44111": {"median7d": 650000, "sales": 100, "min": 680000}, "44897": {"median7d": 600, "sales": 100, "min": 290}, "6467": {"median7d": 500, "sales": 1, "min": 2000}, "7148": {"median7d": null, "sales": 0, "min": 29700}, "13096": {"median7d": 1000, "sales": 13, "min": 700}, "17036": {"median7d": 1725, "sales": 16, "min": 1000}, "40620": {"median7d": 780, "sales": 64, "min": 329}, "44108": {"median7d": 550, "sales": 100, "min": 150}, "44870": {"median7d": 20000, "sales": 1, "min": 20000}, "44872": {"median7d": 29800, "sales": 5, "min": 29800}}, "meta": {"5729": {"icon": "ui/icon/022000/022811_hr1.tex", "untradable": true, "priceMid": 216}, "5730": {"icon": "ui/icon/022000/022808_hr1.tex", "untradable": true, "priceMid": 40}, "5731": {"icon": "ui/icon/022000/022808_hr1.tex", "untradable": true, "priceMid": 40}, "5732": {"icon": "ui/icon/022000/022808_hr1.tex", "untradable": true, "priceMid": 216}, "5733": {"icon": "ui/icon/022000/022808_hr1.tex", "untradable": true, "priceMid": 216}, "5734": {"icon": "ui/icon/022000/022807_hr1.tex", "untradable": true, "priceMid": 216}, "5737": {"icon": "ui/icon/022000/022805_hr1.tex", "untradable": true, "priceMid": 216}, "5744": {"icon": "ui/icon/022000/022809_hr1.tex", "untradable": true, "priceMid": 216}, "5749": {"icon": "ui/icon/022000/022809_hr1.tex", "untradable": true, "priceMid": 216}, "5750": {"icon": "ui/icon/022000/022809_hr1.tex", "untradable": true, "priceMid": 334}, "5754": {"icon": "ui/icon/022000/022809_hr1.tex", "untradable": true, "priceMid": 216}, "5758": {"icon": "ui/icon/022000/022809_hr1.tex", "untradable": true, "priceMid": 334}, "5759": {"icon": "ui/icon/022000/022809_hr1.tex", "untradable": true, "priceMid": 216}, "5764": {"icon": "ui/icon/022000/022806_hr1.tex", "untradable": true, "priceMid": 216}, "5765": {"icon": "ui/icon/022000/022806_hr1.tex", "untradable": true, "priceMid": 216}, "5766": {"icon": "ui/icon/022000/022806_hr1.tex", "untradable": true, "priceMid": 216}, "5768": {"icon": "ui/icon/022000/022806_hr1.tex", "untradable": true, "priceMid": 216}, "5771": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 40}, "5772": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 216}, "5773": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 216}, "5774": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 40}, "5775": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 216}, "5778": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 334}, "5782": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 334}, "5783": {"icon": "ui/icon/022000/022810_hr1.tex", "untradable": true, "priceMid": 216}, "5796": {"icon": "ui/icon/022000/022804_hr1.tex", "untradable": true, "priceMid": 216}, "5797": {"icon": "ui/icon/022000/022804_hr1.tex", "untradable": true, "priceMid": 216}, "5799": {"icon": "ui/icon/022000/022804_hr1.tex", "untradable": true, "priceMid": 216}, "5810": {"icon": "ui/icon/022000/022812_hr1.tex", "untradable": true, "priceMid": 216}, "5811": {"icon": "ui/icon/022000/022812_hr1.tex", "untradable": true, "priceMid": 216}, "5812": {"icon": "ui/icon/022000/022812_hr1.tex", "untradable": true, "priceMid": 216}, "5813": {"icon": "ui/icon/022000/022812_hr1.tex", "untradable": true, "priceMid": 216}, "6467": {"icon": "ui/icon/051000/051114_hr1.tex", "untradable": false, "priceMid": 3000}, "6524": {"icon": "ui/icon/052000/052459_hr1.tex", "untradable": false, "priceMid": 5000}, "6541": {"icon": "ui/icon/053000/053219_hr1.tex", "untradable": false, "priceMid": 12960}, "6559": {"icon": "ui/icon/052000/052478_hr1.tex", "untradable": false, "priceMid": 23760}, "6636": {"icon": "ui/icon/053000/053005_hr1.tex", "untradable": false, "priceMid": 3000}, "6637": {"icon": "ui/icon/053000/053006_hr1.tex", "untradable": false, "priceMid": 3000}, "6638": {"icon": "ui/icon/053000/053007_hr1.tex", "untradable": false, "priceMid": 3000}, "6661": {"icon": "ui/icon/051000/051302_hr1.tex", "untradable": false, "priceMid": 5000}, "7064": {"icon": "ui/icon/052000/052513_hr1.tex", "untradable": false, "priceMid": 28512}, "7148": {"icon": "ui/icon/051000/051010_hr1.tex", "untradable": false, "priceMid": 5000}, "7975": {"icon": "ui/icon/052000/052519_hr1.tex", "untradable": false, "priceMid": 17424}, "7984": {"icon": "ui/icon/052000/052524_hr1.tex", "untradable": false, "priceMid": 36036}, "8797": {"icon": "ui/icon/052000/052543_hr1.tex", "untradable": false, "priceMid": 9072}, "9729": {"icon": "ui/icon/053000/053055_hr1.tex", "untradable": false, "priceMid": 2000}, "13061": {"icon": "ui/icon/052000/052586_hr1.tex", "untradable": false, "priceMid": 50688}, "13096": {"icon": "ui/icon/051000/051025_hr1.tex", "untradable": false, "priceMid": 35481}, "13342": {"icon": "ui/icon/053000/053078_hr1.tex", "untradable": true, "priceMid": 2}, "15153": {"icon": "ui/icon/052000/052594_hr1.tex", "untradable": true, "priceMid": 10252}, "17036": {"icon": "ui/icon/051000/051127_hr1.tex", "untradable": false, "priceMid": 33818}, "20732": {"icon": "ui/icon/051000/051663_hr1.tex", "untradable": false, "priceMid": 8800}, "20734": {"icon": "ui/icon/052000/052621_hr1.tex", "untradable": false, "priceMid": 239}, "20740": {"icon": "ui/icon/052000/052614_hr1.tex", "untradable": false, "priceMid": 239}, "20742": {"icon": "ui/icon/051000/051366_hr1.tex", "untradable": false, "priceMid": 239}, "21106": {"icon": "ui/icon/052000/052618_hr1.tex", "untradable": false, "priceMid": 9000}, "21839": {"icon": "ui/icon/052000/052626_hr1.tex", "untradable": false, "priceMid": 4000}, "21843": {"icon": "ui/icon/053000/053192_hr1.tex", "untradable": false, "priceMid": 8500}, "22558": {"icon": "ui/icon/051000/051674_hr1.tex", "untradable": false, "priceMid": 21120}, "22559": {"icon": "ui/icon/052000/052633_hr1.tex", "untradable": false, "priceMid": 2000}, "23846": {"icon": "ui/icon/052000/052642_hr1.tex", "untradable": false, "priceMid": 10000}, "23882": {"icon": "ui/icon/053000/053239_hr1.tex", "untradable": false, "priceMid": 5000}, "23889": {"icon": "ui/icon/053000/053254_hr1.tex", "untradable": false, "priceMid": 3000}, "23894": {"icon": "ui/icon/051000/051382_hr1.tex", "untradable": false, "priceMid": 5000}, "24501": {"icon": "ui/icon/051000/051392_hr1.tex", "untradable": false, "priceMid": 239}, "24507": {"icon": "ui/icon/051000/051680_hr1.tex", "untradable": false, "priceMid": 3000}, "24512": {"icon": "ui/icon/051000/051390_hr1.tex", "untradable": false, "priceMid": 1500}, "24514": {"icon": "ui/icon/053000/053286_hr1.tex", "untradable": false, "priceMid": 1500}, "27281": {"icon": "ui/icon/052000/052657_hr1.tex", "untradable": false, "priceMid": 2000}, "27312": {"icon": "ui/icon/052000/052653_hr1.tex", "untradable": false, "priceMid": 6000}, "28134": {"icon": "ui/icon/052000/052031_hr1.tex", "untradable": false, "priceMid": 4000}, "28137": {"icon": "ui/icon/053000/053349_hr1.tex", "untradable": false, "priceMid": 450}, "28143": {"icon": "ui/icon/053000/053323_hr1.tex", "untradable": false, "priceMid": 3500}, "28639": {"icon": "ui/icon/052000/052659_hr1.tex", "untradable": false, "priceMid": 22215}, "28970": {"icon": "ui/icon/053000/053338_hr1.tex", "untradable": false, "priceMid": 450}, "28987": {"icon": "ui/icon/053000/053345_hr1.tex", "untradable": false, "priceMid": 5000}, "29682": {"icon": "ui/icon/052000/052667_hr1.tex", "untradable": false, "priceMid": 3000}, "29683": {"icon": "ui/icon/053000/053336_hr1.tex", "untradable": false, "priceMid": 450}, "30119": {"icon": "ui/icon/022000/022806_hr1.tex", "untradable": true, "priceMid": 2}, "30410": {"icon": "ui/icon/052000/052687_hr1.tex", "untradable": false, "priceMid": 3000}, "32226": {"icon": "ui/icon/052000/052706_hr1.tex", "untradable": false, "priceMid": 3000}, "32230": {"icon": "ui/icon/052000/052703_hr1.tex", "untradable": false, "priceMid": 12000}, "33278": {"icon": "ui/icon/053000/053403_hr1.tex", "untradable": false, "priceMid": 5000}, "33279": {"icon": "ui/icon/051000/051697_hr1.tex", "untradable": false, "priceMid": 5000}, "35555": {"icon": "ui/icon/053000/053421_hr1.tex", "untradable": false, "priceMid": 99999}, "35559": {"icon": "ui/icon/053000/053414_hr1.tex", "untradable": false, "priceMid": 99999}, "35561": {"icon": "ui/icon/052000/052725_hr1.tex", "untradable": false, "priceMid": 99999}, "35566": {"icon": "ui/icon/053000/053416_hr1.tex", "untradable": false, "priceMid": 99999}, "35571": {"icon": "ui/icon/051000/051455_hr1.tex", "untradable": false, "priceMid": 99999}, "35572": {"icon": "ui/icon/052000/052728_hr1.tex", "untradable": true, "priceMid": 99999}, "35575": {"icon": "ui/icon/051000/051458_hr1.tex", "untradable": false, "priceMid": 99999}, "35577": {"icon": "ui/icon/051000/051459_hr1.tex", "untradable": false, "priceMid": 99999}, "35809": {"icon": "ui/icon/051000/051252_hr1.tex", "untradable": false, "priceMid": 99999}, "37357": {"icon": "ui/icon/052000/052739_hr1.tex", "untradable": false, "priceMid": 99999}, "37360": {"icon": "ui/icon/051000/051471_hr1.tex", "untradable": false, "priceMid": 99999}, "37408": {"icon": "ui/icon/051000/051254_hr1.tex", "untradable": false, "priceMid": 99999}, "38617": {"icon": "ui/icon/053000/053433_hr1.tex", "untradable": false, "priceMid": 99999}, "39378": {"icon": "ui/icon/051000/051722_hr1.tex", "untradable": false, "priceMid": 3000}, "39398": {"icon": "ui/icon/026000/026192_hr1.tex", "untradable": true, "priceMid": 99999}, "39399": {"icon": "ui/icon/026000/026192_hr1.tex", "untradable": true, "priceMid": 99999}, "39406": {"icon": "ui/icon/053000/053446_hr1.tex", "untradable": false, "priceMid": 3000}, "39409": {"icon": "ui/icon/052000/052697_hr1.tex", "untradable": false, "priceMid": 99999}, "40620": {"icon": "ui/icon/051000/051257_hr1.tex", "untradable": false, "priceMid": 99999}, "40623": {"icon": "ui/icon/051000/051726_hr1.tex", "untradable": false, "priceMid": 99999}, "40626": {"icon": "ui/icon/053000/053459_hr1.tex", "untradable": false, "priceMid": 99999}, "40658": {"icon": "ui/icon/051000/051729_hr1.tex", "untradable": false, "priceMid": 99999}, "41099": {"icon": "ui/icon/051000/051732_hr1.tex", "untradable": false, "priceMid": 99999}, "41107": {"icon": "ui/icon/053000/053472_hr1.tex", "untradable": false, "priceMid": 700}, "41110": {"icon": "ui/icon/051000/051731_hr1.tex", "untradable": false, "priceMid": 99999}, "41430": {"icon": "ui/icon/051000/051528_hr1.tex", "untradable": false, "priceMid": 99999}, "41830": {"icon": "ui/icon/053000/053477_hr1.tex", "untradable": false, "priceMid": 99999}, "44108": {"icon": "ui/icon/051000/051053_hr1.tex", "untradable": false, "priceMid": 99999}, "44111": {"icon": "ui/icon/052000/052799_hr1.tex", "untradable": false, "priceMid": 99999}, "44870": {"icon": "ui/icon/051000/051260_hr1.tex", "untradable": false, "priceMid": 5000}, "44872": {"icon": "ui/icon/051000/051153_hr1.tex", "untradable": false, "priceMid": 5000}, "44897": {"icon": "ui/icon/051000/051574_hr1.tex", "untradable": false, "priceMid": 99999}}};
+</script>
+<script>
+(() => {
+  const D = window.DRAFT_DATA;
+  const $ = s => document.querySelector(s);
+  const fmt = n => n.toLocaleString('zh-TW');
+  const icon = id => { const m = D.meta[id]; return m ? `https://v2.xivapi.com/api/asset?path=${m.icon}&format=png` : ''; };
+  const HOUSE = { Small: '小型房屋', Medium: '中型房屋', Large: '大型房屋', Apartment: '公寓' };
+  const LEVEL = { 'Ground Floor': '一樓', 'Upper Floor': '二樓', Basement: '地下室', Main: '主樓層' };
+  const TYPE = { Wall: '內牆', Floor: '地板', Light: '照明' };
+  const dyeByHex = Object.fromEntries(D.dyes.map(d => [d.hex, d]));
+
+  const state = { basis: 'median', tab: 'furniture', filter: 'all', q: '', sort: 'subtotal',
+    bought: new Set(JSON.parse(localStorage.getItem('draft-bought') || '[]')) };
+
+  // 單價判斷：市場 → 7 日中位數或最低掛單；不能交易的染劑 → NPC 商店價；其他不能交易 → 不計入
+  function unitPrice(id, isDye) {
+    const m = D.meta[id] || {}, p = D.prices[id];
+    if (m.untradable) {
+      if (isDye && m.priceMid > 2) return { v: m.priceMid, src: 'NPC 商店', cls: '' };
+      return { v: null, src: isDye ? '非商店販售' : '無法交易', cls: 'off' };
+    }
+    if (!p || (p.median7d == null && p.min == null)) return { v: null, src: '查無價格', cls: 'off' };
+    if (state.basis === 'median') {
+      if (p.median7d != null) return { v: p.median7d, src: `7 日 ${p.sales >= 100 ? '100+' : p.sales} 筆成交`, cls: '' };
+      return { v: p.min, src: '最低掛單(近 7 日無成交)', cls: 'warn' };
+    }
+    if (p.min != null) return { v: p.min, src: '目前最低掛單', cls: '' };
+    return { v: p.median7d, src: '7 日中位數(目前無掛單)', cls: 'warn' };
+  }
+
+  function rows(tab) {
+    if (tab === 'furniture') return D.items.map(it => ({ key: 'i' + it.itemId, id: it.itemId, name: it.name, qty: it.qty, dyes: it.dyes, sub: '' }));
+    if (tab === 'materials') return D.materials.map(m => ({ key: 'm' + m.itemId, id: m.itemId, name: m.name, qty: m.qty, sub: '放進畫框或水族箱的內容物' }));
+    if (tab === 'fixtures') return D.fixtures.map(f => ({ key: 'f' + f.itemId + f.level + f.type, id: f.itemId, name: f.name, qty: 1, sub: `${LEVEL[f.level] || f.level}${TYPE[f.type] || f.type}` }));
+    return D.dyes.map(d => ({ key: 'd' + d.itemId, id: d.itemId, name: d.name + '染劑', qty: d.qty, hex: d.hex, isDye: true, sub: '' }));
+  }
+  const withPrice = r => { const u = unitPrice(r.id, r.isDye); return { ...r, u, total: u.v == null ? null : u.v * r.qty }; };
+
+  function sums() {
+    const part = tab => rows(tab).map(withPrice);
+    const out = {};
+    let all = 0, missing = 0, missingKinds = 0;
+    for (const tab of ['furniture', 'fixtures', 'materials', 'dyes']) {
+      const rs = part(tab); let s = 0;
+      for (const r of rs) { if (r.total == null) { missing += r.qty; missingKinds++; } else s += r.total; }
+      out[tab] = s; all += s;
+    }
+    return { ...out, all, missing, missingKinds };
+  }
+
+  // ---- 總價 ----
+  let shown = 0;
+  function animateTotal(to) {
+    const el = $('#total');
+    if (document.documentElement.dataset.motion === 'reduced') { el.textContent = fmt(to); shown = to; return; }
+    const from = shown, t0 = performance.now(), dur = 900;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (k < 1) requestAnimationFrame(step); else shown = to;
+    };
+    requestAnimationFrame(step);
+  }
+  function renderLedger(first) {
+    const s = sums();
+    animateTotal(s.all);
+    if (first) { const b = $('#totalBox'); b.classList.remove('play'); void b.offsetWidth; b.classList.add('play'); }
+    $('#totalSub').textContent = s.missingKinds ? `另有 ${s.missingKinds} 種、${s.missing} 件沒有價格，未計入總價` : '所有物品都有價格';
+    const t = new Date(D.fetchedAt);
+    $('#dcInfo').textContent = `${D.dc}・${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')} 更新`;
+    $('#breakdown').innerHTML = [
+      ['家具', s.furniture, `${D.items.length} 種`],
+      ['房屋部件', s.fixtures, `${D.fixtures.length} 件`],
+      ['畫框內容', s.materials, `${D.materials.length} 種`],
+      ['染劑', s.dyes, 'NPC 商店價'],
+    ].map(([t, n, c]) => `<div class="brow"><span class="t">${t}</span><span class="c">${c}</span><span class="n">${fmt(n)}</span></div>`).join('')
+      + (s.missingKinds ? `<div class="brow out"><span class="t">未計入</span><span class="c">無法交易或查無價格</span><span class="n">${s.missingKinds} 種</span></div>` : '');
+  }
+
+  // ---- 清單 ----
+  const dyeChip = ([hex, n]) => hex
+    ? `<span class="dye" title="${dyeByHex[hex].name}"><i class="sw" style="background:#${hex}"></i>${dyeByHex[hex].name}<span class="k">${n}</span></span>`
+    : `<span class="dye none" title="不染色"><i class="sw"></i>不染色<span class="k">${n}</span></span>`;
+  function dyeCell(r) {
+    if (!r.dyes) return r.sub ? `<div class="dyes"><span class="dye" style="color:var(--dim)">${r.sub}</span></div>` : '<div class="dyes"></div>';
+    const list = Object.entries(r.dyes).sort((a, b) => b[1] - a[1]);
+    const max = 3, head = list.slice(0, max).map(dyeChip).join('');
+    const rest = list.length - max;
+    return `<div class="dyes" data-all='${JSON.stringify(list)}'>${head}${rest > 0 ? `<button class="more">另 ${rest} 色</button>` : ''}</div>`;
+  }
+
+  function renderList() {
+    const tab = state.tab;
+    let rs = rows(tab).map(withPrice);
+    const q = state.q.trim();
+    if (q) rs = rs.filter(r => r.name.includes(q));
+    if (state.filter === 'dyed') rs = rs.filter(r => r.isDye || (r.dyes && Object.keys(r.dyes).some(k => k)));
+    if (state.filter === 'issue') rs = rs.filter(r => r.u.cls);
+    if (state.filter === 'todo') rs = rs.filter(r => !state.bought.has(r.key));
+    rs.sort(state.sort === 'qty' ? (a, b) => b.qty - a.qty
+      : state.sort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'zh-Hant')
+      : (a, b) => (b.total ?? -1) - (a.total ?? -1));
+
+    const head = `<div class="row head"><span></span><span></span><span>物品</span><span class="r">數量</span><span>${tab === 'furniture' ? '染色' : tab === 'dyes' ? '' : '位置'}</span><span class="r">單價</span><span class="r">小計</span></div>`;
+    const body = rs.map(r => {
+      const done = state.bought.has(r.key);
+      const ico = r.isDye ? `<i class="bigsw" style="background:#${r.hex}"></i>` : `<img loading="lazy" alt="" src="${icon(r.id)}">`;
+      return `<div class="row${done ? ' done' : ''}" data-key="${r.key}">
+        <input class="check" type="checkbox" ${done ? 'checked' : ''} aria-label="已購買 ${r.name}">
+        <span class="ico">${ico}</span>
+        <span class="name"><b>${r.name}</b><small>#${r.id}</small></span>
+        <span class="qty">${r.qty}</span>
+        ${r.isDye ? '<div class="dyes"><span class="dye" style="color:var(--dim)">每件染色用 1 瓶</span></div>' : dyeCell(r)}
+        <span class="price">${r.u.v == null ? '<span class="v">—</span>' : `<span class="v">${fmt(r.u.v)}</span>`}<span class="src ${r.u.cls}">${r.u.src}</span></span>
+        <span class="subtotal${r.total == null ? ' na' : ''}">${r.total == null ? '不計入' : fmt(r.total)}</span>
+      </div>`;
+    }).join('');
+    const list = $('#list');
+    list.className = 'list' + (tab === 'dyes' ? ' dyegrid' : '');
+    list.innerHTML = head + (body || '<p style="padding:24px 8px;color:var(--dim)">沒有符合的物品。換個關鍵字或篩選條件試試。</p>');
+  }
+
+  function renderHeader() {
+    $('#fname').textContent = D.file;
+    $('#fHouse').textContent = HOUSE[D.house] || D.house;
+    const n = D.items.reduce((a, b) => a + b.qty, 0);
+    $('#fCount').textContent = `${n} 件`;
+    $('#fKinds').textContent = `${D.items.length} 種`;
+    $('#fDyed').textContent = `${D.dyes.reduce((a, b) => a + b.qty, 0)} 件・${D.dyes.length} 色`;
+    $('#capNotice').hidden = n !== 400;
+    $('#cFurniture').textContent = D.items.length;
+    $('#cDyes').textContent = D.dyes.length;
+    $('#cFixtures').textContent = D.fixtures.length;
+    $('#cMaterials').textContent = D.materials.length;
+  }
+
+  // ---- 匯出 ----
+  function exportRows() {
+    const out = [];
+    for (const tab of ['furniture', 'fixtures', 'materials', 'dyes']) {
+      const label = { furniture: '家具', fixtures: '房屋部件', materials: '畫框內容', dyes: '染劑' }[tab];
+      for (const r of rows(tab).map(withPrice)) {
+        const dye = r.dyes ? Object.entries(r.dyes).map(([h, n]) => `${h ? dyeByHex[h].name : '不染色'}×${n}`).join('、') : (r.sub || '');
+        out.push([label, r.id, r.name, r.qty, dye, r.u.v ?? '', r.u.src, r.total ?? '', state.bought.has(r.key) ? '已購買' : '']);
+      }
+    }
+    return out;
+  }
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 2200); }
+
+  $('#btnCsv').onclick = () => {
+    const head = ['分類', '物品 ID', '名稱', '數量', '染色', '單價', '價格來源', '小計', '狀態'];
+    const csv = [head, ...exportRows()].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    a.download = D.file.replace(/\.json$/i, '') + '-採購單.csv';
+    a.click();
+    toast('已匯出表格');
+  };
+  $('#btnCopy').onclick = async () => {
+    const txt = exportRows().map(r => `${r[2]} ×${r[3]}${r[4] && r[0] === '家具' ? `(${r[4]})` : ''}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('已複製文字清單'); } catch { toast('無法存取剪貼簿，請改用匯出表格'); }
+  };
+
+  // ---- 互動 ----
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    state.basis = b.dataset.basis;
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderLedger(false); renderList();
+  });
+  $('#tabs').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.tab = b.dataset.tab;
+    document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+    renderList();
+  };
+  $('#filters').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    state.filter = b.dataset.f;
+    document.querySelectorAll('#filters .chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderList();
+  };
+  $('#q').oninput = e => { state.q = e.target.value; renderList(); };
+  $('#sort').onchange = e => { state.sort = e.target.value; renderList(); };
+  $('#list').addEventListener('click', e => {
+    const more = e.target.closest('.more');
+    if (more) {
+      const box = more.parentElement;
+      box.innerHTML = JSON.parse(box.dataset.all).map(dyeChip).join('');
+    }
+  });
+  $('#list').addEventListener('change', e => {
+    if (!e.target.classList.contains('check')) return;
+    const key = e.target.closest('.row').dataset.key;
+    e.target.checked ? state.bought.add(key) : state.bought.delete(key);
+    localStorage.setItem('draft-bought', JSON.stringify([...state.bought]));
+    e.target.closest('.row').classList.toggle('done', e.target.checked);
+  });
+
+  // ---- 草稿檢視列 ----
+  const setState = v => { $('#empty').hidden = v !== 'empty'; $('#loaded').hidden = v === 'empty'; $('#btnOpen').hidden = v === 'empty'; if (v === 'loaded') { shown = 0; renderLedger(true); } };
+  $('#rvState').onchange = e => setState(e.target.value);
+  $('#btnOpen').onclick = () => { $('#rvState').value = 'empty'; setState('empty'); };
+  $('#drop').onclick = () => { $('#rvState').value = 'loaded'; setState('loaded'); };
+  $('#drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#drop').click(); } };
+  ['dragenter', 'dragover'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); $('#drop').classList.remove('over'); if (t === 'drop') $('#drop').click(); }));
+  const motionPref = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'standard';
+  document.documentElement.dataset.motion = motionPref; $('#rvMotion').value = motionPref;
+  $('#rvMotion').onchange = e => { document.documentElement.dataset.motion = e.target.value; shown = 0; renderLedger(true); };
+  $('#rvUpdate').onchange = e => { $('#updateBar').hidden = !e.target.checked; };
+  $('#btnLater').onclick = () => { $('#updateBar').hidden = true; $('#rvUpdate').checked = false; };
+  $('#btnUpdate').onclick = () => toast('正式版會在這裡套用新版本並重新整理');
+
+  renderHeader(); renderLedger(true); renderList();
+})();
+</script>
+</body>
+</html>

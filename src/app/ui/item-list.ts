@@ -1,0 +1,195 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toCsv, toText } from '../core/export';
+import { iconUrl } from '../core/game-data';
+import { ListStore } from '../core/list-store';
+import { PricedRow, sourceLabel } from '../core/pricing';
+import { SECTION_LABEL, Section } from '../core/shopping-list';
+import { Toast } from '../core/toast';
+
+type Filter = 'all' | 'dyed' | 'issue' | 'todo';
+type Sort = 'subtotal' | 'qty' | 'name';
+
+const fmt = new Intl.NumberFormat('zh-TW');
+const DYE_PREVIEW = 3;
+
+/** 分頁、篩選與清單 */
+@Component({
+  selector: 'app-item-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <nav class="tabs" role="tablist" aria-label="分類">
+      @for (t of tabs(); track t.id) {
+        <button type="button" role="tab" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">
+          {{ t.label }}<span class="cnt">{{ t.count }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="tools">
+      <input class="search" type="search" placeholder="搜尋物品名稱" aria-label="搜尋物品名稱" [value]="query()" (input)="query.set($any($event.target).value)" />
+      <div class="chips" role="group" aria-label="篩選">
+        @for (f of filters; track f.id) {
+          <button type="button" class="chip" [attr.aria-pressed]="filter() === f.id" (click)="filter.set(f.id)">{{ f.label }}</button>
+        }
+      </div>
+      <select aria-label="排序" [value]="sort()" (change)="sort.set($any($event.target).value)">
+        <option value="subtotal">小計高到低</option>
+        <option value="qty">數量多到少</option>
+        <option value="name">名稱</option>
+      </select>
+      <div class="exp">
+        <button type="button" class="btn" (click)="exportCsv()">匯出表格(CSV)</button>
+        <button type="button" class="btn" (click)="copyText()">複製文字清單</button>
+      </div>
+    </div>
+
+    <div class="list" role="table" [attr.aria-label]="label(tab())">
+      <div class="row head" role="row">
+        <span role="columnheader"><span class="sr-only">已購買</span></span><span></span>
+        <span role="columnheader">物品</span><span role="columnheader" class="r">數量</span>
+        <span role="columnheader">{{ tab() === 'dyes' ? '' : tab() === 'interior' || tab() === 'exterior' ? '染色' : '說明' }}</span>
+        <span role="columnheader" class="r">單價</span><span role="columnheader" class="r">小計</span>
+      </div>
+      @for (r of rows(); track r.key) {
+        <div class="row" role="row" [class.done]="store.bought().has(r.key)">
+          <input class="check" type="checkbox" [checked]="store.bought().has(r.key)" [attr.aria-label]="'已購買 ' + r.name" (change)="store.toggleBought(r.key, $any($event.target).checked)" />
+          <span class="ico">
+            @if (r.section === 'dyes') {
+              <i class="bigsw" [style.background]="'#' + r.dyes[0].hex"></i>
+            } @else if (r.info?.icon) {
+              <img loading="lazy" alt="" width="40" height="40" [src]="icon(r.info!.icon)" />
+            }
+          </span>
+          <span class="name" role="cell"><b [title]="r.name">{{ r.name }}</b><small>#{{ r.itemId }}</small></span>
+          <span class="qty" role="cell">{{ r.qty }}</span>
+          <div class="dyes" role="cell">
+            @if (r.section === 'dyes') {
+              <span class="note">{{ r.note || '每染一件用 1 瓶' }}</span>
+            } @else if (r.dyes.length) {
+              @for (d of visibleDyes(r); track d.hex) {
+                @if (d.hex) {
+                  <span class="dye" [class.approx]="d.approximate" [title]="d.approximate ? '顏色和檔案不完全相同，取最接近的染劑' : (d.dye?.name ?? '')">
+                    <i class="sw" [style.background]="'#' + d.hex"></i>{{ d.dye?.name ?? '#' + d.hex }}<span class="k">{{ d.qty }}</span>
+                  </span>
+                } @else {
+                  <span class="dye none"><i class="sw"></i>不染色<span class="k">{{ d.qty }}</span></span>
+                }
+              }
+              @if (r.dyes.length > preview && !expanded().has(r.key)) {
+                <button type="button" class="more" (click)="expand(r.key)">另 {{ r.dyes.length - preview }} 色</button>
+              }
+            } @else {
+              <span class="note">{{ r.note }}</span>
+            }
+          </div>
+          <span class="price" role="cell">
+            <span class="v">{{ r.price.value === null ? '—' : fmtN(r.price.value) }}</span>
+            <span class="src" [class]="srcClass(r)">{{ src(r) }}</span>
+          </span>
+          <span class="subtotal" role="cell" [class.na]="r.total === null">{{ r.total === null ? (r.price.source === 'loading' ? '…' : '不計入') : fmtN(r.total) }}</span>
+        </div>
+      } @empty {
+        <p class="empty-list">沒有符合的物品。換個關鍵字或篩選條件試試。</p>
+      }
+    </div>
+  `,
+})
+export class ItemList {
+  protected readonly store = inject(ListStore);
+  private readonly toast = inject(Toast);
+
+  protected readonly tab = signal<Section>('interior');
+  protected readonly query = signal('');
+  protected readonly filter = signal<Filter>('all');
+  protected readonly sort = signal<Sort>('subtotal');
+  protected readonly expanded = signal<ReadonlySet<string>>(new Set());
+  protected readonly preview = DYE_PREVIEW;
+  protected readonly filters: { id: Filter; label: string }[] = [
+    { id: 'all', label: '全部' },
+    { id: 'dyed', label: '有染色' },
+    { id: 'issue', label: '價格待確認' },
+    { id: 'todo', label: '還沒買' },
+  ];
+  protected readonly fmtN = (n: number) => fmt.format(n);
+  protected readonly icon = iconUrl;
+  protected readonly label = (s: Section) => SECTION_LABEL[s];
+
+  protected readonly tabs = computed(() => {
+    const list = this.store.list();
+    if (!list) return [];
+    const order: Section[] = ['interior', 'exterior', 'fixtures', 'materials', 'dyes'];
+    // 沒有內容的分類不顯示(室內家具一定顯示)
+    return order.filter((s) => s === 'interior' || list.rows[s].length > 0).map((s) => ({ id: s, label: SECTION_LABEL[s], count: list.rows[s].length }));
+  });
+
+  protected readonly rows = computed(() => {
+    const tab = this.tab();
+    const q = this.query().trim();
+    const bought = this.store.bought();
+    let rows = this.store.priced().filter((r) => r.section === tab);
+    if (q) rows = rows.filter((r) => r.name.includes(q) || String(r.itemId) === q);
+    switch (this.filter()) {
+      case 'dyed':
+        rows = rows.filter((r) => r.section === 'dyes' || r.dyes.some((d) => d.hex));
+        break;
+      case 'issue':
+        rows = rows.filter((r) => this.srcClass(r) === 'warn' || this.srcClass(r) === 'off');
+        break;
+      case 'todo':
+        rows = rows.filter((r) => !bought.has(r.key));
+        break;
+    }
+    const sort = this.sort();
+    return [...rows].sort(
+      sort === 'qty' ? (a, b) => b.qty - a.qty : sort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'zh-Hant') : (a, b) => (b.total ?? -1) - (a.total ?? -1),
+    );
+  });
+
+  protected visibleDyes(r: PricedRow) {
+    return this.expanded().has(r.key) ? r.dyes : r.dyes.slice(0, DYE_PREVIEW);
+  }
+
+  protected expand(key: string): void {
+    this.expanded.set(new Set([...this.expanded(), key]));
+  }
+
+  protected src(r: PricedRow): string {
+    const label = sourceLabel(r.price, this.store.market().get(r.itemId));
+    return r.price.npcPrice !== null ? `${label}(NPC ${fmt.format(r.price.npcPrice)})` : label;
+  }
+
+  protected srcClass(r: PricedRow): string {
+    switch (r.price.source) {
+      case 'ask-fallback':
+      case 'median-fallback':
+        return 'warn';
+      case 'untradable':
+      case 'none':
+        return 'off';
+      case 'npc':
+        return 'npc';
+      default:
+        return '';
+    }
+  }
+
+  protected exportCsv(): void {
+    const layout = this.store.layout();
+    const blob = new Blob([toCsv(this.store.priced(), this.store.bought())], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(layout?.fileName ?? 'layout').replace(/\.json$/i, '')}-採購單.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    this.toast.show('已匯出表格');
+  }
+
+  protected async copyText(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(toText(this.store.priced()));
+      this.toast.show('已複製文字清單');
+    } catch {
+      this.toast.show('無法存取剪貼簿，請改用匯出表格', { tone: 'warn' });
+    }
+  }
+}

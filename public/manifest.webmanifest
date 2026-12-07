@@ -1,0 +1,20 @@
+{
+  "name": "裝修採購單",
+  "short_name": "裝修採購單",
+  "description": "把 MakePlace 佈局檔整理成繁中服的家具採購清單，附染劑與陸行鳥市場價格",
+  "lang": "zh-Hant",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c121a",
+  "theme_color": "#0c121a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    { "action": "/", "accept": { "application/json": [".json"] } }
+  ]
+}
