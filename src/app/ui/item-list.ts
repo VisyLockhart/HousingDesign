@@ -1,12 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toCsv, toText } from '../core/export';
 import { iconUrl } from '../core/game-data';
 import { ListStore } from '../core/list-store';
 import { PricedRow, sourceLabel } from '../core/pricing';
+import { ShopStore } from '../core/shops';
 import { SECTION_LABEL, Section } from '../core/shopping-list';
 import { Toast } from '../core/toast';
 
 type Filter = 'all' | 'dyed' | 'issue' | 'todo';
+/** 分類分頁,加上跨分類的「無法交易或查無價格」 */
+type Tab = Section | 'missing';
+const MISSING_LABEL = '無法交易或查無價格';
 type Sort = 'subtotal' | 'qty' | 'name';
 
 const fmt = new Intl.NumberFormat('zh-TW');
@@ -43,11 +47,14 @@ const DYE_PREVIEW = 3;
       </div>
     </div>
 
+    @if (tab() === 'missing') {
+      <p class="tab-note">這些物品沒有價格，不計入總價。可能要透過製作、兌換、任務或活動取得。</p>
+    }
     <div class="list" role="table" [attr.aria-label]="label(tab())">
       <div class="row head" role="row">
         <span role="columnheader"><span class="sr-only">已購買</span></span><span></span>
         <span role="columnheader">物品</span><span role="columnheader" class="r">數量</span>
-        <span role="columnheader">{{ tab() === 'dyes' ? '' : tab() === 'interior' || tab() === 'exterior' ? '染色' : '說明' }}</span>
+        <span role="columnheader">{{ tab() === 'dyes' ? '' : tab() === 'missing' ? '原因' : tab() === 'interior' || tab() === 'exterior' ? '染色' : '說明' }}</span>
         <span role="columnheader" class="r">單價</span><span role="columnheader" class="r">小計</span>
       </div>
       @for (r of rows(); track r.key) {
@@ -60,10 +67,19 @@ const DYE_PREVIEW = 3;
               <img loading="lazy" alt="" width="40" height="40" [src]="icon(r.info!.icon)" />
             }
           </span>
-          <span class="name" role="cell"><b [title]="r.name">{{ r.name }}</b><small>#{{ r.itemId }}</small></span>
+          <span class="name" role="cell">
+            <b [title]="r.name">{{ r.name }}</b><small>#{{ r.itemId }}</small>
+            @if (shops.places(r.itemId).length) {
+              <button type="button" class="where" (click)="openMap(r)" [attr.aria-label]="r.name + ' 的 NPC 販售地點'">
+                <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>NPC 販售地點
+              </button>
+            }
+          </span>
           <span class="qty" role="cell">{{ r.qty }}</span>
           <div class="dyes" role="cell">
-            @if (r.section === 'dyes') {
+            @if (tab() === 'missing') {
+              <span class="note"><span class="sec">{{ label(r.section) }}</span>{{ reason(r) }}</span>
+            } @else if (r.section === 'dyes') {
               <span class="note">{{ r.note || '每染一件用 1 瓶' }}</span>
             } @else if (r.dyes.length) {
               @for (d of visibleDyes(r); track d.hex) {
@@ -98,7 +114,8 @@ export class ItemList {
   protected readonly store = inject(ListStore);
   private readonly toast = inject(Toast);
 
-  protected readonly tab = signal<Section>('interior');
+  protected readonly shops = inject(ShopStore);
+  protected readonly tab = signal<Tab>('interior');
   protected readonly query = signal('');
   protected readonly filter = signal<Filter>('all');
   protected readonly sort = signal<Sort>('subtotal');
@@ -112,21 +129,37 @@ export class ItemList {
   ];
   protected readonly fmtN = (n: number) => fmt.format(n);
   protected readonly icon = iconUrl;
-  protected readonly label = (s: Section) => SECTION_LABEL[s];
+  protected readonly label = (s: Tab) => (s === 'missing' ? MISSING_LABEL : SECTION_LABEL[s]);
 
   protected readonly tabs = computed(() => {
     const list = this.store.list();
     if (!list) return [];
     const order: Section[] = ['interior', 'exterior', 'fixtures', 'materials', 'dyes'];
     // 沒有內容的分類不顯示(室內家具一定顯示)
-    return order.filter((s) => s === 'interior' || list.rows[s].length > 0).map((s) => ({ id: s, label: SECTION_LABEL[s], count: list.rows[s].length }));
+    const tabs: { id: Tab; label: string; count: number }[] = order
+      .filter((s) => s === 'interior' || list.rows[s].length > 0)
+      .map((s) => ({ id: s, label: SECTION_LABEL[s], count: list.rows[s].length }));
+    const missing = this.missing().length;
+    if (missing) tabs.push({ id: 'missing', label: MISSING_LABEL, count: missing });
+    return tabs;
   });
+
+  /** 沒有價格、不計入總價的物品(所有分類;還在查價的不算) */
+  private readonly missing = computed(() => this.store.priced().filter((r) => r.price.source === 'untradable' || r.price.source === 'none'));
+
+  constructor() {
+    // 「無法交易或查無價格」分頁在價格重查後可能消失,這時回到室內家具
+    effect(() => {
+      const tab = this.tab();
+      if (tab !== 'interior' && !this.tabs().some((t) => t.id === tab)) untracked(() => this.tab.set('interior'));
+    });
+  }
 
   protected readonly rows = computed(() => {
     const tab = this.tab();
     const q = this.query().trim();
     const bought = this.store.bought();
-    let rows = this.store.priced().filter((r) => r.section === tab);
+    let rows = tab === 'missing' ? this.missing() : this.store.priced().filter((r) => r.section === tab);
     if (q) rows = rows.filter((r) => r.name.includes(q) || String(r.itemId) === q);
     switch (this.filter()) {
       case 'dyed':
@@ -144,6 +177,16 @@ export class ItemList {
       sort === 'qty' ? (a, b) => b.qty - a.qty : sort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'zh-Hant') : (a, b) => (b.total ?? -1) - (a.total ?? -1),
     );
   });
+
+  protected reason(r: PricedRow): string {
+    if (!r.info) return '查不到這個物品的資料';
+    if (r.price.source === 'untradable') return '無法在市場交易，NPC 也沒賣';
+    return '市場 7 天內沒有成交，目前也沒有掛單';
+  }
+
+  protected openMap(r: PricedRow): void {
+    this.shops.open(r.name, r.info?.priceMid ?? 0, this.shops.places(r.itemId));
+  }
 
   protected visibleDyes(r: PricedRow) {
     return this.expanded().has(r.key) ? r.dyes : r.dyes.slice(0, DYE_PREVIEW);

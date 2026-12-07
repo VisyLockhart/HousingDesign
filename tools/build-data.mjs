@@ -3,10 +3,15 @@
 // 來源:thewakingsands/ffxiv-datamining-tc 的 CSV(繁中服解包資料)。
 // 用法:node tools/build-data.mjs [--refresh]
 //   下載的 CSV 暫存在 tools/.cache/,加 --refresh 重新下載。
-import { mkdir, readFile, writeFile, stat } from 'node:fs/promises';
+// 也產生 NPC 商店位置(public/data/shops.json)與用到的地圖底圖、地圖標示圖示
+// (public/game/maps/*.webp、public/game/map-icons/*.png;已存在就略過)。底圖轉 WebP 需要 PATH 上有 ffmpeg。
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCsv } from './csv.mjs';
+import { npcShopPlaces } from './npc-shops.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'tools', '.cache');
@@ -78,6 +83,15 @@ for (const r of stain.rows) {
 const shop = await sheet('GilShopItem');
 const shopItem = shop.col('Item');
 const soldByNpc = new Set(shop.rows.map((r) => int(r[shopItem])).filter(Boolean));
+/** 物品 → 賣它的 GilShop(GilShopItem 的鍵是「商店.序號」) */
+const itemShops = new Map();
+for (const r of shop.rows) {
+  const it = int(r[shopItem]);
+  if (!it) continue;
+  const set = itemShops.get(it) ?? new Set();
+  set.add(int(r[0].split('.')[0]));
+  itemShops.set(it, set);
+}
 
 // 能在市場板交易的物品:以 Universalis 的清單為準(解包的 IsUntradable 和實際市場不一定一致,例如染劑)
 const marketableFile = join(CACHE, 'marketable.json');
@@ -109,3 +123,106 @@ await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, 'items.json'), JSON.stringify({ ...meta, items }));
 await writeFile(join(OUT, 'dyes.json'), JSON.stringify({ ...meta, dyes: dyes.sort((a, b) => a.shade - b.shade || a.order - b.order) }));
 console.log(`物品 ${Object.keys(items).length} 筆、染劑 ${dyes.length} 種 → public/data/`);
+
+// ── NPC 商店位置 ──
+// shops.json:places[i] = [NPC 名稱, 稱號, 地圖 Id, x, y](遊戲內地圖座標);items[物品] = [places 索引…]
+const shopPlaces = await npcShopPlaces(sheet);
+const places = [];
+const placeIndex = new Map();
+const shopItems = {};
+const usedMaps = new Set();
+for (const id of Object.keys(items)) {
+  const idx = new Set();
+  for (const s of itemShops.get(Number(id)) ?? []) {
+    for (const p of shopPlaces.get(s) ?? []) {
+      const key = `${p.npc}|${p.title}|${p.map}|${p.x}|${p.y}`;
+      if (!placeIndex.has(key)) {
+        placeIndex.set(key, places.length);
+        places.push([p.npc, p.title, p.map, p.x, p.y]);
+        usedMaps.add(p.map);
+      }
+      idx.add(placeIndex.get(key));
+    }
+  }
+  if (idx.size) shopItems[id] = [...idx];
+}
+
+// 地圖:繁中地名、官方標示(座標換成 0~1 的比例,和 eranaut 的 maps.json 相同)
+const placeName = await sheet('PlaceName');
+const pn = new Map(placeName.rows.map((r) => [int(r[0]), r[placeName.col('Name')]]));
+const mapSheet = await sheet('Map');
+const MC = {
+  id: mapSheet.col('Id'), sf: mapSheet.col('SizeFactor'), range: mapSheet.col('MapMarkerRange'),
+  region: mapSheet.col('PlaceName{Region}'), name: mapSheet.col('PlaceName'), sub: mapSheet.col('PlaceName{Sub}'),
+};
+const marker = await sheet('MapMarker');
+const KC = { x: marker.col('X'), y: marker.col('Y'), icon: marker.col('Icon'), text: marker.col('PlaceName{Subtext}') };
+const maps = {};
+const mapIcons = new Set();
+for (const r of mapSheet.rows) {
+  const id = r[MC.id];
+  if (!usedMaps.has(id) || maps[id]) continue;
+  const range = r[MC.range];
+  const labels = [];
+  const marks = [];
+  for (const m of marker.rows) {
+    if (m[0].split('.')[0] !== range) continue;
+    const x = +(Number(m[KC.x]) / 2048).toFixed(4);
+    const y = +(Number(m[KC.y]) / 2048).toFixed(4);
+    const n = pn.get(int(m[KC.text])) || '';
+    const icon = int(m[KC.icon]);
+    if (icon) {
+      mapIcons.add(icon);
+      marks.push(n ? { i: icon, x, y, n } : { i: icon, x, y });
+    } else if (n) labels.push({ n, x, y });
+  }
+  // 子地名:擴建區是「[擴建區]海霧村」,標成「海霧村(擴建區)」;和主地名重複的不加
+  const main = pn.get(int(r[MC.name])) || '';
+  const subName = pn.get(int(r[MC.sub])) || '';
+  const tag = subName.match(/^\[(.+?)\]/)?.[1] ?? (subName && !main.includes(subName) ? subName : '');
+  maps[id] = {
+    file: id.replace('/', '-'),
+    sf: int(r[MC.sf]),
+    region: pn.get(int(r[MC.region])) || '',
+    name: main + (tag ? `(${tag})` : ''),
+    labels,
+    marks,
+  };
+}
+await writeFile(join(OUT, 'shops.json'), JSON.stringify({
+  ...meta,
+  _license: '地名、NPC 名稱來自 thewakingsands/ffxiv-datamining-tc;地圖底圖與圖示為 FINAL FANTASY XIV © SQUARE ENIX CO., LTD.',
+  maps, places, items: shopItems,
+}));
+console.log(`NPC 商店:${Object.keys(shopItems).length} 種物品、${places.length} 個地點、${Object.keys(maps).length} 張地圖 → public/data/shops.json`);
+
+// 地圖底圖與標示圖示:只在這裡向 XIVAPI 下載一次,執行時不連外
+const GAME = join(ROOT, 'public', 'game');
+await mkdir(join(GAME, 'maps'), { recursive: true });
+await mkdir(join(GAME, 'map-icons'), { recursive: true });
+const exists = (f) => stat(f).then(() => true, () => false);
+async function download(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+const tmp = await mkdtemp(join(tmpdir(), 'fl-maps-'));
+try {
+  for (const [id, m] of Object.entries(maps)) {
+    const out = join(GAME, 'maps', `${m.file}.webp`);
+    if (await exists(out)) continue;
+    const [terr, idx] = id.split('/');
+    const jpg = join(tmp, `${m.file}.jpg`);
+    await writeFile(jpg, await download(`https://v2.xivapi.com/api/asset/map/${terr}/${idx}`));
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', jpg, '-vf', 'scale=1536:-1', '-c:v', 'libwebp', '-quality', '72', out]);
+    console.log('地圖', id);
+  }
+  for (const icon of mapIcons) {
+    const out = join(GAME, 'map-icons', `${icon}.png`);
+    if (await exists(out)) continue;
+    const p = String(icon).padStart(6, '0');
+    await writeFile(out, await download(`https://v2.xivapi.com/api/asset?path=ui/icon/${p.slice(0, 3)}000/${p}.tex&format=png`));
+  }
+} finally {
+  await rm(tmp, { recursive: true, force: true });
+}

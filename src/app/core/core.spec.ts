@@ -4,6 +4,7 @@ import { LayoutFileError, normalizeColor, parseLayout } from './layout-file';
 import { MarketPrice, median, summarize } from './market';
 import { priceRow, totals, unitPrice } from './pricing';
 import { buildShoppingList } from './shopping-list';
+import { ShopsFile, coordToFrac, placesOf } from './shops';
 
 const dyes: Dye[] = [
   { id: 6, itemId: 5734, name: '煤煙黑', hex: '2B2923' },
@@ -206,5 +207,27 @@ describe('totals 與匯出', () => {
     const text = toText(rows);
     expect(text.split('\n')[0]).toBe('【室內家具】');
     expect(text).toContain('【染劑】\n煤煙黑染劑 ×2');
+  });
+});
+
+describe('NPC 販售地點', () => {
+  const shops: ShopsFile = {
+    maps: { 's1h1/01': { file: 's1h1-01', sf: 400, region: '拉諾西亞', name: '海霧村', labels: [], marks: [] } },
+    places: [['傢俱商人', '', 's1h1/01', 10.9, 11.5], ['雜用商人', '貿易人員', 'x0x0/00', 6.1, 6]],
+    items: { '6637': [0, 1] },
+  };
+
+  it('物品對到地點與地圖;沒有地圖時用地圖 Id 當地名', () => {
+    const ps = placesOf(shops, 6637);
+    expect(ps.map((p) => [p.npc, p.area, p.x])).toEqual([['傢俱商人', '海霧村', 10.9], ['雜用商人', 'x0x0/00', 6.1]]);
+    expect(ps[1].map).toBeNull();
+    expect(placesOf(shops, 1)).toEqual([]);
+  });
+
+  it('遊戲座標換成底圖比例,超出範圍時夾在 0~1', () => {
+    expect(coordToFrac(1, 100)).toBe(0);
+    expect(coordToFrac(21.5, 100)).toBeCloseTo(0.5);
+    expect(coordToFrac(6.125, 400)).toBeCloseTo(0.5);
+    expect(coordToFrac(99, 400)).toBe(1);
   });
 });

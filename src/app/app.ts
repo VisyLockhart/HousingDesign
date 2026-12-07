@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GameDataStore } from './core/game-data';
 import { ListStore } from './core/list-store';
+import { ShopStore } from './core/shops';
 import { Toast } from './core/toast';
 import { DropZone } from './ui/drop-zone';
 import { ItemList } from './ui/item-list';
+import { MapDialog } from './ui/map-dialog';
 import { Ledger } from './ui/ledger';
 import { SettingsDialog } from './ui/settings-dialog';
 import { UpdateBanner } from './ui/update-banner';
@@ -15,7 +17,7 @@ const PLUGIN_READ_LIMIT = 400;
 
 @Component({
   selector: 'app-root',
-  imports: [DropZone, Ledger, ItemList, SettingsDialog, UpdateBanner],
+  imports: [DropZone, Ledger, ItemList, MapDialog, SettingsDialog, UpdateBanner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-update-banner />
@@ -61,6 +63,7 @@ const PLUGIN_READ_LIMIT = 400;
       }
     </div>
     <app-settings-dialog #settings />
+    <app-map-dialog />
     @if (toast.current(); as t) {
       <div class="toast" [class.warn]="t.tone === 'warn'" role="status" aria-live="polite">{{ t.text }}</div>
     }
@@ -70,6 +73,7 @@ export class App {
   protected readonly store = inject(ListStore);
   protected readonly gameData = inject(GameDataStore);
   protected readonly toast = inject(Toast);
+  private readonly shops = inject(ShopStore);
   protected readonly version = APP_VERSION;
   protected readonly readLimit = PLUGIN_READ_LIMIT;
   protected readonly house = (s: string) => HOUSE[s] ?? (s || '未知');
@@ -80,6 +84,7 @@ export class App {
 
   constructor() {
     void this.gameData.load();
+    void this.shops.load();
     void this.store.restore();
     // 安裝成 App 後,可以直接用它開啟 .json 檔(manifest 的 file_handlers,Chromium 系桌面瀏覽器支援)
     const queue = (window as unknown as { launchQueue?: { setConsumer(cb: (p: { files: FileSystemFileHandle[] }) => void): void } }).launchQueue;

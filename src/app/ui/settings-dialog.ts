@@ -30,7 +30,7 @@ import { APP_VERSION } from '../version';
       </div>
       <p class="about">
         物品名稱、圖示編號與染劑:繁中服解包資料(thewakingsands/ffxiv-datamining-tc){{ dataDate() }}。
-        市場價格:Universalis。圖示:XIVAPI。
+        NPC 商店位置也來自同一份資料。市場價格:Universalis。圖示與地圖底圖:XIVAPI。
         FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
       </p>
       <div class="actions"><button type="button" class="btn primary" (click)="close()">完成</button></div>
