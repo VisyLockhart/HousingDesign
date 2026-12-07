@@ -2,6 +2,10 @@
 
 把 MakePlace / ReMakePlace / 遊戲內插件存出的佈局檔(.json)整理成繁中服的家具採購清單:繁中名稱、數量、染色、需要的染劑,並用 Universalis 陸行鳥資料中心的價格估算總價。可安裝成 PWA、離線開啟。
 
+網址:<https://visylockhart.github.io/HousingDesign/>(push 到 `main` 後由 GitHub Actions 自動部署)
+
+調查與設計紀錄:[docs/research.md](docs/research.md)(Re:MakePlace、佈局檔格式、還原裝潢的可行性)、[docs/shopping-list.md](docs/shopping-list.md)(採購單的設計與決策)。
+
 架構沿用 eranaut 的前端:Angular 22(standalone、signals、zoneless)+ Angular Service Worker,新版本偵測與更新橫幅照搬 eranaut 的 `AppUpdate`。
 
 ## 指令
@@ -33,7 +37,7 @@
 
 1. 修改 `package.json` 的 `version` 與 `src/app/version.ts`(`npm test` 會檢查兩者一致)。
 2. 在 `CHANGELOG.md` 補上這一版的內容。
-3. 打 `vX.Y.Z` 標籤,建置後部署 `dist/furniture-list/browser`。
+3. 打 `vX.Y.Z` 標籤;合併到 `main` 後 GitHub Actions 會自動建置並部署到 GitHub Pages。
 4. 使用者開著 App 時會在 30 分鐘內(或回到前景時)看到「已有新版本」橫幅,按「立即更新」換版。
 
 `draft/index.html` 是最初的單頁草稿,保留作設計參考。
