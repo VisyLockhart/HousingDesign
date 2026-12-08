@@ -1,7 +1,7 @@
 # DECISIONS — 決策索引
 
 **這份檔案只有索引。** 每項決策的內容在 `decisions/D-NNNN-*.md`。
-**下一個可用編號:D-0008**(新增決策時順手更新這一行)
+**下一個可用編號:D-0009**(新增決策時順手更新這一行)
 
 規則:
 
@@ -17,6 +17,7 @@
 | ID | 一句話 | 狀態 | 決定者 | 日期 |
 |---|---|---|---|---|
 | [D-0003](decisions/D-0003-架構沿用eranaut.md) | Angular 22 PWA 沿用 eranaut 架構與 `AppUpdate`;資料建置時產生;push `main` 自動部署 GitHub Pages | ✅ | Visy + Claude | 2026-12-07 |
+| [D-0008](decisions/D-0008-3D裝潢檢視.md) | 3D 檢視:Re:MakePlace 模型轉 GLB(Meshopt + KTX2);three.js WebGPU + TSL、即時光照與後製、四級畫質;模型託管待量測 | ✅ | Visy + Claude | 2026-12-08 |
 
 ### 資料與計算
 
@@ -52,3 +53,9 @@
 | R-007 | 沿用 eranaut 的灰機 wiki NPC 資料 | 只涵蓋製作素材 | D-0006:從解包資料計算 | 有涵蓋家具與兌換的繁中資料來源 | 2026-12-07 |
 | R-008 | 粒子、毛玻璃或常駐動畫 | 清單要長時間閱讀,會干擾 | D-0007:只在總價算好時一次 | 加入非清單類的展示頁面 | 2026-12-07 |
 | R-009 | 讓 Dependabot 把 TypeScript 升到 7 | Angular 22 的 `@angular/build` 只接受 `>=6.0 <6.1`,`npm ci` 失敗 | D-0003;`dependabot.yml` 忽略 typescript `>=7` | Angular 的 peer 範圍納入 TS 7 | 2026-12-08 |
+| R-010 | 像 bricelab.dev 在 Blender 事先烘焙光照 | 房間由佈局檔決定,無法事先烘焙 | D-0008:即時光照加後製 | 加入固定的展示房間 | 2026-12-08 |
+| R-011 | 從遊戲檔(sqpack)取模型 | 本機沒裝遊戲,房屋本體與染色要自己重做,工程量最大 | D-0008:Re:MakePlace 資源檔 | Re:MakePlace 停更或改加密 | 2026-12-08 |
+| R-012 | 用他人分享的通用 UE 5.3 欄位對照檔 | 來源不可靠,讀不到自訂的 `ItemData` | D-0008:UE4SS 從 MakePlace 匯出 | 無法再從 MakePlace 匯出 | 2026-12-08 |
+| R-013 | 只做 2D 平面圖 | Visy 要高畫質 3D | D-0008 | 手機效能撐不住 3D | 2026-12-08 |
+| R-014 | React Three Fiber | 專案是 Angular | D-0008:Angular 元件直接用 three.js | 專案改用 React | 2026-12-08 |
+| R-015 | 膠片顆粒、色差、粒子特效 | 影響染色與材質辨識 | D-0008 第 7 點 | 加入不需辨色的純展示頁面 | 2026-12-08 |

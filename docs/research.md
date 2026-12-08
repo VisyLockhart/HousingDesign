@@ -132,3 +132,59 @@ MakePlacePlugin 與 ReMakePlacePlugin 的 README FAQ 都寫明不能用來複製
 ## 5. 後續方向
 
 調查之後決定先做「裝修採購單」:拿到佈局檔後,整理出繁中名稱、數量、染色,並估算在繁中服買齊要花多少 gil。這對應上面可行性表的 A 程度,不論佈局檔是自己存的還是別人分享的都用得上。
+
+## 6. 在 PWA 做 3D 裝潢模擬的實測(2026-12-08)
+
+目標:讀佈局檔,在網頁上用 3D 模型重現房間。模型來源是 Re:MakePlace 的資源檔(素材授權比照 eranaut,依 Square Enix 的 Materials Usage License)。實測程式放在 `tools/.cache/poc/`(不進版控)。
+
+### Re:MakePlace 的資源檔
+
+- UE 5.3,IoStore 格式,Oodle 壓縮,**沒有加密**,約 2 GB、5.6 萬個檔案。
+- 打包時**沒有寫入欄位資訊**(unversioned properties),一定要有欄位對照檔(`.usmap`)才讀得出任何資源。
+- 對照檔用 UE4SS 從執行中的 MakePlace 匯出:UE4SS 解壓到 `MakePlace/Binaries/Win64/`,加一個啟動後呼叫 `DumpUSMAP()` 的 Lua mod,檔名帶引擎版本(`MakePlace-5.3.2-…usmap`)。UE4SS 的 DLL 沒有簽章,開著 Windows「智慧型應用程式控制」時會被擋。
+- 讀取與轉檔用 CUE4Parse(C#)。本機的 .NET 程式也會被智慧型應用程式控制擋下,所以改在 Docker 的 `mcr.microsoft.com/dotnet/sdk:10.0` 裡跑;Linux 上要另外加 `SkiaSharp.NativeAssets.Linux.NoDependencies` 才能輸出貼圖。
+
+### 內容與對照方式
+
+| 資料 | 內容 |
+|---|---|
+| `Data/ItemData`(DataTable) | 以物品 ID 為鍵,2,812 列:英文名、`Dyeable`、`Mesh`、`CollisionMesh`、`Tags`(FloorSnap、TableSnap、WallSnap…)、預設染色(`Properties.Dye`)、版本 |
+| `GameAssets/`、`HouseAssets/`、`YardAssets/` | 每件物品一個資料夾:模型、縮圖 `_T`、`_d`/`_n`/`_s` 貼圖、材質 `MI_*`、碰撞 `col_*` |
+| `Maps/XIV*House.umap` | 房型本體:地板、牆、柱、窗、門、樓梯、吊燈的模型與位置 |
+
+物品 ID 對到模型:`Mesh` 有值的 197 件;`Mesh` 空白但 `CollisionMesh` 所在資料夾有同名模型的 998 件;用英文名對資料夾名的 1,266 件;合計 2,461 件(87.5%)。對不到的 351 件多是只差顏色的花卉、遊戲功能道具,推測共用其他模型(未查證)。
+
+### 轉檔與顯示
+
+- 家具轉成 GLB(模型加貼圖一個檔),14 件平均約 440 KB(PNG 貼圖)。全部約 1,600 個模型估計 700 MB;改 WebP 或 KTX2、降低貼圖解析度後可以再小很多(未實測)。
+- GLB 的座標是 UE 的 1/100、Y 與 Z 對調。UE 位置 `(x, y, z)` 換成 three.js 是 `(x, z, y) / 100`,UE 四元數 `(x, y, z, w)` 換成 `(-x, -z, -y, w)`。
+- 地圖(World)只能匯出 USD,所以改成讀地圖裡每個 `StaticMeshComponent` 的模型與位置,在網頁上組回房屋本體。小型屋有 22 個元件、18 個模型。
+- three.js 測試頁(`tools/.cache/poc/viewer/`)載入小型屋本體與 15 件家具的測試佈局:家具大小彼此一致,盆栽剛好放在書桌桌面高度(84 單位),沒有主控台錯誤,載入約 0.1 秒(本機)。
+
+### 用真實佈局檔對照
+
+Visy 用 Re:MakePlace 在小型屋擺 6 件家具存成佈局檔,並從斜上方截圖。測試頁用相近視角截圖比對,6 件的位置、高度、朝向(含一件轉 -45° 的樓梯)、桌上小物、壁掛燈都和 MakePlace 一致。由此確認:
+
+- **佈局檔座標就是 UE 單位(公分)**,和地圖同一套:隔離牆 `y = -600` 正好貼在牆線上。
+- **佈局檔是 UTF-16 LE 加 BOM**。以 UTF-8 解碼會解析失敗(用 Node 的 `TextDecoder` 驗證);採購單的 `list-store.ts` 用 `file.text()` 讀檔,遇到這種檔案會失敗。
+- 名稱跟著 Re:MakePlace 的介面語言(這份是簡體中文),`metaData.version` 是 144。
+- 有些物品 `ItemData.Mesh` 指的是碰撞用模型(檔名含 `Collision`),要改用資料夾同名的模型。
+- 玻璃是獨立的 `M_MasterGlass` 材質,要另外做成半透明。
+
+### 染色
+
+- 能不能染色看材質實例的**母材質**:`M_MasterTint*`(Tint、TintMask、TintFixed、EmissiveTintMask…)可以,`M_MasterMat`、`M_MasterBaseMat` 不行。同一件家具的木框和裡面的衣服分屬不同母材質。
+- `Tint` 整個部件乘上染色;`TintMask` 只染 `_s` 貼圖藍色通道高的部分(由貼圖分佈推得:Riviera Desk 的遮罩材質藍色通道 48% 接近 0、51% 偏高;整件染色的材質藍色全為 0)。
+- 佈局檔沒寫染色時,要用 ItemData 的預設染色,顏色查 `Data/Dyes`(109 種,有 RGB)。不套的話會是白色或灰色。
+- 套用後,服裝展示櫃的木框成為預設的 Russet Brown,衣服保持原色,和 MakePlace 截圖一致。乘色的實際公式、亮度與 MakePlace 的差異還沒比較。
+
+### 房屋部件
+
+地板、牆紙是 `HouseAssets/Flooring`、`HouseAssets/Wallpaper` 底下以物品命名的貼圖組,MakePlace 執行時替換房屋本體的材質。測試頁用世界座標平鋪貼圖(平鋪尺寸是猜的),Glade Flooring 和 Storm Blue Interior Wall 看起來正確。
+
+### 還沒驗證
+
+- 佈局檔有寫染色時的效果(這份測試檔都沒染色)。
+- 平鋪尺寸、燈光與 MakePlace 的亮度差異。
+- 中型、大型屋、公寓、室外、樓上樓層。
+- 手機效能、模型的放置位置(GitHub Pages 有容量與流量上限)。
