@@ -161,9 +161,30 @@ MakePlacePlugin 與 ReMakePlacePlugin 的 README FAQ 都寫明不能用來複製
 - 地圖(World)只能匯出 USD,所以改成讀地圖裡每個 `StaticMeshComponent` 的模型與位置,在網頁上組回房屋本體。小型屋有 22 個元件、18 個模型。
 - three.js 測試頁(`tools/.cache/poc/viewer/`)載入小型屋本體與 15 件家具的測試佈局:家具大小彼此一致,盆栽剛好放在書桌桌面高度(84 單位),沒有主控台錯誤,載入約 0.1 秒(本機)。
 
+### 用真實佈局檔對照
+
+Visy 用 Re:MakePlace 在小型屋擺 6 件家具存成佈局檔,並從斜上方截圖。測試頁用相近視角截圖比對,6 件的位置、高度、朝向(含一件轉 -45° 的樓梯)、桌上小物、壁掛燈都和 MakePlace 一致。由此確認:
+
+- **佈局檔座標就是 UE 單位(公分)**,和地圖同一套:隔離牆 `y = -600` 正好貼在牆線上。
+- **佈局檔是 UTF-16 LE 加 BOM**。以 UTF-8 解碼會解析失敗(用 Node 的 `TextDecoder` 驗證);採購單的 `list-store.ts` 用 `file.text()` 讀檔,遇到這種檔案會失敗。
+- 名稱跟著 Re:MakePlace 的介面語言(這份是簡體中文),`metaData.version` 是 144。
+- 有些物品 `ItemData.Mesh` 指的是碰撞用模型(檔名含 `Collision`),要改用資料夾同名的模型。
+- 玻璃是獨立的 `M_MasterGlass` 材質,要另外做成半透明。
+
+### 染色
+
+- 能不能染色看材質實例的**母材質**:`M_MasterTint*`(Tint、TintMask、TintFixed、EmissiveTintMask…)可以,`M_MasterMat`、`M_MasterBaseMat` 不行。同一件家具的木框和裡面的衣服分屬不同母材質。
+- `Tint` 整個部件乘上染色;`TintMask` 只染 `_s` 貼圖藍色通道高的部分(由貼圖分佈推得:Riviera Desk 的遮罩材質藍色通道 48% 接近 0、51% 偏高;整件染色的材質藍色全為 0)。
+- 佈局檔沒寫染色時,要用 ItemData 的預設染色,顏色查 `Data/Dyes`(109 種,有 RGB)。不套的話會是白色或灰色。
+- 套用後,服裝展示櫃的木框成為預設的 Russet Brown,衣服保持原色,和 MakePlace 截圖一致。乘色的實際公式、亮度與 MakePlace 的差異還沒比較。
+
+### 房屋部件
+
+地板、牆紙是 `HouseAssets/Flooring`、`HouseAssets/Wallpaper` 底下以物品命名的貼圖組,MakePlace 執行時替換房屋本體的材質。測試頁用世界座標平鋪貼圖(平鋪尺寸是猜的),Glade Flooring 和 Storm Blue Interior Wall 看起來正確。
+
 ### 還沒驗證
 
-- **沒有真實佈局檔**:測試佈局是手寫的,佈局檔座標和地圖是否同一套單位、旋轉方向是否一致,要拿真實佈局檔加 MakePlace 截圖對照。`layout-file.ts` 的註解提到不同版本座標單位不同。
-- **染色**:貼圖本身偏灰,要乘上染色才是遊戲裡的顏色。ItemData 有每件的預設染色(例如 Riviera Desk 是 Pumpkin Orange),染色範圍可能在 `_s` 貼圖的某個通道,還沒確認。測試頁目前整件乘色。
-- 地板、壁紙是房屋部件換貼圖,測試頁還是白色。
-- 中型、大型屋、公寓、室外,手機效能,模型放在哪裡(GitHub Pages 有容量與流量上限)。
+- 佈局檔有寫染色時的效果(這份測試檔都沒染色)。
+- 平鋪尺寸、燈光與 MakePlace 的亮度差異。
+- 中型、大型屋、公寓、室外、樓上樓層。
+- 手機效能、模型的放置位置(GitHub Pages 有容量與流量上限)。
