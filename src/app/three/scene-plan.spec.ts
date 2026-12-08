@@ -186,6 +186,23 @@ describe('resolveStyle', () => {
   it('依 District 對照內裝風格', () => {
     expect(resolveStyle('The Goblet', shells, 'Small')).toBe('Goblet');
   });
+  it.each([
+    ['Goblet', 'Goblet'],
+    ['Shirogane', 'Shirogane'],
+    ['  mist ', 'Mist'],
+    ['Dark Minimalist', 'DarkMinimalist'],
+    ['Minimalist', 'Minimalist'],
+    ['Lavender Beds', 'LavBed'],
+    ['The Lavender Beds', 'LavBed'],
+    ['lavender beds', 'LavBed'],
+  ])('遊戲內插件的 District 名稱「%s」→ %s', (district, style) => {
+    const s = {
+      ...shells,
+      styles: [...shells.styles, 'Minimalist', 'DarkMinimalist', 'LavBed'],
+      styleAliases: { ...shells.styleAliases, 'The Lavender Beds': 'LavBed' },
+    };
+    expect(resolveStyle(district, s as typeof shells, 'Small')).toBe(style);
+  });
   it('不認得的 District 用房型的預設風格', () => {
     expect(resolveStyle('Nowhere', shells, 'Small')).toBe('Mist');
     expect(resolveStyle('', shells, 'Small')).toBe('Mist');

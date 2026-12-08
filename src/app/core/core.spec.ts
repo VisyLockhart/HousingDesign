@@ -48,6 +48,32 @@ const layoutJson = JSON.stringify({
   exteriorFurniture: [],
 });
 
+describe('parseLayout 的座標單位', () => {
+  const file = (extra: object) =>
+    JSON.stringify({
+      interiorFurniture: [{ itemId: 1, transform: { location: [0.5, -6, 7] } }],
+      exteriorFurniture: [{ itemId: 2, transform: { location: [1, 2, 3] } }],
+      ...extra,
+    });
+
+  it.each([
+    ['沒有 interiorScale(Re:MakePlace,公分)', {}, [0.5, -6, 7]],
+    ['interiorScale 100(公分)', { interiorScale: 100 }, [0.5, -6, 7]],
+    ['interiorScale 1(遊戲內插件,公尺)', { interiorScale: 1 }, [50, -600, 700]],
+    ['interiorScale 不合法時當作公分', { interiorScale: 0 }, [0.5, -6, 7]],
+    ['interiorScale 是字串時當作公分', { interiorScale: '1' }, [0.5, -6, 7]],
+    ['interiorScale 是負數時當作公分', { interiorScale: -1 }, [0.5, -6, 7]],
+  ])('%s', (_, extra, cm) => {
+    const l = parseLayout(file(extra), 'a.json');
+    expect(l.interior[0].transform?.location).toEqual(cm);
+  });
+
+  it('庭具用 exteriorScale', () => {
+    const l = parseLayout(file({ interiorScale: 1, exteriorScale: 1 }), 'a.json');
+    expect(l.exterior[0].transform?.location).toEqual([100, 200, 300]);
+  });
+});
+
 describe('parseLayout', () => {
   it('讀出家具、染色、畫框內容,並合併重複的房屋部件', () => {
     const l = parseLayout(layoutJson, 'a.json');

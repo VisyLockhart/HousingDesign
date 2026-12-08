@@ -17,7 +17,11 @@ MakePlace / Re:MakePlace / 遊戲內插件存出。解析在 `src/app/core/layou
 | `interiorFurniture[]`、`exteriorFurniture[]` | 家具:`itemId`、`name`(備用)、`properties.color`(RRGGBBAA,取前 6 碼)、`properties.material`(畫框內容) |
 | `interiorFixture[]`、`exteriorFixture[]` | 房屋部件:`itemId`、`level`、`type`;`Main` 視為 `Ground Floor`,以「樓層 + 類型 + itemId」去重(D-0005) |
 
-3D 檢視另外讀 `interiorFixture` 裡 `type: District` 的 `name`(內裝風格)與家具的 `transform`(`location` 公分、`rotation` 四元數、`scale`;缺的欄位用預設值,數字不合法時整個略過)。
+3D 檢視另外讀 `interiorFixture` 裡 `type: District` 的 `name`(內裝風格)與家具的 `transform`(`location`、`rotation` 四元數、`scale`;缺的欄位用預設值,數字不合法時整個略過)。
+
+**座標單位:**`location ÷ interiorScale`(庭具用 `exteriorScale`)是遊戲座標(公尺)。Re:MakePlace 本身存公分;Re:MakePlace 的遊戲內插件(ReMakePlacePlugin)存公尺、`interiorScale: 1`,插件讀檔時也是這樣還原(`SaveLayoutManager.cs` 的 `descale`)。解析時一律換成公分(`locationToCm`);`interiorScale` 缺少或不是正數時當作公分。軸向兩者相同,只差比例。
+
+**District 名稱:**Re:MakePlace 存 `The Goblet`、`The Lavender Beds` 這類名稱;插件存 `Mist`、`Lavender Beds`、`Goblet`、`Shirogane`、`Empyreum`、`Minimalist`、`Dark Minimalist`。`resolveStyle` 把名稱去掉 `The `、空白並轉小寫後,先比對 `styleAliases` 的鍵(同樣正規化),再比對風格資料夾名;都對不上時用房型的預設風格。
 
 解析結果是 `LayoutFile { fileName, houseSize, district, interior, exterior, fixtures }`,家具多一個選用的 `transform`;染色正規化成 6 碼大寫 RGB,沒染色為空字串。不是佈局檔時丟 `LayoutFileError`,訊息直接給使用者看。
 
@@ -92,7 +96,7 @@ dyes:  { "<正規化名稱>": "RRGGBB" }
 
 ```
 styles:       ["DarkMinimalist", "Empyreum", "Goblet", …]      內裝風格的資料夾名
-styleAliases: { "<佈局檔 District 名稱>": "<資料夾名>" }       只有 Mist 用真實佈局檔確認過
+styleAliases: { "<佈局檔 District 名稱>": "<資料夾名>" }       Mist(Re:MakePlace)與 Minimalist(插件)用真實佈局檔確認過;插件的名稱另由 `resolveStyle` 比對資料夾名
 sizes: { Small | Medium | Large | Apartment: {
   defaultStyle,                   地圖原本用的風格;某風格缺模型時用它
   components: [{ actor, level, mesh, position, quaternion, scale, slot?, materials?, missingStyles?, missing? }],
