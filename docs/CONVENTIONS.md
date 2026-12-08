@@ -22,6 +22,7 @@
 | 測行為,不測實作;邏輯相同、輸入不同的用 `it.each` | 重構時不必跟著改 | 工作流範本 |
 | 不寫死本機絕對路徑;不在測試裡打 Universalis 等外部 API | 換電腦或離線就跑不起來 | 工作流範本 |
 | 驗證指令不接管線;一定要接時先 `set -o pipefail` | 管線的結束代碼是最後一個指令的,失敗會被吃掉 | 工作流範本(見 §5) |
+| `tools/` 的純邏輯寫成 `.mjs` 模組,測試放同資料夾的 `*.spec.mjs`,由 `npm test` 後半段的 `vitest run --dir tools/models` 執行 | Angular 的測試只掃 `src/`;轉檔對照錯了要等 3D 頁面才看得出來 | D-0008 |
 
 **審查員會執行的檢查指令**(`code-reviewer` 依這裡執行):
 
@@ -37,6 +38,10 @@
 | 新增要離線可用的檔案時,同步檢查 `ngsw-config.json` 的 `assetGroups` / `dataGroups` | 沒列進去的檔案不會被 Service Worker 快取 | D-0003 |
 | TypeScript 版本跟著 Angular 的 peer 範圍走,不單獨升主版號;Dependabot 已忽略 typescript `>=7` | `@angular/build` 鎖 `typescript >=6.0 <6.1`,超出就 `npm ci` 失敗 | R-009 |
 | `npm run data` 下載新地圖時需要 PATH 上有 ffmpeg;下載的 CSV 暫存在 `tools/.cache/` | 底圖要轉成 WebP | D-0006 |
+| `npm run models` 一律在 Docker 容器(`tools/models/Dockerfile`,.NET SDK + KTX-Software)裡讀檔與轉 KTX2;要先啟動 Docker Desktop,用 `--remake <資料夾>` 或 `REMAKEPLACE_DIR` 指定 Re:MakePlace | 本機的 .NET 與未簽章執行檔可能被「智慧型應用程式控制」擋下;容器讓換電腦也能重跑 | D-0008 |
+| KTX-Software 在 Dockerfile 釘版本並驗 SHA-256;升版時兩個值一起改 | 下載的執行檔要能確認沒被換掉 | D-0008 |
+| 欄位對照檔放 `tools/models/MakePlace-<引擎版本>.usmap`(進 git),只在 Re:MakePlace 換引擎版本時重做;`tools/models/` 底下只能有一個 `.usmap` | 資源檔沒有欄位資訊,沒有對照檔什麼都讀不出來;重做要裝 UE4SS | D-0008 |
+| 轉出的模型在 `tools/.cache/models/dist/`,不進 git;對照資料 `public/data/3d/*.json` 進 git | 模型約數百 MB,另外託管(D-0008 第 6 節) | D-0008 |
 
 ## 4. 介面
 
@@ -77,3 +82,27 @@
 - **現象:** 在 Claude 桌面版的內建瀏覽器開正式建置,Service Worker 註冊失敗。
 - **之後:** 離線與換版行為用一般瀏覽器或真實手機驗證;`npm start` 本來就不註冊 Service Worker。
 - **來源:** 工作流範本
+
+### Re:MakePlace 的資源檔沒有欄位資訊
+
+- **現象:** 不給 `.usmap` 時,CUE4Parse 讀任何資源都失敗或讀出空的屬性。
+- **之後:** 用 UE4SS 從執行中的 MakePlace 匯出對照檔:UE4SS 解壓到 `MakePlace/Binaries/Win64/`,加一個啟動後呼叫 `DumpUSMAP()` 的 Lua mod;UE4SS 的 DLL 沒有簽章,要先關閉「智慧型應用程式控制」。本機 `D:ProjectsReMakeplace-dump` 是裝好 UE4SS 的複本。
+- **來源:** 2026-12-08 實測(`research.md` §6)
+
+### 資料夾同名的資源不一定是模型
+
+- **現象:** 地板、牆紙的資料夾同名資源(`Flooring/GladeFlooring/GladeFlooring`)是材質實例;`ItemData.Mesh` 有時指到碰撞模型(檔名含 `Collision`)。
+- **之後:** 先用 `Extract types` 查 export 種類再對照;碰撞模型改用資料夾同名模型(`catalog.mjs` 的 `mapItems`)。
+- **來源:** 2026-12-08 實作 `npm run models`
+
+### Git Bash 會改寫 docker 參數裡的路徑
+
+- **現象:** 在 Git Bash 執行 `docker run ... /work/x`,`/work` 被改成 `C:/Program Files/Git/work`。
+- **之後:** 呼叫 docker 時設 `MSYS_NO_PATHCONV=1`(`tools/models/docker.mjs` 已處理)。
+- **來源:** 2026-12-08 實測
+
+### CUE4Parse 的 Linux 版需要額外的原生函式庫
+
+- **現象:** 在 Linux 容器裡輸出貼圖時,SkiaSharp 找不到原生函式庫。
+- **之後:** `Extract.csproj` 加 `SkiaSharp.NativeAssets.Linux.NoDependencies`。Oodle 解壓函式庫第一次執行時下載到 `tools/.cache/models/oodle/`。
+- **來源:** 2026-12-08 實測(`research.md` §6)

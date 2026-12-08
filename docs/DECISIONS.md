@@ -17,7 +17,7 @@
 | ID | 一句話 | 狀態 | 決定者 | 日期 |
 |---|---|---|---|---|
 | [D-0003](decisions/D-0003-架構沿用eranaut.md) | Angular 22 PWA 沿用 eranaut 架構與 `AppUpdate`;資料建置時產生;push `main` 自動部署 GitHub Pages | ✅ | Visy + Claude | 2026-12-07 |
-| [D-0008](decisions/D-0008-3D裝潢檢視.md) | 3D 檢視:Re:MakePlace 模型轉 GLB(Meshopt + KTX2);three.js WebGPU + TSL、即時光照與後製、四級畫質;模型託管待量測 | ✅ | Visy + Claude | 2026-12-08 |
+| [D-0008](decisions/D-0008-3D裝潢檢視.md) | 3D 檢視:Re:MakePlace 模型轉 GLB(Meshopt + KTX2);three.js WebGPU + TSL、即時光照與後製、四級畫質;貼圖存成共用檔;模型 868 MB,託管用 Cloudflare R2 | ✅ | Visy + Claude | 2026-12-08 |
 
 ### 資料與計算
 
@@ -59,3 +59,4 @@
 | R-013 | 只做 2D 平面圖 | Visy 要高畫質 3D | D-0008 | 手機效能撐不住 3D | 2026-12-08 |
 | R-014 | React Three Fiber | 專案是 Angular | D-0008:Angular 元件直接用 three.js | 專案改用 React | 2026-12-08 |
 | R-015 | 膠片顆粒、色差、粒子特效 | 影響染色與材質辨識 | D-0008 第 7 點 | 加入不需辨色的純展示頁面 | 2026-12-08 |
+| R-016 | 貼圖內嵌在每個 GLB 裡 | 共用貼圖重複存放,1,231 MB(共用檔 868 MB) | D-0008:共用的 `t/<雜湊>.ktx2` | 託管方不允許跨檔參照,或改成整間房屋打包 | 2026-12-08 |
