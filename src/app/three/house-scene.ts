@@ -75,7 +75,14 @@ import {
   QualityProfile,
   limitLights,
 } from './quality';
-import { sunDirection, type FurniturePart, type Placement, type ScenePlan } from './scene-plan';
+import { CameraView, ease, focusView, isClick, lerpView } from './camera-focus';
+import {
+  sunDirection,
+  type FurniturePart,
+  type Placement,
+  type ScenePlan,
+  type Vec3,
+} from './scene-plan';
 
 export interface LoadProgress {
   done: number;
@@ -89,6 +96,13 @@ export interface Picked {
   name: string;
   dye: string;
   dyeSource: FurniturePart['dyeSource'];
+}
+
+/** 點到的家具與它在場景裡的範圍(外接球),用來聚焦 */
+export interface PickHit {
+  item: Picked;
+  center: Vec3;
+  radius: number;
 }
 
 const TEXTURE_KEYS = [
@@ -136,7 +150,7 @@ export class HouseScene {
   private readonly monitor = new FrameMonitor();
   /** 畫面持續太慢時通知(由頁面決定要不要降級) */
   onSlow: (() => void) | null = null;
-  /** 減少動態效果:樓層切換時鏡頭直接跳過去 */
+  /** 減少動態效果:樓層切換、聚焦家具時鏡頭直接跳過去 */
   reducedMotion = false;
   private cameraAnim = 0;
   private level = '';
@@ -159,6 +173,18 @@ export class HouseScene {
     this.gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(this.ktx2);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.addEventListener('change', () => this.requestRender());
+    // 使用者真的拖曳或捲動時才停下進行中的鏡頭動畫,不和手指搶;
+    // 只是點一下(點別的家具或空白處)不打斷
+    const el = this.renderer.domElement;
+    let down: { x: number; y: number } | null = null;
+    el.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
+    el.addEventListener('pointerup', () => (down = null));
+    el.addEventListener('pointercancel', () => (down = null));
+    el.addEventListener('pointermove', (e) => {
+      if (down && e.buttons && !isClick(down, { x: e.clientX, y: e.clientY }))
+        cancelAnimationFrame(this.cameraAnim);
+    });
+    el.addEventListener('wheel', () => cancelAnimationFrame(this.cameraAnim), { passive: true });
     this.scene.background = new Color(0x0c121a);
     this.scene.add(this.root);
     this.renderer.shadowMap.enabled = true;
@@ -417,7 +443,7 @@ export class HouseScene {
   }
 
   /** 畫面座標(相對於畫布左上角的像素)→ 點到的家具 */
-  pick(x: number, y: number): Picked | null {
+  pick(x: number, y: number): PickHit | null {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.ray.setFromCamera(
       new Vector2((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1),
@@ -426,7 +452,28 @@ export class HouseScene {
     const targets = this.root.children.filter((o) => o.visible && o.userData['picked']);
     let o: Object3D | null = this.ray.intersectObjects(targets, true)[0]?.object ?? null;
     while (o && !o.userData['picked']) o = o.parent;
-    return (o?.userData['picked'] as Picked | undefined) ?? null;
+    if (!o) return null;
+    const box = new Box3().setFromObject(o);
+    const center = box.getCenter(new Vector3());
+    const radius = box.isEmpty() ? 0.3 : box.getSize(new Vector3()).length() / 2;
+    return { item: o.userData['picked'] as Picked, center: center.toArray(), radius };
+  }
+
+  /** 鏡頭聚焦到點到的家具(保持觀看方向,拉近到放得下整件) */
+  focus(hit: PickHit): void {
+    const to = focusView(this.view(), hit.center, hit.radius, this.camera.fov, this.camera.aspect);
+    this.moveCamera(to, !this.reducedMotion);
+  }
+
+  /** 回到看整層的視角(第一次載入時的方向與距離,高度是目前樓層) */
+  overview(): void {
+    if (!this.home) return;
+    const dy = levelY(this.level) - this.home.target[1];
+    const shift = (v: Vec3): Vec3 => [v[0], v[1] + dy, v[2]];
+    this.moveCamera(
+      { position: shift(this.home.position), target: shift(this.home.target) },
+      !this.reducedMotion,
+    );
   }
 
   dispose(): void {
@@ -614,6 +661,14 @@ export class HouseScene {
     const fit = (size * 0.75) / Math.min(1, this.camera.aspect);
     this.camera.position.copy(center).add(new Vector3(-0.45, 0.75, 0.55).multiplyScalar(fit));
     this.controls.update();
+    this.home = this.view();
+  }
+
+  /** 第一次載入時的視角(「看整層」回到這裡) */
+  private home: CameraView | null = null;
+
+  private view(): CameraView {
+    return { position: this.camera.position.toArray(), target: this.controls.target.toArray() };
   }
 
   private sunFrom: [number, number, number] = [-0.4, 0.8, 0.4];
@@ -654,27 +709,34 @@ export class HouseScene {
 
   /** 鏡頭與目標一起上下移到目前樓層的高度 */
   private moveToLevel(animate: boolean): void {
+    const from = this.view();
+    const dy = levelY(this.level) - from.target[1];
+    if (Math.abs(dy) < 1e-3) {
+      cancelAnimationFrame(this.cameraAnim);
+      return;
+    }
+    const up = (v: Vec3): Vec3 => [v[0], v[1] + dy, v[2]];
+    this.moveCamera({ position: up(from.position), target: up(from.target) }, animate);
+  }
+
+  /** 鏡頭移到指定視角;animate 時 450 ms 緩動,否則直接跳過去 */
+  private moveCamera(to: CameraView, animate: boolean): void {
     cancelAnimationFrame(this.cameraAnim);
-    const from = this.controls.target.y;
-    const dy = levelY(this.level) - from;
-    if (Math.abs(dy) < 1e-3) return;
-    const shift = (to: number) => {
-      const d = to - this.controls.target.y;
-      this.controls.target.y += d;
-      this.camera.position.y += d;
+    const set = (v: CameraView) => {
+      this.camera.position.set(...v.position);
+      this.controls.target.set(...v.target);
       this.controls.update();
     };
     if (!animate) {
-      shift(from + dy);
+      set(to);
       return;
     }
+    const from = this.view();
     const start = performance.now();
     const ms = 450;
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / ms);
-      // easeInOutCubic
-      const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-      shift(from + dy * e);
+      set(lerpView(from, to, ease(t)));
       if (t < 1 && !this.disposed) this.cameraAnim = requestAnimationFrame(step);
     };
     this.cameraAnim = requestAnimationFrame(step);

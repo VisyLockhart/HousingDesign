@@ -1,11 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toCsv, toText } from '../core/export';
 import { iconUrl } from '../core/game-data';
 import { ListStore } from '../core/list-store';
 import { PricedRow, sourceLabel } from '../core/pricing';
 import { ShopStore } from '../core/shops';
 import { SECTION_LABEL, Section } from '../core/shopping-list';
+import { Settings } from '../core/settings';
 import { Toast } from '../core/toast';
+import { ViewNav } from '../core/view-nav';
 
 type Filter = 'all' | 'dyed' | 'issue' | 'todo';
 /** 分類分頁,加上跨分類的「無法交易或查無價格」 */
@@ -58,7 +70,7 @@ const DYE_PREVIEW = 3;
         <span role="columnheader" class="r">單價</span><span role="columnheader" class="r">小計</span>
       </div>
       @for (r of rows(); track r.key) {
-        <div class="row" role="row" [class.done]="store.bought().has(r.key)">
+        <div class="row" role="row" tabindex="-1" [attr.data-key]="r.key" [class.done]="store.bought().has(r.key)" [class.located]="located() === r.key">
           <input class="check" type="checkbox" [checked]="store.bought().has(r.key)" [attr.aria-label]="'已購買 ' + r.name" (change)="store.toggleBought(r.key, $any($event.target).checked)" />
           <span class="ico">
             @if (r.section === 'dyes') {
@@ -120,6 +132,10 @@ export class ItemList {
   protected readonly filter = signal<Filter>('all');
   protected readonly sort = signal<Sort>('subtotal');
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
+  /** 從 3D 檢視跳過來、要標示的那一列 */
+  protected readonly located = signal<string | null>(null);
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly settings = inject(Settings);
   protected readonly preview = DYE_PREVIEW;
   protected readonly filters: { id: Filter; label: string }[] = [
     { id: 'all', label: '全部' },
@@ -148,12 +164,34 @@ export class ItemList {
   private readonly missing = computed(() => this.store.priced().filter((r) => r.price.source === 'untradable' || r.price.source === 'none'));
 
   constructor() {
+    // 3D 檢視點了「在清單中查看」:清單是新建的,先回到看得到那一列的分頁與篩選,畫好後捲過去
+    const key = inject(ViewNav).takeRow();
+    if (key) {
+      const row = this.store.priced().find((r) => r.key === key);
+      if (row) {
+        this.tab.set(row.section);
+        this.located.set(key);
+        afterNextRender(() => this.scrollTo(key));
+      }
+    }
     // 「無法交易或查無價格」分頁在價格重查後可能消失,這時回到室內家具
     effect(() => {
       const tab = this.tab();
       if (tab !== 'interior' && !this.tabs().some((t) => t.id === tab)) untracked(() => this.tab.set('interior'));
     });
   }
+
+  /** 換分頁、搜尋或篩選後,從 3D 跳過來的標示就不再需要(第一次執行是清單剛建立,不清) */
+  private readonly clearLocated = (() => {
+    let first = true;
+    return effect(() => {
+      this.tab();
+      this.query();
+      this.filter();
+      if (first) first = false;
+      else untracked(() => this.located.set(null));
+    });
+  })();
 
   protected readonly rows = computed(() => {
     const tab = this.tab();
@@ -177,6 +215,15 @@ export class ItemList {
       sort === 'qty' ? (a, b) => b.qty - a.qty : sort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'zh-Hant') : (a, b) => (b.total ?? -1) - (a.total ?? -1),
     );
   });
+
+  private scrollTo(key: string): void {
+    const row = this.el.nativeElement.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    if (!row) return;
+    const smooth = this.settings.effectiveMotion() === 'standard';
+    row.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    // 讓鍵盤與螢幕閱讀器從這一列繼續
+    row.focus({ preventScroll: true });
+  }
 
   protected reason(r: PricedRow): string {
     if (!r.info) return '查不到這個物品的資料';
