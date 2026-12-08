@@ -14,8 +14,8 @@
 | 裝修採購單 PWA | 已部署 | 0.1.0(`CHANGELOG.md` 標未發佈,尚未打標籤) | 佈局檔 → 繁中採購清單、查價、NPC 地圖、兌換與製作管道 |
 | 遊戲資料(`public/data/`) | 已部署 | 2026-12-07 產生 | 物品約 3,000 件、染劑 125 種 |
 | 協作文件、code-reviewer、安全檢查 | 已合併 | — | 部分導入工作流範本(D-0001) |
-| 3D 裝潢檢視 — 轉檔(`npm run models`) | 已合併 | — | 2,447 個模型、11,597 張貼圖,共 868 MB;對照資料在 `public/data/3d/`;模型在本機 `tools/.cache/models/dist/`,尚未上傳 |
-| 3D 裝潢檢視 — 頁面 | 尚未實作 | — | 方案見 D-0008;託管定為 Cloudflare R2(尚未建立) |
+| 3D 裝潢檢視 — 轉檔(`npm run models`) | 已合併 | — | 2,447 個模型、11,597 張貼圖,共 868 MB;對照資料在 `public/data/3d/`;模型已上傳 Cloudflare R2(自有網域的子網域,設定見 D-0008 第 6 節) |
+| 3D 裝潢檢視 — 頁面 | 尚未實作 | — | 方案見 D-0008;模型已在 R2,可直接從正式網址或本機 `tools/.cache/models/dist/` 讀 |
 
 ## 2. 已知問題
 
@@ -27,7 +27,6 @@
 ## 3. 下一步候選
 
 0. 3D 檢視第一期(D-0008):
-   - Visy 建立 R2 bucket、綁定自有網域的子網域(網域已在 Cloudflare);CORS 與上傳在 3D 頁面快完成時再做
    - 做 3D 頁面:讀 `public/data/3d/models.json`、`shells.json`(格式見 `SCHEMA.md` §2b);決定 `/data/3d/` 的 Service Worker 快取方式
    - 待驗證:中型、大型屋與公寓的房屋本體、其他內裝風格(`styleAliases` 只確認過 Mist)、地板 `Tiling` 的平鋪方式、`simpleFrame` 的用途
 
