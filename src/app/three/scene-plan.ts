@@ -299,6 +299,15 @@ function toWindowLight(l: ShellLight): WindowLightPart {
 }
 
 /**
+ * 材質要不要照 GLB 的 MASK 用貼圖 alpha 裁切。背景材質(`M_bg`、`M_bgColorChange`)在 UE 是 Masked,
+ * 但裁切的依據不是底色貼圖的 alpha:照 alpha 裁會把吧台的木邊、吧椅的木框整塊切掉(2026-12-08 對照
+ * Re:MakePlace 截圖)。這兩類一律不裁切;其他(OpacityMask、Foliage)照舊。
+ */
+export function usesAlphaCutout(master: unknown): boolean {
+  return !/^M_bg(ColorChange)?$/.test(String(master ?? ''));
+}
+
+/**
  * 日光從哪個方向來(指向太陽的單位向量):窗戶平均位置的水平方向,仰角約 55 度。
  * 沒有窗戶時從左前方。
  */

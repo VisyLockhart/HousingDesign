@@ -86,6 +86,13 @@
 - **之後:** 座標一律經 `layout-file.ts` 的 `locationToCm` 依 `interiorScale` 換成公分;District 經 `resolveStyle` 比對資料夾名(`SCHEMA.md` §1)。
 - **來源:** 2026-12-08 用插件存的真實大型屋佈局檔與 Re:MakePlace 截圖對照發現
 
+### 背景材質照貼圖 alpha 裁切,家具缺一塊
+
+- **現象:**吧台、吧椅在 3D 檢視少了木邊、木框,上面的東西像浮在半空。
+- **根因:**`M_bg`、`M_bgColorChange` 在 UE 是 Masked,但底色貼圖的 alpha 不是透明度。
+- **之後:**這兩類材質在 `house-scene.ts` 載入 GLB 時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`);新增要裁切或不裁切的母材質時改那一處並補測試。
+- **來源:**2026-12-08 Visy 對照 Re:MakePlace 截圖發現
+
 ### Re:MakePlace 的佈局檔是 UTF-16
 
 - **現象:** 用 Re:MakePlace 存的佈局檔,採購單顯示「這個檔案不是 JSON 格式」。
@@ -99,6 +106,12 @@
 - **根因:** `npm test 2>&1 | tail -1` 的結束代碼是 `tail` 的。
 - **之後:** 不接管線;一定要接時先 `set -o pipefail`。
 - **來源:** 工作流範本
+
+### 內建瀏覽器讀不到 R2 的模型
+
+- **現象:** 2026-12-08 起,Claude 桌面版的內建瀏覽器擋下模型網域與 `127.0.0.1:4300`,3D 檢視顯示「448 個載入失敗」(504)。
+- **之後:** 在內建瀏覽器看 3D 時,用 `ng serve --proxy-config <暫存的 proxy.json>` 把同來源的 `/r2/` 轉給 `model-host.ts` 的 `MODEL_HOST_PROD`,並暫時把 `MODEL_HOST_DEV` 改成 `new URL('r2/', document.baseURI).href`;驗證完還原,不 commit。
+- **來源:** 2026-12-08 實測
 
 ### 內建瀏覽器不能驗證 Service Worker
 

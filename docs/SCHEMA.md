@@ -126,7 +126,7 @@ sizes: { Small | Medium | Large | Apartment: {
 | `master` | 母材質名稱(`M_MasterTintMask` 等) |
 | `dye` | `"all"` 整個材質乘上染色、`"mask"` 只染 `_s` 藍色通道標記的範圍、`null` 不染(research.md §6) |
 | `emissive` | 母材質是發光材質(燈) |
-| `alpha` | `opaque` / `mask`(已設 alphaMode MASK)/ `blend` / `glass`(玻璃,頁面另外做半透明) |
+| `alpha` | `opaque` / `mask`(已設 alphaMode MASK)/ `blend` / `glass`(玻璃,頁面另外做半透明)。`M_bg`、`M_bgColorChange` 雖然是 `mask`,頁面載入時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`) |
 | `twoSided` | 雙面 |
 | `slot` | 模型的材質槽編號(只有模型檔有) |
 | `scalars`、`vectors` | 材質實例的數值與顏色參數,原樣保留。例:地板的母材質 `M_MasterTile` 有 `Tiling`(平鋪次數),頁面要自己乘到 UV 上(未驗證) |

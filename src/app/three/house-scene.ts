@@ -79,6 +79,7 @@ import {
 import { CameraView, ease, focusView, isClick, lerpView } from './camera-focus';
 import {
   sunDirection,
+  usesAlphaCutout,
   type FurniturePart,
   type Placement,
   type ScenePlan,
@@ -551,7 +552,10 @@ export class HouseScene {
   private async load(path: string): Promise<GLTF | null> {
     let p = this.cache.get(path);
     if (!p) {
-      p = this.gltf.loadAsync(this.modelBase + path);
+      p = this.gltf.loadAsync(this.modelBase + path).then((g) => {
+        removeBgCutout(g.scene);
+        return g;
+      });
       this.cache.set(path, p);
     }
     try {
@@ -1011,6 +1015,15 @@ function programKey(mesh: Mesh, m: Material): string {
     mesh.castShadow,
     mesh.receiveShadow,
   ].join('|');
+}
+
+/** 背景材質不照貼圖 alpha 裁切(見 usesAlphaCutout);在材質第一次編譯前改,同一份 GLB 只做一次 */
+function removeBgCutout(root: Object3D): void {
+  root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material])
+      if (m.alphaTest > 0 && !usesAlphaCutout(m.userData['master'])) m.alphaTest = 0;
+  });
 }
 
 /** 投射與接收日光陰影;玻璃不擋光 */
