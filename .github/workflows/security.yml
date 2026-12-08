@@ -19,8 +19,8 @@ jobs:
     name: 正式依賴(npm audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       # 只檢查會打包給使用者的正式依賴;開發工具的漏洞另外追蹤
@@ -30,7 +30,7 @@ jobs:
     name: 金鑰掃描(gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # 掃描完整 git 歷史
       # 用官方映像而不是 gitleaks-action:後者在 Organization 的 repo 需要授權金鑰
