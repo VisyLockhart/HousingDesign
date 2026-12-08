@@ -16,6 +16,7 @@
 | `npm run build` | 正式建置,輸出到 `dist/furniture-list/browser` |
 | `npm test` | 單元測試(Vitest) |
 | `npm run data` | 重新產生 `public/data/items.json`、`dyes.json`、`shops.json` 與缺少的地圖;加 `:refresh` 重新下載來源 |
+| `npm run models` | 從 Re:MakePlace 的資源檔產生 3D 檢視的模型(`tools/.cache/models/dist/`)與對照資料(`public/data/3d/`)。需要 Docker,用 `-- --remake <Re:MakePlace 資料夾>` 或環境變數 `REMAKEPLACE_DIR` 指定;加 `--refresh` 全部重新匯出。全部轉檔第一次約 20 分鐘 |
 | `npm run icons` | 重新產生 `public/icons/` 的 App 圖示 |
 
 ## 資料來源

@@ -1,0 +1,4 @@
+Extract/bin/
+Extract/obj/
+*.mjs
+*.usmap

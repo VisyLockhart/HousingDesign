@@ -58,6 +58,69 @@ dyes: [{ id, itemId, name, hex, shade, order }]
 - `maps/<file>.webp`:地圖底圖(XIVAPI 下載後轉 WebP)。
 - `map-icons/<i>.png`:地圖標示圖示。
 
+## 2b. 3D 檢視的資料(`public/data/3d/`、模型檔)
+
+由 `npm run models`(`tools/build-models.mjs`)從 Re:MakePlace 的資源檔產生(D-0008 第 2、3 節)。對照邏輯在 `tools/models/catalog.mjs`,有測試。
+`public/data/3d/` 不在 Service Worker 的 `/data/*.json` 預先快取裡(`*` 不含子資料夾),3D 頁面上線時再決定快取方式。
+
+### 座標
+
+- 全部已換成 three.js / glTF 的座標:公尺、Y 朝上。換算(`toThree`):UE 位置 `(x, y, z)` 公分 → `(x, z, y) / 100`;四元數 `(x, y, z, w)` → `(-x, -z, -y, w)`;縮放 `(x, y, z)` → `(x, z, y)`。
+- 佈局檔的家具座標是 UE 單位,頁面要自己用同一套換算(research.md §6)。
+
+### `models.json`
+
+```
+items: { "<itemId>": { mesh?, material?, dye?, dyeable? } }
+dyes:  { "<正規化名稱>": "RRGGBB" }
+```
+
+- `mesh`:家具模型的相對路徑(`m/…/X.glb`),相對於模型根目錄(託管位置見 D-0008 第 6 節)。
+- `material`:地板、牆紙這類只換材質的部件(`mat/…/X.glb`)。
+- `dye`:ItemData 的預設染色,已換成 6 碼 RGB。佈局檔有 `properties.color` 時以佈局檔為準;都沒有時不染。
+- `dyeable`:ItemData 的 `Dyeable`。
+- `dyes`:MakePlace 的染劑表(名稱去空白、小寫 → RGB),和 `public/data/dyes.json`(遊戲資料)是不同來源。
+- 物品對照順序見 D-0008 第 2 節第 3 點;沒有模型也沒有材質的物品不列。
+
+### `shells.json`
+
+```
+styles:       ["DarkMinimalist", "Empyreum", "Goblet", …]      內裝風格的資料夾名
+styleAliases: { "<佈局檔 District 名稱>": "<資料夾名>" }       只有 Mist 用真實佈局檔確認過
+sizes: { Small | Medium | Large | Apartment: {
+  defaultStyle,                   地圖原本用的風格;某風格缺模型時用它
+  components: [{ actor, level, mesh, position, quaternion, scale, slot?, materials?, missingStyles?, missing? }],
+  lights:     [{ type: point|rect, level, attachedTo?, position, quaternion?, size?, intensity, units, range, temperature, castShadows }]
+} }
+```
+
+- `level`:`Basement` / `Ground Floor` / `Upper Floor`,和佈局檔 `interiorFixture[].level` 相同;依 UE 的 Z 每 700 公分一層,天花板燈算下面那層。
+- `mesh`、`materials` 裡的 `{style}` 換成內裝風格的資料夾名。`missingStyles` 列出沒有這個模型的風格(改用 `defaultStyle`);`missing: true` 是模型沒轉出來。
+- `materials[i]` 對應模型的第 `i` 個材質槽(GLB 材質的 `extras.slot`):`mat/…glb` 換成那個材質;`"{floor}"` / `"{wall}"` 換成佈局檔同一層 Floor / Wall 部件的 `models.json` `material`;`null` 不換。
+- `slot`:會被佈局檔換掉的元件。`floor`、`wall`(換材質)、`light`(Light 部件)、`window`、`door`(室外部件,換模型)、`simpleFrame`(地圖裡用占位材質的簡易框架,預設不顯示,用途未查證)。
+- `lights`:地圖裡的房屋照明(點光源)與窗戶的面光源。`intensity` 照 UE 原值,`units` 是它的單位(`Lumens`、`Candelas`),換算成 three.js 的亮度由頁面決定;`range` 公尺、`temperature` 色溫(K,`null` 表示不用色溫)。
+
+### 模型檔(`tools/.cache/models/dist/`,不進 git)
+
+- 總大小與託管位置見 D-0008「實作補充」(2026-12-08:868 MB,Cloudflare R2)。`npm run models` 結束時印出各類大小,也寫在 `tools/.cache/models/size.json`。
+- `m/<資源路徑>.glb`:一個模型一個檔。`mat/<資源路徑>.glb`:只有一個材質的檔(地板、牆紙、內裝風格的天花板),用 GLTFLoader 的 `parser.getDependency('material', 0)` 取出。
+- 需要的擴充:`EXT_meshopt_compression`(頁面要設 `MeshoptDecoder`)、`KHR_texture_basisu`(要設 `KTX2Loader`)、`KHR_materials_specular`。
+- 貼圖:`t/<內容雜湊>.ktx2`,不內嵌在 GLB 裡;GLB 的 `images[].uri` 是相對於 GLB 的路徑(`../../t/…`),所以模型根目錄底下的 `m/`、`mat/`、`t/` 要放在一起。顏色貼圖 ETC1S(sRGB),法線與 `_s` 遮罩 UASTC(線性),保留原始解析度、含 mipmap。任何一張 KTX2 轉檔失敗時整個流程中斷;已轉好的保留,重跑會接著轉剩下的。
+- 頂點屬性只留 `POSITION`、`NORMAL`、`TANGENT`、`TEXCOORD_0`。
+- 每個材質的 `extras`(three.js 在 `material.userData`):
+
+| 欄位 | 內容 |
+|---|---|
+| `master` | 母材質名稱(`M_MasterTintMask` 等) |
+| `dye` | `"all"` 整個材質乘上染色、`"mask"` 只染 `_s` 藍色通道標記的範圍、`null` 不染(research.md §6) |
+| `emissive` | 母材質是發光材質(燈) |
+| `alpha` | `opaque` / `mask`(已設 alphaMode MASK)/ `blend` / `glass`(玻璃,頁面另外做半透明) |
+| `twoSided` | 雙面 |
+| `slot` | 模型的材質槽編號(只有模型檔有) |
+| `scalars`、`vectors` | 材質實例的數值與顏色參數,原樣保留。例:地板的母材質 `M_MasterTile` 有 `Tiling`(平鋪次數),頁面要自己乘到 UV 上(未驗證) |
+
+- `_s` 遮罩放在 `KHR_materials_specular` 的 `specularColorTexture`(three.js 的 `specularColorMap`)。它不是真正的高光顏色:GLTFLoader 會把它當 sRGB,頁面要改成線性並自己讀藍色通道。
+
 ## 3. 外部 API
 
 ### Universalis(查價)
