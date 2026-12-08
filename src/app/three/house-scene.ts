@@ -1,19 +1,45 @@
 /**
  * 3D 檢視的 three.js 場景:載入房屋本體與家具、染色、樓層切換、點選家具。
  * 擺放內容由 scene-plan.ts 決定;這裡只負責載入與繪製。
- * 第一期骨架:環境光照(IBL)+ 房屋照明的點光源,沒有陰影與後製(D-0008 第 4、5 節的畫質分級之後再加)。
+ * 光照與後製依四級畫質(quality.ts,D-0008 第 4、5 節):環境光照(IBL)、窗戶方向的日光與陰影、
+ * 房屋照明的點光源、窗戶面光源、GTAO、SMAA/TRAA、只對發光材質的光暈。
  */
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RectAreaLightTexturesLib } from 'three/addons/lights/RectAreaLightTexturesLib.js';
 import { GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { color, float, materialColor, mix, texture, uniform, vec3 } from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { ao } from 'three/addons/tsl/display/GTAONode.js';
+import { smaa } from 'three/addons/tsl/display/SMAANode.js';
+import { traa } from 'three/addons/tsl/display/TRAANode.js';
+import {
+  color,
+  colorToDirection,
+  directionToColor,
+  emissive,
+  float,
+  materialColor,
+  mix,
+  mrt,
+  normalView,
+  output,
+  pass,
+  renderOutput,
+  sample,
+  texture,
+  uniform,
+  vec3,
+  vec4,
+  velocity,
+} from 'three/tsl';
 import {
   AgXToneMapping,
   Box3,
   BoxGeometry,
   Color,
+  DirectionalLight,
   DoubleSide,
   Group,
   Material,
@@ -22,20 +48,34 @@ import {
   MeshStandardMaterial,
   MeshStandardNodeMaterial,
   NoColorSpace,
+  Node,
   Object3D,
+  PCFShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
   PointLight,
   Raycaster,
+  RectAreaLight,
+  RectAreaLightNode,
+  RenderPipeline,
   RepeatWrapping,
   Scene,
   SRGBColorSpace,
   Texture,
+  UnsignedByteType,
   Vector2,
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
-import type { FurniturePart, Placement, ScenePlan } from './scene-plan';
+import {
+  FrameMonitor,
+  GpuInfo,
+  PROFILES,
+  Quality,
+  QualityProfile,
+  limitLights,
+} from './quality';
+import { sunDirection, type FurniturePart, type Placement, type ScenePlan } from './scene-plan';
 
 export interface LoadProgress {
   done: number;
@@ -62,6 +102,13 @@ const TEXTURE_KEYS = [
   'alphaMap',
 ] as const;
 
+/** 各樓層的鏡頭高度(公尺) */
+const LEVEL_Y: Record<string, number> = { Basement: -7, 'Upper Floor': 7 };
+const levelY = (level: string) => LEVEL_Y[level] ?? 0;
+
+/** TRAA 停下來後再畫幾格讓畫面收斂(之後就不再繪製) */
+const SETTLE_FRAMES = 24;
+
 export class HouseScene {
   private readonly renderer: WebGPURenderer;
   private readonly scene = new Scene();
@@ -74,9 +121,24 @@ export class HouseScene {
   private readonly dyeOn = uniform(1);
   private readonly root = new Group();
   private readonly ray = new Raycaster();
+  private readonly sun = new DirectionalLight(0xfff1dc, 1.6);
   private resizeObserver?: ResizeObserver;
   private pending = false;
+  /** 還要連續畫幾格(TRAA 收斂、鏡頭動畫) */
+  private framesLeft = 0;
   private disposed = false;
+  private loading = false;
+  private quality: Quality = 'low';
+  private profile: QualityProfile = PROFILES.low;
+  private pipeline: RenderPipeline | null = null;
+  private qualityApplied = false;
+  private readonly pipelineParts: { dispose(): void }[] = [];
+  private readonly monitor = new FrameMonitor();
+  /** 畫面持續太慢時通知(由頁面決定要不要降級) */
+  onSlow: (() => void) | null = null;
+  /** 減少動態效果:樓層切換時鏡頭直接跳過去 */
+  reducedMotion = false;
+  private cameraAnim = 0;
   private level = '';
   private showCeiling = false;
   /** build 的世代;換佈局檔時遞增,舊一輪 build 的非同步結果就不再加進場景 */
@@ -99,6 +161,12 @@ export class HouseScene {
     this.controls.addEventListener('change', () => this.requestRender());
     this.scene.background = new Color(0x0c121a);
     this.scene.add(this.root);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.sun.shadow.radius = 4;
+    this.sun.shadow.bias = -0.0004;
+    this.sun.shadow.normalBias = 0.02;
+    this.scene.add(this.sun, this.sun.target);
   }
 
   /** 初始化顯示卡;WebGPU 不可用時 three.js 會自動改用 WebGL 2 */
@@ -106,6 +174,7 @@ export class HouseScene {
     await this.renderer.init();
     if (this.disposed) return;
     this.ktx2.detectSupport(this.renderer);
+    RectAreaLightNode.setLTC(RectAreaLightTexturesLib.init());
     const pmrem = new PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.6;
@@ -120,6 +189,114 @@ export class HouseScene {
   get backend(): 'WebGPU' | 'WebGL 2' {
     const b = this.renderer.backend as { isWebGPUBackend?: boolean };
     return b.isWebGPUBackend ? 'WebGPU' : 'WebGL 2';
+  }
+
+  /** 顯示卡資訊,用來挑預設畫質 */
+  async gpuInfo(): Promise<GpuInfo> {
+    const mobile =
+      (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile ??
+      (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+    let name = '';
+    try {
+      const b = this.renderer.backend as {
+        isWebGPUBackend?: boolean;
+        device?: { adapterInfo?: GPUAdapterInfo };
+        gl?: WebGL2RenderingContext;
+      };
+      if (b.isWebGPUBackend) {
+        const info =
+          b.device?.adapterInfo ?? (await navigator.gpu?.requestAdapter())?.info ?? undefined;
+        if (info) name = [info.vendor, info.architecture, info.description].join(' ');
+      } else if (b.gl) {
+        const ext = b.gl.getExtension('WEBGL_debug_renderer_info');
+        name = String(
+          b.gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : b.gl.RENDERER) ?? '',
+        );
+      }
+    } catch {
+      /* 取不到就用預設 */
+    }
+    return { backend: this.backend, name: name.trim(), mobile };
+  }
+
+  /** 套用畫質等級:燈光、陰影、後製 */
+  setQuality(q: Quality): void {
+    if (q === this.quality && this.qualityApplied) return;
+    this.qualityApplied = true;
+    this.quality = q;
+    this.profile = PROFILES[q];
+    this.sun.castShadow = this.profile.shadowMapSize > 0;
+    // 陰影貼圖每次繪製時由 three 依 mapSize 調整大小,這裡只改尺寸
+    if (this.sun.castShadow)
+      this.sun.shadow.mapSize.set(this.profile.shadowMapSize, this.profile.shadowMapSize);
+    this.buildPipeline();
+    // 燈光數量與陰影改變後,材質要重新編譯
+    this.root.traverse((o) => {
+      if (o instanceof Mesh && !Array.isArray(o.material)) (o.material as Material).needsUpdate = true;
+    });
+    this.monitor.reset();
+    // 只開關燈光,不動鏡頭(樓層動畫進行中時不打斷)
+    this.applyVisibility(null);
+  }
+
+  /**
+   * 後製管線。GTAO 直接乘在畫面上(包含直接光),是近似;
+   * 要只壓暗間接光得多畫一次法線與深度(builtinAOContext),之後看效能再決定。
+   */
+  private buildPipeline(): void {
+    this.pipeline?.dispose();
+    this.pipeline = null;
+    for (const p of this.pipelineParts.splice(0)) p.dispose();
+    const pr = this.profile;
+    if (!pr.gtao && pr.antialias === 'none' && !pr.bloom) {
+      // 「低」:不經後製,直接繪製到畫面(畫布本身的 MSAA)
+      return;
+    }
+    // 反鋸齒交給 SMAA / TRAA;場景這一趟不開 MSAA(TRAA 複製深度時取樣數必須是 1)
+    const scenePass = pass(this.scene, this.camera, { samples: 0 });
+    this.pipelineParts.push(scenePass);
+    const outputs: Record<string, Node> = { output };
+    if (pr.gtao) outputs['normal'] = directionToColor(normalView);
+    if (pr.antialias === 'traa') outputs['velocity'] = velocity;
+    if (pr.bloom) outputs['emissive'] = emissive;
+    scenePass.setMRT(mrt(outputs));
+
+    const depth = scenePass.getTextureNode('depth');
+    let col = scenePass.getTextureNode('output') as unknown as ReturnType<typeof vec4>;
+    if (pr.gtao) {
+      // 法線只需要 8 位元
+      scenePass.getTexture('normal').type = UnsignedByteType;
+      const normalTex = scenePass.getTextureNode('normal');
+      const aoPass = ao(
+        depth,
+        sample((uv) => colorToDirection(normalTex.sample(uv))),
+        this.camera,
+      );
+      aoPass.resolutionScale = 0.5;
+      aoPass.useTemporalFiltering = pr.antialias === 'traa';
+      this.pipelineParts.push(aoPass);
+      col = vec4(col.rgb.mul(aoPass.getTextureNode().r), col.a);
+    }
+    if (pr.bloom) {
+      const glow = bloom(scenePass.getTextureNode('emissive'), 0.8, 0.4, 0);
+      this.pipelineParts.push(glow);
+      col = vec4(col.rgb.add(glow.rgb), col.a);
+    }
+    const pipeline = new RenderPipeline(this.renderer);
+    if (pr.antialias === 'traa') {
+      const t = traa(col, depth, scenePass.getTextureNode('velocity'), this.camera);
+      this.pipelineParts.push(t);
+      pipeline.outputNode = t;
+    } else if (pr.antialias === 'smaa') {
+      // SMAA 要在色調映射之後做
+      pipeline.outputColorTransform = false;
+      const a = smaa(renderOutput(col));
+      this.pipelineParts.push(a);
+      pipeline.outputNode = a;
+    } else {
+      pipeline.outputNode = col;
+    }
+    this.pipeline = pipeline;
   }
 
   /** 依場景清單載入;先載房屋本體,再載家具 */
@@ -139,7 +316,12 @@ export class HouseScene {
       this.requestRender();
     };
     onProgress({ ...progress });
+    this.loading = true;
 
+    // 每層最多幾盞依畫質而定:先全部建好,applyVisibility 依等級開關
+    const rank = new Map(
+      [Infinity, 4, 2].map((n) => [n, new Set(limitLights(plan.lights, n))] as const),
+    );
     for (const l of plan.lights) {
       const light = new PointLight(
         new Color().setRGB(...l.color, SRGBColorSpace),
@@ -148,9 +330,31 @@ export class HouseScene {
         2,
       );
       light.position.set(...l.position);
-      light.userData = { level: l.level };
+      light.userData = {
+        level: l.level,
+        light: 'point',
+        // 這盞在哪些上限下保留
+        keep: [...rank].filter(([, set]) => set.has(l)).map(([n]) => n),
+      };
       this.root.add(light);
     }
+    for (const w of plan.windowLights) {
+      const light = new RectAreaLight(
+        new Color().setRGB(...w.color, SRGBColorSpace),
+        w.luminance,
+        w.width,
+        w.height,
+      );
+      light.position.set(...w.position);
+      light.lookAt(
+        w.position[0] + w.direction[0],
+        w.position[1] + w.direction[1],
+        w.position[2] + w.direction[2],
+      );
+      light.userData = { level: w.level, light: 'window' };
+      this.root.add(light);
+    }
+    this.sunFrom = sunDirection(plan.windowLights);
 
     await Promise.all(
       plan.shell.map(async (part) => {
@@ -161,12 +365,14 @@ export class HouseScene {
         obj.userData = { level: part.level, ceiling: part.ceiling };
         await this.swapMaterials(obj, part.materials);
         if (stale()) return;
+        shadows(obj);
         this.root.add(obj);
         tick(true);
       }),
     );
     if (stale()) return;
     this.frame(plan);
+    this.fitSun();
 
     await Promise.all(
       plan.furniture.map(async (f) => {
@@ -184,22 +390,25 @@ export class HouseScene {
           } satisfies Picked,
         };
         this.applyMaterials(obj, f.dye);
+        shadows(obj);
         this.root.add(obj);
         tick(!!loaded);
       }),
     );
     if (stale()) return;
-    this.applyVisibility();
+    this.loading = false;
+    this.monitor.reset();
+    this.applyVisibility(false);
   }
 
   setLevel(level: string): void {
     this.level = level;
-    this.applyVisibility();
+    this.applyVisibility(!this.reducedMotion);
   }
 
   setCeiling(show: boolean): void {
     this.showCeiling = show;
-    this.applyVisibility();
+    this.applyVisibility(false);
   }
 
   setDye(on: boolean): void {
@@ -222,9 +431,13 @@ export class HouseScene {
 
   dispose(): void {
     this.disposed = true;
+    cancelAnimationFrame(this.cameraAnim);
     this.resizeObserver?.disconnect();
     this.controls.dispose();
     this.clear();
+    this.pipeline?.dispose();
+    for (const p of this.pipelineParts.splice(0)) p.dispose();
+    this.sun.shadow.dispose();
     for (const p of this.placeholderParts ?? []) p.dispose();
     this.ktx2.dispose();
     this.renderer.dispose();
@@ -233,6 +446,7 @@ export class HouseScene {
 
   private clear(): void {
     this.generation++;
+    this.loading = false;
     this.root.clear();
     for (const m of this.dyedCache.values()) m.dispose();
     this.dyedCache.clear();
@@ -394,7 +608,7 @@ export class HouseScene {
     const center = box.getCenter(new Vector3());
     const size = box.getSize(new Vector3()).length();
     this.level = plan.levels.includes('Ground Floor') ? 'Ground Floor' : (plan.levels[0] ?? '');
-    center.y = this.level === 'Basement' ? -7 : this.level === 'Upper Floor' ? 7 : 0;
+    center.y = levelY(this.level);
     this.controls.target.copy(center);
     // 直向畫面(手機)水平視角較窄,拉遠一點才放得下
     const fit = (size * 0.75) / Math.min(1, this.camera.aspect);
@@ -402,18 +616,68 @@ export class HouseScene {
     this.controls.update();
   }
 
-  private applyVisibility(): void {
+  private sunFrom: [number, number, number] = [-0.4, 0.8, 0.4];
+
+  /** 日光的陰影範圍框住整間房子(房屋本體載完後呼叫一次) */
+  private fitSun(): void {
+    const box = new Box3().setFromObject(this.root);
+    if (box.isEmpty()) box.set(new Vector3(-8, -8, -8), new Vector3(8, 10, 8));
+    const center = box.getCenter(new Vector3());
+    const r = box.getSize(new Vector3()).length() / 2;
+    this.sun.target.position.copy(center);
+    this.sun.position.copy(center).addScaledVector(new Vector3(...this.sunFrom), r * 1.5);
+    const cam = this.sun.shadow.camera;
+    cam.left = cam.bottom = -r;
+    cam.right = cam.top = r;
+    cam.near = 0.1;
+    cam.far = r * 3;
+    cam.updateProjectionMatrix();
+  }
+
+  /** 依樓層、天花板與畫質開關物件與燈光;animate 時鏡頭平滑移到該層,null 不動鏡頭 */
+  private applyVisibility(animate: boolean | null): void {
+    const pr = this.profile;
     for (const o of this.root.children) {
       const level = o.userData['level'] as string | undefined;
       const onLevel = !this.level || !level || level === this.level;
-      o.visible = onLevel && (this.showCeiling || !o.userData['ceiling']);
+      let on = onLevel && (this.showCeiling || !o.userData['ceiling']);
+      const kind = o.userData['light'] as string | undefined;
+      if (kind === 'point') {
+        const keep = o.userData['keep'] as number[];
+        on &&= pr.maxPointLights > 0 && keep.includes(pr.maxPointLights);
+      } else if (kind === 'window') on &&= pr.windowLights;
+      o.visible = on;
     }
-    const y = this.level === 'Basement' ? -7 : this.level === 'Upper Floor' ? 7 : 0;
-    const dy = y - this.controls.target.y;
-    this.controls.target.y += dy;
-    this.camera.position.y += dy;
-    this.controls.update();
+    if (animate !== null) this.moveToLevel(animate);
     this.requestRender();
+  }
+
+  /** 鏡頭與目標一起上下移到目前樓層的高度 */
+  private moveToLevel(animate: boolean): void {
+    cancelAnimationFrame(this.cameraAnim);
+    const from = this.controls.target.y;
+    const dy = levelY(this.level) - from;
+    if (Math.abs(dy) < 1e-3) return;
+    const shift = (to: number) => {
+      const d = to - this.controls.target.y;
+      this.controls.target.y += d;
+      this.camera.position.y += d;
+      this.controls.update();
+    };
+    if (!animate) {
+      shift(from + dy);
+      return;
+    }
+    const start = performance.now();
+    const ms = 450;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      // easeInOutCubic
+      const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      shift(from + dy * e);
+      if (t < 1 && !this.disposed) this.cameraAnim = requestAnimationFrame(step);
+    };
+    this.cameraAnim = requestAnimationFrame(step);
   }
 
   private resize(): void {
@@ -426,15 +690,41 @@ export class HouseScene {
     this.requestRender();
   }
 
-  /** 只在畫面有變化時繪製一次,不常駐動畫(D-0007) */
+  /**
+   * 只在畫面有變化時繪製,不常駐動畫(D-0007)。
+   * TRAA 要累積好幾格才平滑,所以變化後多畫 SETTLE_FRAMES 格就停。
+   */
   requestRender(): void {
-    if (this.pending || this.disposed) return;
+    if (this.disposed) return;
+    this.framesLeft = Math.max(this.framesLeft, this.profile.antialias === 'traa' ? SETTLE_FRAMES : 1);
+    if (this.pending) return;
     this.pending = true;
-    requestAnimationFrame(() => {
-      this.pending = false;
-      if (!this.disposed) this.renderer.render(this.scene, this.camera);
-    });
+    requestAnimationFrame((now) => this.draw(now));
   }
+
+  private draw(now: number): void {
+    this.pending = false;
+    if (this.disposed || this.framesLeft <= 0) return;
+    this.framesLeft--;
+    if (this.pipeline) this.pipeline.render();
+    else this.renderer.render(this.scene, this.camera);
+    // 載入中(上傳貼圖、編譯著色器)的卡頓不算
+    if (!this.loading && this.monitor.frame(now)) this.onSlow?.();
+    if (this.framesLeft > 0) {
+      this.pending = true;
+      requestAnimationFrame((t) => this.draw(t));
+    }
+  }
+}
+
+/** 投射與接收日光陰影;玻璃不擋光 */
+function shadows(obj: Object3D): void {
+  obj.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    const m = o.material as Material;
+    o.castShadow = !m.transparent;
+    o.receiveShadow = true;
+  });
 }
 
 function place(obj: Object3D, p: Placement): void {

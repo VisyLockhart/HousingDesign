@@ -153,4 +153,5 @@ sizes: { Small | Medium | Large | Apartment: {
 |---|---|
 | `fl:settings` | `{ basis, motion }`:價格依據(`median` / `ask`)、特效偏好(`auto` / `standard` / `reduced`) |
 | `fl:last-file` | `{ name, text }`:上次開的佈局檔;關閉清單時寫 `null` |
+| `fl:3d-quality` | `{ choice, cap? }`:3D 畫質。`choice` 是 `auto` 或 `ultra` / `high` / `medium` / `low`;`cap` 是自動模式下因為太慢降到的等級,選回「自動」時清掉。讀寫在 `src/app/three/quality.ts` |
 | `fl:bought:<fingerprint>` | 已購買勾選;`fingerprint` 是檔案內容的 FNV-1a 指紋 |
