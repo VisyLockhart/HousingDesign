@@ -15,7 +15,6 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import {
-  color,
   colorToDirection,
   directionToColor,
   emissive,
@@ -125,6 +124,12 @@ const levelY = (level: string) => LEVEL_Y[level] ?? 0;
 const NO_SECTION = 1e4;
 /** 逐批顯示新物件時,一格繪製的目標時間(毫秒) */
 const COMPILE_FRAME_MS = 100;
+/** 一格最多顯示幾件(材質都編過的家具也要上傳幾何,不無限放) */
+const MAX_BATCH_OBJECTS = 64;
+/** 一格最多編幾種新著色器 */
+const MAX_BATCH_PROGRAMS = 8;
+/** 一格最多幾個新材質:著色器相同,每個材質第一次繪製仍要建一次節點(實測每個約 2–4 ms) */
+const MAX_BATCH_MATERIALS = 24;
 
 /** TRAA 停下來後再畫幾格讓畫面收斂(之後就不再繪製) */
 const SETTLE_FRAMES = 24;
@@ -670,7 +675,9 @@ export class HouseScene {
       (nm as unknown as { specularColorMap: Texture | null }).specularColorMap = null;
     }
     const k = linearMask ? texture(linearMask).b : float(1);
-    const tint = color(new Color(`#${hex}`));
+    // 顏色用 uniform:不同顏色共用同一份著色器(常數會寫進著色器,每種顏色各編一次)
+    const tint = uniform(new Color(`#${hex}`));
+    nm.userData = { ...m.userData, dyed: linearMask ? 'mask' : 'all' };
     // materialColor 是 vec3(貼圖 × 顏色),alpha 由材質另外處理
     nm.colorNode = materialColor.mul(mix(vec3(1, 1, 1), tint, k.mul(this.dyeOn)));
     this.dyedCache.set(key, nm);
@@ -738,6 +745,12 @@ export class HouseScene {
     for (const o of this.root.children) if (o.userData['light']) o.visible = this.shown(o);
     // 開著的燈變了(換樓層、換畫質),著色器都要重編:看得到的物件先藏起來,分批編好再顯示
     const relit = force || this.lightKey() !== before;
+    // 回到之前的燈光組合時 three 有快取,這裡保守當成全部要重編
+    if (relit) {
+      this.lightGen++;
+      this.compiled.clear();
+      this.builtMaterials = new WeakSet();
+    }
     for (const o of this.root.children) {
       if (o.userData['light']) continue;
       const want = this.shown(o);
@@ -776,8 +789,17 @@ export class HouseScene {
   /** 等著顯示的物件(第一次顯示時,繪製會同步編譯它的著色器) */
   private readonly toCompile: { obj: Object3D; done: () => void }[] = [];
   private compiling = false;
-  /** 每格多顯示幾件;依上一格的繪製時間調整 */
-  private batch = 2;
+  /**
+   * 每格最多編幾種新著色器;依上一格的繪製時間調整。
+   * 編譯成本看「沒見過的著色器」與「沒畫過的材質」數,不看件數:同一個模型的多件家具共用材質,
+   * 設定相同的不同材質也共用著色器(three 依設定快取),只要各建一次節點(MAX_BATCH_MATERIALS)。
+   */
+  private budget = 2;
+  /** 在目前的燈光下編過的著色器特徵(programKey)與材質;開著的燈變了就清空 */
+  private compiled = new Set<string>();
+  private builtMaterials = new WeakSet<Material>();
+  /** 燈光組合換過幾次;繪製期間換了燈,這格編的就不算數 */
+  private lightGen = 0;
   /** 畫完一格時通知 */
   private readonly afterDraw: (() => void)[] = [];
   private lastDrawMs = 0;
@@ -816,11 +838,28 @@ export class HouseScene {
     if (this.compiling) return;
     this.compiling = true;
     // 每一輪從小批開始:上一輪結束時可能已經放大,換畫質後材質都要重編,一次太多又會卡住
-    this.batch = 2;
+    this.budget = 2;
     let batch: { obj: Object3D; done: () => void }[] = [];
     try {
       while (this.toCompile.length && !this.disposed) {
-        batch = this.toCompile.splice(0, Math.round(this.batch));
+        // 取到新著色器或新材質用完預算為止;第一件一定取,單件很重時也只卡這一格
+        const fresh = new Set<string>();
+        const freshMats = new Set<Material>();
+        while (this.toCompile.length && batch.length < MAX_BATCH_OBJECTS) {
+          const next = this.toCompile[0];
+          const live = next.obj.parent === this.root && this.shown(next.obj);
+          const [keys, mats] = live ? this.newWork(next.obj, fresh, freshMats) : [[], []];
+          if (
+            batch.length &&
+            (fresh.size + keys.length > this.budget ||
+              freshMats.size + mats.length > MAX_BATCH_MATERIALS)
+          )
+            break;
+          this.toCompile.shift();
+          batch.push(next);
+          for (const k of keys) fresh.add(k);
+          for (const m of mats) freshMats.add(m);
+        }
         // 排隊後又被藏起來(換樓層)的不必編,這格只顯示仍要顯示的
         let showing = 0;
         for (const b of batch)
@@ -829,13 +868,19 @@ export class HouseScene {
             showing++;
           }
         if (showing) {
+          const gen = this.lightGen;
           await new Promise<void>((r) => {
             this.afterDraw.push(r);
             this.requestRender();
           });
-          // 一格目標約 COMPILE_FRAME_MS:太慢就減半,很快就加倍
-          if (this.lastDrawMs > COMPILE_FRAME_MS * 1.5) this.batch = Math.max(1, this.batch / 2);
-          else if (this.lastDrawMs < COMPILE_FRAME_MS / 2) this.batch = Math.min(32, this.batch * 2);
+          if (gen === this.lightGen) {
+            for (const k of fresh) this.compiled.add(k);
+            for (const m of freshMats) this.builtMaterials.add(m);
+          }
+          // 一格目標約 COMPILE_FRAME_MS:太慢就減半;編了新著色器又很快才加一(只有舊的格不代表能多編)
+          if (this.lastDrawMs > COMPILE_FRAME_MS * 1.5) this.budget = Math.max(1, this.budget / 2);
+          else if (fresh.size && this.lastDrawMs < COMPILE_FRAME_MS / 2)
+            this.budget = Math.min(MAX_BATCH_PROGRAMS, this.budget + 1);
         }
         for (const b of batch.splice(0)) b.done();
       }
@@ -844,6 +889,25 @@ export class HouseScene {
       for (const b of batch) b.done();
       this.compiling = false;
     }
+  }
+
+  /** obj 用到、在目前燈光下還沒編過的著色器特徵與材質(不含這一批已經算進去的) */
+  private newWork(
+    obj: Object3D,
+    seenKeys: Set<string>,
+    seenMats: Set<Material>,
+  ): [string[], Material[]] {
+    const keys = new Set<string>();
+    const mats = new Set<Material>();
+    obj.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      for (const m of (Array.isArray(o.material) ? o.material : [o.material]) as Material[]) {
+        const k = programKey(o, m);
+        if (!this.compiled.has(k) && !seenKeys.has(k)) keys.add(k);
+        if (!this.builtMaterials.has(m) && !seenMats.has(m)) mats.add(m);
+      }
+    });
+    return [[...keys], [...mats]];
   }
 
   /** 鏡頭與目標一起上下移到目前樓層的高度 */
@@ -923,6 +987,30 @@ export class HouseScene {
       requestAnimationFrame((t) => this.draw(t));
     }
   }
+}
+
+/**
+ * 近似 three 的著色器快取鍵:材質類型、用到哪些貼圖、混合方式、染色、幾何有哪些屬性。
+ * 只拿來估計一格要編幾種著色器,估錯只影響逐批顯示的快慢。
+ */
+function programKey(mesh: Mesh, m: Material): string {
+  const r = m as unknown as Record<string, unknown>;
+  const maps = Object.keys(r)
+    .filter((k) => /Map$/.test(k) && r[k])
+    .sort()
+    .join(',');
+  const attrs = Object.keys(mesh.geometry.attributes).sort().join(',');
+  return [
+    m.type,
+    maps,
+    m.transparent,
+    m.side,
+    m.alphaTest > 0,
+    m.userData['dyed'] ?? '',
+    attrs,
+    mesh.castShadow,
+    mesh.receiveShadow,
+  ].join('|');
 }
 
 /** 投射與接收日光陰影;玻璃不擋光 */
