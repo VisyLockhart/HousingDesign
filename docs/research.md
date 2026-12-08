@@ -132,3 +132,38 @@ MakePlacePlugin 與 ReMakePlacePlugin 的 README FAQ 都寫明不能用來複製
 ## 5. 後續方向
 
 調查之後決定先做「裝修採購單」:拿到佈局檔後,整理出繁中名稱、數量、染色,並估算在繁中服買齊要花多少 gil。這對應上面可行性表的 A 程度,不論佈局檔是自己存的還是別人分享的都用得上。
+
+## 6. 在 PWA 做 3D 裝潢模擬的實測(2026-12-08)
+
+目標:讀佈局檔,在網頁上用 3D 模型重現房間。模型來源是 Re:MakePlace 的資源檔(素材授權比照 eranaut,依 Square Enix 的 Materials Usage License)。實測程式放在 `tools/.cache/poc/`(不進版控)。
+
+### Re:MakePlace 的資源檔
+
+- UE 5.3,IoStore 格式,Oodle 壓縮,**沒有加密**,約 2 GB、5.6 萬個檔案。
+- 打包時**沒有寫入欄位資訊**(unversioned properties),一定要有欄位對照檔(`.usmap`)才讀得出任何資源。
+- 對照檔用 UE4SS 從執行中的 MakePlace 匯出:UE4SS 解壓到 `MakePlace/Binaries/Win64/`,加一個啟動後呼叫 `DumpUSMAP()` 的 Lua mod,檔名帶引擎版本(`MakePlace-5.3.2-…usmap`)。UE4SS 的 DLL 沒有簽章,開著 Windows「智慧型應用程式控制」時會被擋。
+- 讀取與轉檔用 CUE4Parse(C#)。本機的 .NET 程式也會被智慧型應用程式控制擋下,所以改在 Docker 的 `mcr.microsoft.com/dotnet/sdk:10.0` 裡跑;Linux 上要另外加 `SkiaSharp.NativeAssets.Linux.NoDependencies` 才能輸出貼圖。
+
+### 內容與對照方式
+
+| 資料 | 內容 |
+|---|---|
+| `Data/ItemData`(DataTable) | 以物品 ID 為鍵,2,812 列:英文名、`Dyeable`、`Mesh`、`CollisionMesh`、`Tags`(FloorSnap、TableSnap、WallSnap…)、預設染色(`Properties.Dye`)、版本 |
+| `GameAssets/`、`HouseAssets/`、`YardAssets/` | 每件物品一個資料夾:模型、縮圖 `_T`、`_d`/`_n`/`_s` 貼圖、材質 `MI_*`、碰撞 `col_*` |
+| `Maps/XIV*House.umap` | 房型本體:地板、牆、柱、窗、門、樓梯、吊燈的模型與位置 |
+
+物品 ID 對到模型:`Mesh` 有值的 197 件;`Mesh` 空白但 `CollisionMesh` 所在資料夾有同名模型的 998 件;用英文名對資料夾名的 1,266 件;合計 2,461 件(87.5%)。對不到的 351 件多是只差顏色的花卉、遊戲功能道具,推測共用其他模型(未查證)。
+
+### 轉檔與顯示
+
+- 家具轉成 GLB(模型加貼圖一個檔),14 件平均約 440 KB(PNG 貼圖)。全部約 1,600 個模型估計 700 MB;改 WebP 或 KTX2、降低貼圖解析度後可以再小很多(未實測)。
+- GLB 的座標是 UE 的 1/100、Y 與 Z 對調。UE 位置 `(x, y, z)` 換成 three.js 是 `(x, z, y) / 100`,UE 四元數 `(x, y, z, w)` 換成 `(-x, -z, -y, w)`。
+- 地圖(World)只能匯出 USD,所以改成讀地圖裡每個 `StaticMeshComponent` 的模型與位置,在網頁上組回房屋本體。小型屋有 22 個元件、18 個模型。
+- three.js 測試頁(`tools/.cache/poc/viewer/`)載入小型屋本體與 15 件家具的測試佈局:家具大小彼此一致,盆栽剛好放在書桌桌面高度(84 單位),沒有主控台錯誤,載入約 0.1 秒(本機)。
+
+### 還沒驗證
+
+- **沒有真實佈局檔**:測試佈局是手寫的,佈局檔座標和地圖是否同一套單位、旋轉方向是否一致,要拿真實佈局檔加 MakePlace 截圖對照。`layout-file.ts` 的註解提到不同版本座標單位不同。
+- **染色**:貼圖本身偏灰,要乘上染色才是遊戲裡的顏色。ItemData 有每件的預設染色(例如 Riviera Desk 是 Pumpkin Orange),染色範圍可能在 `_s` 貼圖的某個通道,還沒確認。測試頁目前整件乘色。
+- 地板、壁紙是房屋部件換貼圖,測試頁還是白色。
+- 中型、大型屋、公寓、室外,手機效能,模型放在哪裡(GitHub Pages 有容量與流量上限)。
