@@ -90,6 +90,19 @@ export interface LightPart {
   castShadows: boolean;
 }
 
+/** 窗戶的面光源(UE 的 RectLight,附在窗戶上、朝屋內) */
+export interface WindowLightPart {
+  level: string;
+  position: Vec3;
+  /** 發光方向(單位向量,水平朝屋內) */
+  direction: Vec3;
+  width: number;
+  height: number;
+  /** three.js RectAreaLight 的亮度(nit = 燭光 ÷ 面積) */
+  luminance: number;
+  color: Vec3;
+}
+
 export interface ScenePlan {
   size: string;
   style: string;
@@ -98,6 +111,7 @@ export interface ScenePlan {
   shell: ShellPart[];
   furniture: FurniturePart[];
   lights: LightPart[];
+  windowLights: WindowLightPart[];
   /** 對照表沒有模型的家具(依 itemId 彙總) */
   missing: { itemId: number; name: string; count: number }[];
 }
@@ -144,6 +158,9 @@ export function planScene(layout: LayoutFile, models: ModelsFile, shells: Shells
     ? planShell(def.components, def.defaultStyle, style, layout.fixtures, models)
     : [];
   const lights = def ? def.lights.filter((l) => l.type === 'point').map(toLightPart) : [];
+  const windowLights = def
+    ? def.lights.flatMap((l) => (l.type === 'rect' ? [toWindowLight(l)] : []))
+    : [];
 
   const furniture: FurniturePart[] = [];
   const missing = new Map<number, { itemId: number; name: string; count: number }>();
@@ -182,6 +199,7 @@ export function planScene(layout: LayoutFile, models: ModelsFile, shells: Shells
     shell,
     furniture,
     lights,
+    windowLights,
     missing: [...missing.values()],
   };
 }
@@ -237,6 +255,57 @@ function toLightPart(l: ShellLight): LightPart {
     range: l.range,
     castShadows: l.castShadows,
   };
+}
+
+/**
+ * UE 的 RectLight 朝本身的 +X 發光。換算後的四元數套在 +X 上得到方向;
+ * 只取水平分量,若朝外(遠離房屋中心,原點)就反過來。換算的手性沒有對照遊戲驗證,所以用中心校正。
+ */
+function toWindowLight(l: ShellLight): WindowLightPart {
+  const [qx, qy, qz, qw] = l.quaternion ?? [0, 0, 0, 1];
+  // 四元數旋轉 (1, 0, 0)
+  let dx = 1 - 2 * (qy * qy + qz * qz);
+  let dz = 2 * (qx * qz - qw * qy);
+  const len = Math.hypot(dx, dz) || 1;
+  dx /= len;
+  dz /= len;
+  if (dx * l.position[0] + dz * l.position[2] > 0) {
+    dx = -dx;
+    dz = -dz;
+  }
+  const [width, height] = l.size ?? [1, 1];
+  const candela = l.units === 'Lumens' ? l.intensity / (4 * Math.PI) : l.intensity;
+  return {
+    level: l.level,
+    position: l.position,
+    direction: [dx, 0, dz],
+    width,
+    height,
+    luminance: candela / (width * height),
+    color: l.temperature ? kelvinToRgb(l.temperature) : [1, 1, 1],
+  };
+}
+
+/**
+ * 日光從哪個方向來(指向太陽的單位向量):窗戶平均位置的水平方向,仰角約 55 度。
+ * 沒有窗戶時從左前方。
+ */
+export function sunDirection(windows: readonly { position: Vec3 }[]): Vec3 {
+  let x = 0;
+  let z = 0;
+  for (const w of windows) {
+    x += w.position[0];
+    z += w.position[2];
+  }
+  let len = Math.hypot(x, z);
+  if (len < 1e-3) {
+    x = -1;
+    z = 1;
+    len = Math.SQRT2;
+  }
+  const up = Math.sin((55 * Math.PI) / 180);
+  const flat = Math.cos((55 * Math.PI) / 180);
+  return [(x / len) * flat, up, (z / len) * flat];
 }
 
 /**

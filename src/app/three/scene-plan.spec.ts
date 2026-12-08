@@ -7,6 +7,7 @@ import {
   levelOfZ,
   planScene,
   resolveStyle,
+  sunDirection,
   toThreePosition,
   toThreeQuaternion,
   toThreeScale,
@@ -105,6 +106,8 @@ const shells = {
           type: 'rect',
           level: 'Ground Floor',
           position: [0, 1, 6],
+          quaternion: [0, 0.707107, 0, 0.707107],
+          size: [0.5, 0.8],
           intensity: 50,
           units: 'Candelas',
           range: 3.5,
@@ -247,6 +250,15 @@ describe('planScene', () => {
     expect(plan.lights[0].candela).toBeCloseTo(30000 / (4 * Math.PI));
   });
 
+  it('窗戶面光源:朝屋內,亮度是燭光除以面積', () => {
+    expect(plan.windowLights.length).toBe(1);
+    const w = plan.windowLights[0];
+    // 窗戶在 +Z 牆上,光朝 -Z
+    expect(w.direction[0]).toBeCloseTo(0);
+    expect(w.direction[2]).toBeCloseTo(-1);
+    expect(w.luminance).toBeCloseTo(50 / (0.5 * 0.8));
+  });
+
   it('樓層由下往上列出用到的', () => {
     expect(plan.levels).toEqual(['Basement', 'Ground Floor']);
   });
@@ -259,6 +271,7 @@ describe('planScene', () => {
     );
     expect(p.shell).toEqual([]);
     expect(p.lights).toEqual([]);
+    expect(p.windowLights).toEqual([]);
     expect(p.furniture.length).toBe(5);
   });
 });
@@ -287,5 +300,19 @@ describe('kelvinToRgb', () => {
     expect(warm[0]).toBeGreaterThan(warm[2]);
     const cool = kelvinToRgb(12000);
     expect(cool[2]).toBeGreaterThan(cool[0]);
+  });
+});
+
+describe('sunDirection', () => {
+  it('朝向窗戶那一側,單位向量且在上方', () => {
+    const d = sunDirection([{ position: [0, 1, 6] }, { position: [2, 1, 6] }]);
+    expect(Math.hypot(...d)).toBeCloseTo(1);
+    expect(d[1]).toBeGreaterThan(0.5);
+    expect(d[2]).toBeGreaterThan(0);
+  });
+  it('沒有窗戶時用預設方向', () => {
+    const d = sunDirection([]);
+    expect(Math.hypot(...d)).toBeCloseTo(1);
+    expect(d[0]).toBeLessThan(0);
   });
 });

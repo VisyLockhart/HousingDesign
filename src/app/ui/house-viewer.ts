@@ -12,8 +12,12 @@ import {
 } from '@angular/core';
 import { GameDataStore } from '../core/game-data';
 import { ListStore } from '../core/list-store';
+import { Settings } from '../core/settings';
+import { Toast } from '../core/toast';
 import { HouseScene, LoadProgress, Picked } from '../three/house-scene';
 import { modelHost } from '../three/model-host';
+import { QUALITY_NAME, pickQuality } from '../three/quality';
+import { QualitySettings } from '../three/quality-settings';
 import { ModelsFile, ScenePlan, ShellsFile, planScene } from '../three/scene-plan';
 
 const LEVEL_NAME: Record<string, string> = {
@@ -85,6 +89,7 @@ const LEVEL_NAME: Record<string, string> = {
     }
     <p class="foot">
       拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
+      畫質可以在設定裡調整。
       模型取自 Re:MakePlace。FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
     </p>
   `,
@@ -92,6 +97,9 @@ const LEVEL_NAME: Record<string, string> = {
 export class HouseViewer {
   private readonly store = inject(ListStore);
   private readonly gameData = inject(GameDataStore);
+  private readonly settings = inject(Settings);
+  private readonly quality = inject(QualitySettings);
+  private readonly toast = inject(Toast);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
   protected readonly plan = signal<ScenePlan | null>(null);
@@ -111,11 +119,13 @@ export class HouseViewer {
     if (!p) return '準備中…';
     const failed = p.failed ? `,${p.failed} 個載入失敗` : '';
     if (p.done < p.total) return `載入模型 ${p.done} / ${p.total}${failed}`;
-    return `${this.backend()}${failed}`;
+    return `${this.backend()} · 畫質${QUALITY_NAME[this.quality.effective()]}${failed}`;
   });
   protected readonly levelName = (l: string) => LEVEL_NAME[l] ?? l;
 
   private scene: HouseScene | null = null;
+  /** scene 初始化完成(讓畫質的 effect 重新執行) */
+  private readonly ready = signal(false);
   private building = 0;
   private destroyed = false;
 
@@ -131,6 +141,14 @@ export class HouseViewer {
     effect(() => {
       const layout = this.store.layout();
       if (layout && this.scene) void this.rebuild();
+    });
+    // 畫質(設定裡手動選、或自動降級)與減少動態效果
+    effect(() => {
+      const q = this.quality.effective();
+      const reduced = this.settings.effectiveMotion() === 'reduced';
+      if (!this.ready()) return;
+      this.scene!.setQuality(q);
+      this.scene!.reducedMotion = reduced;
     });
   }
 
@@ -184,7 +202,17 @@ export class HouseViewer {
       scene.dispose();
       return;
     }
+    this.quality.detected.set(pickQuality(await scene.gpuInfo()));
+    if (this.destroyed) {
+      scene.dispose();
+      return;
+    }
+    scene.onSlow = () => {
+      if (this.quality.downgrade())
+        this.toast.show(`畫面太慢，畫質自動降為「${QUALITY_NAME[this.quality.effective()]}」`);
+    };
     this.scene = scene;
+    this.ready.set(true);
     this.backend.set(scene.backend);
     scene.setDye(this.dye());
     scene.setCeiling(this.ceiling());
