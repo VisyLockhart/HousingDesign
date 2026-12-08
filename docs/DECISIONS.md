@@ -1,7 +1,7 @@
 # DECISIONS — 決策索引
 
 **這份檔案只有索引。** 每項決策的內容在 `decisions/D-NNNN-*.md`。
-**下一個可用編號:D-0009**(新增決策時順手更新這一行)
+**下一個可用編號:D-0010**(新增決策時順手更新這一行)
 
 規則:
 
@@ -39,12 +39,13 @@
 |---|---|---|---|---|
 | [D-0001](decisions/D-0001-部分導入協作工作流範本.md) | 只導入工作流範本的 deny、決策索引、STATUS / CONVENTIONS / SCHEMA、驗證回報規則、code-reviewer、PR 範本、依賴與金鑰檢查 | ✅ | Visy | 2026-12-08 |
 | [D-0002](decisions/D-0002-Claude的git授權.md) | Claude 可 push 任務分支並開 PR、合併後自行清理;不 push `main`、不合併 PR | ✅ | Visy | 2026-12-08 |
+| [D-0009](decisions/D-0009-單人交接檔.md) | 導入單人交接檔 `docs/handoff/Visy.md`,每個任務 PR 覆寫;不自動載入(補充 D-0001) | ✅ | Visy | 2026-12-08 |
 
 ## 2. 已否決的方案
 
 | # | 被否決的方案 | 否決原因 | 現行做法 | 重啟條件 | 日期 |
 |---|---|---|---|---|---|
-| R-001 | 導入範本的多人協作機制(PENDING、ONBOARDING、角色、認領、一人一份 handoff) | 單人專案用不到 | D-0001;開場白由 `visy:wrap` 產生 | 有第二位成員加入 | 2026-12-08 |
+| R-001 | 導入範本的多人協作機制(PENDING、ONBOARDING、角色、認領、一人一份 handoff 的分檔規則)。交接檔本身已由 D-0009 移出,重新導入 | 單人專案用不到 | D-0001;D-0009:單人交接檔,`visy:wrap` 從它產生開場白 | 有第二位成員加入 | 2026-12-08 |
 | R-002 | 導入範本的 `open-pr`、`after-merge` skill | 和 `visy:wrap`、`/ship` 重疊 | D-0001、D-0002 | 有不用 visy 外掛的成員加入 | 2026-12-08 |
 | R-003 | 導入範本的 `lint-on-edit` hook | 專案沒有 ESLint,腳本寫死目錄 | 無 | 加入 ESLint,或想要編輯後自動跑 Prettier | 2026-12-08 |
 | R-004 | 導入範本的 App 內回饋(`optional/feedback/`) | 範本程式是 React,本專案是 Angular | 無 | 需要收集使用者回饋時另行設計 | 2026-12-08 |
