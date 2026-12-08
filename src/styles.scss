@@ -318,6 +318,8 @@ html[data-motion='reduced'] *, html[data-motion='reduced'] *::before, html[data-
 .viewer-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
 .viewer-bar .opt { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .viewer-bar .opt input { accent-color: var(--gold); margin: 0; }
+.viewer-bar .section input { width: 120px; }
+.viewer-bar .section .val { min-width: 5.5em; color: var(--dim); font-variant-numeric: tabular-nums; }
 .viewer-bar .spacer { flex: 1; }
 .viewer-bar .status { color: var(--dim); font-variant-numeric: tabular-nums; }
 .viewer { position: relative; height: min(72vh, 760px); min-height: 320px; margin-top: 10px; background: var(--bg-deep); box-shadow: var(--frame); overflow: hidden; touch-action: none; }

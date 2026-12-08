@@ -57,6 +57,19 @@ const LEVEL_NAME: Record<string, string> = {
         ><input type="checkbox" [checked]="dye()" (change)="setDye($any($event.target).checked)" />
         染色</label
       >
+      <label class="opt section"
+        >剖面
+        <input
+          type="range"
+          [min]="sectionMin"
+          [max]="sectionMax"
+          step="0.1"
+          [value]="section() ?? sectionMax"
+          [attr.aria-valuetext]="sectionText()"
+          (input)="setSection(+$any($event.target).value)"
+        />
+        <span class="val">{{ sectionText() }}</span></label
+      >
       <button type="button" class="btn ghost" [disabled]="!ready()" (click)="overview()">看整層</button>
       <span class="spacer"></span>
       <span class="status" aria-live="polite">{{ status() }}</span>
@@ -99,7 +112,7 @@ const LEVEL_NAME: Record<string, string> = {
       </details>
     }
     <p class="foot">
-      拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱並拉近，「看整層」回到全景。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
+      拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱並拉近，「看整層」回到全景；「剖面」切掉這層地板以上某個高度的房屋與家具，適合用家具當天花板的「封層」蓋法。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
       畫質可以在設定裡調整。
       模型取自 Re:MakePlace。FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
     </p>
@@ -119,6 +132,14 @@ export class HouseViewer {
   protected readonly ceiling = signal(false);
   protected readonly dye = signal(true);
   protected readonly picked = signal<Picked | null>(null);
+  /** 剖面高度(離樓層地板的公尺數);null 不切。一層樓高 7 公尺,拉到最右邊就是不切 */
+  protected readonly section = signal<number | null>(null);
+  protected readonly sectionMin = 0.5;
+  protected readonly sectionMax = 7;
+  protected readonly sectionText = computed(() => {
+    const h = this.section();
+    return h === null ? '不切' : `${h.toFixed(1)} 公尺`;
+  });
   protected readonly error = signal('');
   private readonly progress = signal<LoadProgress | null>(null);
   private readonly backend = signal('');
@@ -178,6 +199,11 @@ export class HouseViewer {
   protected setCeiling(on: boolean): void {
     this.ceiling.set(on);
     this.scene?.setCeiling(on);
+  }
+  protected setSection(v: number): void {
+    const h = v >= this.sectionMax ? null : v;
+    this.section.set(h);
+    this.scene?.setSection(h);
   }
   protected setDye(on: boolean): void {
     this.dye.set(on);
@@ -257,6 +283,7 @@ export class HouseViewer {
     this.backend.set(scene.backend);
     scene.setDye(this.dye());
     scene.setCeiling(this.ceiling());
+    scene.setSection(this.section());
     await this.rebuild();
   }
 
