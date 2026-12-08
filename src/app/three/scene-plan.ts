@@ -143,12 +143,24 @@ export function levelOfZ(zCm: number): string {
   return 'Ground Floor';
 }
 
-/** 佈局檔的 District 名稱 → 內裝風格資料夾名;不認得時用該房型的預設風格 */
+/**
+ * 佈局檔的 District 名稱 → 內裝風格資料夾名;不認得時用該房型的預設風格。
+ * Re:MakePlace 存 `The Goblet`,遊戲內插件存 `Goblet`、`Lavender Beds`、`Minimalist`、`Dark Minimalist`,
+ * 名稱一律去掉 `The `、空白並轉小寫後,先查對照表,再比對資料夾名。
+ */
 export function resolveStyle(district: string, shells: ShellsFile, size: string): string {
-  const alias = shells.styleAliases[district];
-  if (alias && shells.styles.includes(alias)) return alias;
+  const key = normalizeDistrict(district);
+  if (key) {
+    for (const [name, alias] of Object.entries(shells.styleAliases))
+      if (normalizeDistrict(name) === key && shells.styles.includes(alias)) return alias;
+    const direct = shells.styles.find((s) => normalizeDistrict(s) === key);
+    if (direct) return direct;
+  }
   return shells.sizes[size]?.defaultStyle ?? '';
 }
+
+const normalizeDistrict = (s: string) =>
+  s.trim().replace(/^The\s+/i, '').replace(/\s+/g, '').toLowerCase();
 
 export function planScene(layout: LayoutFile, models: ModelsFile, shells: ShellsFile): ScenePlan {
   const size = layout.houseSize;

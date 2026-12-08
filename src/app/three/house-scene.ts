@@ -38,6 +38,7 @@ import {
   AgXToneMapping,
   Box3,
   BoxGeometry,
+  ClippingGroup,
   Color,
   DirectionalLight,
   DoubleSide,
@@ -51,6 +52,7 @@ import {
   Node,
   Object3D,
   PCFShadowMap,
+  Plane,
   PerspectiveCamera,
   PMREMGenerator,
   PointLight,
@@ -119,6 +121,8 @@ const TEXTURE_KEYS = [
 /** 各樓層的鏡頭高度(公尺) */
 const LEVEL_Y: Record<string, number> = { Basement: -7, 'Upper Floor': 7 };
 const levelY = (level: string) => LEVEL_Y[level] ?? 0;
+/** 不切時裁切面的高度(公尺),比任何房子都高 */
+const NO_SECTION = 1e4;
 
 /** TRAA 停下來後再畫幾格讓畫面收斂(之後就不再繪製) */
 const SETTLE_FRAMES = 24;
@@ -133,7 +137,12 @@ export class HouseScene {
   private readonly cache = new Map<string, Promise<GLTF>>();
   private readonly dyedCache = new Map<string, Material>();
   private readonly dyeOn = uniform(1);
-  private readonly root = new Group();
+  /** 房屋本體、家具與燈光;剖面高度用它的裁切面(只留下面) */
+  private readonly root = new ClippingGroup();
+  /** 剖面:法線朝下,constant 是保留範圍的最高點(公尺);不切時放到很高 */
+  private readonly section = new Plane(new Vector3(0, -1, 0), NO_SECTION);
+  /** 剖面高度(離目前樓層地板的公尺數);null 不切 */
+  private sectionHeight: number | null = null;
   private readonly ray = new Raycaster();
   private readonly sun = new DirectionalLight(0xfff1dc, 1.6);
   private resizeObserver?: ResizeObserver;
@@ -186,6 +195,7 @@ export class HouseScene {
     });
     el.addEventListener('wheel', () => cancelAnimationFrame(this.cameraAnim), { passive: true });
     this.scene.background = new Color(0x0c121a);
+    this.root.clippingPlanes = [this.section];
     this.scene.add(this.root);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
@@ -398,6 +408,7 @@ export class HouseScene {
     );
     if (stale()) return;
     this.frame(plan);
+    this.applySection();
     this.fitSun();
 
     await Promise.all(
@@ -429,7 +440,23 @@ export class HouseScene {
 
   setLevel(level: string): void {
     this.level = level;
+    this.applySection();
     this.applyVisibility(!this.reducedMotion);
+  }
+
+  /**
+   * 剖面高度:切掉目前樓層地板以上 height 公尺的房屋與家具(「封層」蓋法用家具當天花板時,從上方看得到房間)。
+   * null 不切。換樓層時跟著該層的地板高度。
+   */
+  setSection(height: number | null): void {
+    this.sectionHeight = height;
+    this.applySection();
+  }
+
+  private applySection(): void {
+    const h = this.sectionHeight;
+    this.section.constant = h === null ? NO_SECTION : levelY(this.level) + h;
+    this.requestRender();
   }
 
   setCeiling(show: boolean): void {
@@ -450,7 +477,10 @@ export class HouseScene {
       this.camera,
     );
     const targets = this.root.children.filter((o) => o.visible && o.userData['picked']);
-    let o: Object3D | null = this.ray.intersectObjects(targets, true)[0]?.object ?? null;
+    // 被剖面切掉的部分看不到,也點不到
+    const cut = this.section.constant;
+    let o: Object3D | null =
+      this.ray.intersectObjects(targets, true).find((h) => h.point.y <= cut)?.object ?? null;
     while (o && !o.userData['picked']) o = o.parent;
     if (!o) return null;
     const box = new Box3().setFromObject(o);

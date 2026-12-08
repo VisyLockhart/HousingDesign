@@ -72,6 +72,13 @@
 - **之後:** 解析時去重,400 件時提醒(D-0005)。
 - **來源:** `docs/research.md` §2
 
+### 插件存的佈局檔座標是公尺
+
+- **現象:** 遊戲內插件存的大型屋(400 件)在 3D 檢視裡,家具全擠在房子中央;房屋本體也套錯內裝風格。
+- **根因:** 插件存遊戲座標(公尺)並寫 `interiorScale: 1`,程式一律當公分;插件的 District 名稱(`Minimalist` 等)不在 `styleAliases` 裡,退回預設風格。
+- **之後:** 座標一律經 `layout-file.ts` 的 `locationToCm` 依 `interiorScale` 換成公分;District 經 `resolveStyle` 比對資料夾名(`SCHEMA.md` §1)。
+- **來源:** 2026-12-08 用插件存的真實大型屋佈局檔與 Re:MakePlace 截圖對照發現
+
 ### Re:MakePlace 的佈局檔是 UTF-16
 
 - **現象:** 用 Re:MakePlace 存的佈局檔,採購單顯示「這個檔案不是 JSON 格式」。

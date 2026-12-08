@@ -80,8 +80,8 @@ export function parseLayout(text: string, fileName: string): LayoutFile {
     fileName,
     houseSize: typeof data['houseSize'] === 'string' ? data['houseSize'] : '',
     district: findDistrict(data['interiorFixture']),
-    interior: asArray(data['interiorFurniture']).map(toPlaced).filter((p): p is PlacedItem => p !== null),
-    exterior: asArray(data['exteriorFurniture']).map(toPlaced).filter((p): p is PlacedItem => p !== null),
+    interior: placedList(data['interiorFurniture'], data['interiorScale']),
+    exterior: placedList(data['exteriorFurniture'], data['exteriorScale']),
     fixtures: dedupeFixtures(fixtures),
   };
 }
@@ -93,7 +93,23 @@ export function normalizeColor(value: unknown): string {
   return /^[0-9A-F]{6}([0-9A-F]{2})?$/.test(hex) ? hex.slice(0, 6) : '';
 }
 
-function toPlaced(raw: unknown): PlacedItem | null {
+/**
+ * 座標單位:`location` 除以 `interiorScale`(庭具用 `exteriorScale`)是遊戲座標(公尺)。
+ * Re:MakePlace 的遊戲內插件存 1(公尺),讀檔時也是這樣還原;Re:MakePlace 本身存的是公分。
+ * 這裡一律換成公分;欄位缺少或不合法時當作公分(100)。
+ */
+export function locationToCm(scale: unknown): number {
+  return typeof scale === 'number' && Number.isFinite(scale) && scale > 0 ? 100 / scale : 1;
+}
+
+function placedList(list: unknown, scale: unknown): PlacedItem[] {
+  const k = locationToCm(scale);
+  return asArray(list)
+    .map((raw) => toPlaced(raw, k))
+    .filter((p): p is PlacedItem => p !== null);
+}
+
+function toPlaced(raw: unknown, toCm: number): PlacedItem | null {
   if (!isRecord(raw)) return null;
   const itemId = toId(raw['itemId']);
   if (!itemId) return null;
@@ -105,12 +121,12 @@ function toPlaced(raw: unknown): PlacedItem | null {
     name: String(raw['name'] ?? ''),
     color: normalizeColor(props['color']),
     ...(materialId ? { material: { itemId: materialId, name: String(mat?.['name'] ?? '') } } : {}),
-    ...toTransform(raw['transform']),
+    ...toTransform(raw['transform'], toCm),
   };
 }
 
 /** 缺欄位時用預設值(原點、不旋轉、原尺寸);數字不合法時整個略過 */
-function toTransform(raw: unknown): { transform?: Transform } {
+function toTransform(raw: unknown, toCm: number): { transform?: Transform } {
   if (!isRecord(raw)) return {};
   const location = toNumbers(raw['location'], [0, 0, 0]);
   const rotation = toNumbers(raw['rotation'], [0, 0, 0, 1]);
@@ -118,7 +134,7 @@ function toTransform(raw: unknown): { transform?: Transform } {
   if (!location || !rotation || !scale) return {};
   return {
     transform: {
-      location: location as Transform['location'],
+      location: location.map((v) => v * toCm) as Transform['location'],
       rotation: rotation as Transform['rotation'],
       scale: scale as Transform['scale'],
     },
