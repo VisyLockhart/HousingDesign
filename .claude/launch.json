@@ -4,15 +4,33 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["start"],
+      "runtimeArgs": [
+        "start"
+      ],
       "port": 4200
     },
     {
       "name": "models",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "models:serve"],
+      "runtimeArgs": [
+        "run",
+        "models:serve"
+      ],
       "port": 4300,
       "url": "http://127.0.0.1:4300"
+    },
+    {
+      "name": "prod-local",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "ng",
+        "serve",
+        "--configuration",
+        "production",
+        "--port",
+        "4200"
+      ],
+      "port": 4200
     }
   ]
 }

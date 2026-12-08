@@ -67,7 +67,7 @@ dyes: [{ id, itemId, name, hex, shade, order }]
 由 `npm run models`(`tools/build-models.mjs`)從 Re:MakePlace 的資源檔產生(D-0008 第 2、3 節)。對照邏輯在 `tools/models/catalog.mjs`,有測試。
 頁面怎麼用這些資料:`src/app/three/scene-plan.ts`(`planScene`,純資料轉換,有測試)整理出要擺的東西,`house-scene.ts` 用 three.js 載入與繪製。
 
-**Service Worker:**`/data/3d/*.json` 在 `data-3d` 群組,第一次開 3D 檢視時才下載(lazy),之後隨新版本更新;KTX2 解碼器 `/basis/**`(建置時從 `three/examples/jsm/libs/basis` 複製)在 `assets` 群組。模型(R2)的 `dataGroups` 要等正式網址填進 `src/app/three/model-host.ts` 後一起加。
+**Service Worker:**`/data/3d/*.json` 在 `data-3d` 群組,第一次開 3D 檢視時才下載(lazy),之後隨新版本更新;KTX2 解碼器 `/basis/**`(建置時從 `three/examples/jsm/libs/basis` 複製)在 `assets` 群組。模型(R2)在 `models` dataGroup:用到時才快取(performance),上限 4,000 個檔案、7 天;網址和 `src/app/three/model-host.ts` 一致,改一處要兩處一起改。
 
 ### 座標
 

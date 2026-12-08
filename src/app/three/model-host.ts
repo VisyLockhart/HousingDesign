@@ -6,7 +6,7 @@ import { isDevMode } from '@angular/core';
  *   改這裡時,ngsw-config.json 的 `models` dataGroup 也要一起改。
  * - 開發(npm start):`npm run models:serve` 在本機提供 tools/.cache/models/dist/。
  */
-export const MODEL_HOST_PROD = '';
+export const MODEL_HOST_PROD = 'https://housingdesign-models.aequoreranos.com/';
 export const MODEL_HOST_DEV = 'http://127.0.0.1:4300/';
 
 export function modelHost(): string {

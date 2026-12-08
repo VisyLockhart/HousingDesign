@@ -41,6 +41,11 @@
       "cacheConfig": { "strategy": "performance", "maxSize": 3000, "maxAge": "30d" }
     },
     {
+      "name": "models",
+      "urls": ["https://housingdesign-models.aequoreranos.com/**"],
+      "cacheConfig": { "strategy": "performance", "maxSize": 4000, "maxAge": "7d" }
+    },
+    {
       "name": "fonts",
       "urls": ["https://fonts.googleapis.com/**", "https://fonts.gstatic.com/**"],
       "cacheConfig": { "strategy": "performance", "maxSize": 60, "maxAge": "365d" }
