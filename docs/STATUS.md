@@ -27,7 +27,7 @@
 ## 3. 下一步候選
 
 0. 3D 檢視第一期(D-0008):
-   - Visy 建立 Cloudflare R2 bucket 並設定 CORS,再決定上傳方式、上傳 `tools/.cache/models/dist/`
+   - Visy 建立 R2 bucket、綁定自有網域的子網域(網域已在 Cloudflare);CORS 與上傳在 3D 頁面快完成時再做
    - 做 3D 頁面:讀 `public/data/3d/models.json`、`shells.json`(格式見 `SCHEMA.md` §2b);決定 `/data/3d/` 的 Service Worker 快取方式
    - 待驗證:中型、大型屋與公寓的房屋本體、其他內裝風格(`styleAliases` 只確認過 Mist)、地板 `Tiling` 的平鋪方式、`simpleFrame` 的用途
 
