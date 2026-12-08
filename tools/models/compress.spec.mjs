@@ -68,3 +68,67 @@ describe('processDocument(壓縮模型)', () => {
     expect(p.listSemantics()).not.toContain('TEXCOORD_3');
   });
 });
+
+describe('writeGlb + Meshopt / packGlb', () => {
+  /** 拆 GLB:回傳 JSON 與 BIN chunk,並檢查長度與 4 位元組對齊 */
+  const unpack = (glb) => {
+    expect(glb.readUInt32LE(8)).toBe(glb.length);
+    const chunks = [];
+    for (let o = 12; o < glb.length; ) {
+      const len = glb.readUInt32LE(o);
+      expect(len % 4).toBe(0);
+      chunks.push({ type: glb.readUInt32LE(o + 4), data: glb.subarray(o + 8, o + 8 + len) });
+      o += 8 + len;
+    }
+    return { json: JSON.parse(chunks[0].data.toString()), bin: chunks[1]?.data };
+  };
+
+  it('Meshopt 壓縮後的資料放在 BIN,和第一個 buffer 的長度一致;讀得回來', async () => {
+    const { processDocument } = await import('./compress.mjs');
+    const { MeshoptDecoder } = await import('meshoptimizer');
+    const root = tmp();
+    const bank = new TextureBank(join(root, 'tex'));
+    const doc = new Document();
+    const buffer = doc.createBuffer();
+    const n = 30;
+    const pos = new Float32Array(n * 3).map((_, i) => (i * 7) % 11);
+    const prim = doc
+      .createPrimitive()
+      .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(pos).setBuffer(buffer))
+      .setMaterial(doc.createMaterial('MI_A'));
+    doc.createScene().addChild(doc.createNode().setMesh(doc.createMesh().addPrimitive(prim)));
+    const io = await createIO();
+    await processDocument(doc, () => null, () => null, bank, true);
+    const out = join(root, 'dist/m/A.glb');
+    await writeGlb(io, doc, out, join(root, 'dist'), bank);
+
+    const { json, bin } = unpack(readFileSync(out));
+    expect(json.extensionsUsed).toContain('EXT_meshopt_compression');
+    expect(json.buffers[0].uri).toBeUndefined();
+    expect(bin.length).toBeGreaterThanOrEqual(json.buffers[0].byteLength);
+    expect(bin.length - json.buffers[0].byteLength).toBeLessThan(4);
+
+    await MeshoptDecoder.ready;
+    const back = await io.registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(out);
+    expect(back.getRoot().listMeshes()[0].listPrimitives()[0].getAttribute('POSITION').getCount()).toBe(n);
+  });
+
+  it('只有材質的檔沒有 buffer,也沒有 BIN chunk', async () => {
+    const { materialDocument } = await import('./compress.mjs');
+    const root = tmp();
+    const out = join(root, 'dist/mat/X.glb');
+    await writeGlb(await createIO(), materialDocument('GladeFlooring'), out, join(root, 'dist'), new TextureBank(join(root, 'tex')));
+    const { json, bin } = unpack(readFileSync(out));
+    expect(json.buffers).toBeUndefined();
+    expect(bin).toBeUndefined();
+    expect(json.materials[0].name).toBe('GladeFlooring');
+  });
+
+  it.each([1, 2, 3, 4, 5])('BIN 長度 %d 時補齊到 4 的倍數', async (len) => {
+    const { packGlb } = await import('./compress.mjs');
+    const { json, bin } = unpack(packGlb({ asset: { version: '2.0' }, x: 'a'.repeat(len) }, new Uint8Array(len).fill(9)));
+    expect(json.x.length).toBe(len);
+    expect([...bin.subarray(0, len)]).toEqual(new Array(len).fill(9));
+    expect([...bin.subarray(len)].every((b) => b === 0)).toBe(true);
+  });
+});

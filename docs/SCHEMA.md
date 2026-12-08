@@ -105,7 +105,7 @@ sizes: { Small | Medium | Large | Apartment: {
 - 總大小與託管位置見 D-0008「實作補充」(2026-12-08:868 MB,Cloudflare R2)。`npm run models` 結束時印出各類大小,也寫在 `tools/.cache/models/size.json`。
 - `m/<資源路徑>.glb`:一個模型一個檔。`mat/<資源路徑>.glb`:只有一個材質的檔(地板、牆紙、內裝風格的天花板),用 GLTFLoader 的 `parser.getDependency('material', 0)` 取出。
 - 需要的擴充:`EXT_meshopt_compression`(頁面要設 `MeshoptDecoder`)、`KHR_texture_basisu`(要設 `KTX2Loader`)、`KHR_materials_specular`。
-- 貼圖:`t/<內容雜湊>.ktx2`,不內嵌在 GLB 裡;GLB 的 `images[].uri` 是相對於 GLB 的路徑(`../../t/…`),所以模型根目錄底下的 `m/`、`mat/`、`t/` 要放在一起。顏色貼圖 ETC1S(sRGB),法線與 `_s` 遮罩 UASTC(線性),保留原始解析度、含 mipmap。KTX2 轉檔失敗時退回 `t/<雜湊>.png`。
+- 貼圖:`t/<內容雜湊>.ktx2`,不內嵌在 GLB 裡;GLB 的 `images[].uri` 是相對於 GLB 的路徑(`../../t/…`),所以模型根目錄底下的 `m/`、`mat/`、`t/` 要放在一起。顏色貼圖 ETC1S(sRGB),法線與 `_s` 遮罩 UASTC(線性),保留原始解析度、含 mipmap。任何一張 KTX2 轉檔失敗時整個流程中斷;已轉好的保留,重跑會接著轉剩下的。
 - 頂點屬性只留 `POSITION`、`NORMAL`、`TANGENT`、`TEXCOORD_0`。
 - 每個材質的 `extras`(three.js 在 `material.userData`):
 

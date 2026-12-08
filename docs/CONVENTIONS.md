@@ -86,7 +86,7 @@
 ### Re:MakePlace 的資源檔沒有欄位資訊
 
 - **現象:** 不給 `.usmap` 時,CUE4Parse 讀任何資源都失敗或讀出空的屬性。
-- **之後:** 用 UE4SS 從執行中的 MakePlace 匯出對照檔:UE4SS 解壓到 `MakePlace/Binaries/Win64/`,加一個啟動後呼叫 `DumpUSMAP()` 的 Lua mod;UE4SS 的 DLL 沒有簽章,要先關閉「智慧型應用程式控制」。本機 `D:ProjectsReMakeplace-dump` 是裝好 UE4SS 的複本。
+- **之後:** 用 UE4SS 從執行中的 MakePlace 匯出對照檔:UE4SS 解壓到 `MakePlace/Binaries/Win64/`,加一個啟動後呼叫 `DumpUSMAP()` 的 Lua mod;UE4SS 的 DLL 沒有簽章,要先關閉「智慧型應用程式控制」。Visy 的電腦上 `D:\Projects\ReMakeplace-dump` 是裝好 UE4SS 的 Re:MakePlace 複本,重做對照檔時用它。
 - **來源:** 2026-12-08 實測(`research.md` §6)
 
 ### 資料夾同名的資源不一定是模型
@@ -104,5 +104,11 @@
 ### CUE4Parse 的 Linux 版需要額外的原生函式庫
 
 - **現象:** 在 Linux 容器裡輸出貼圖時,SkiaSharp 找不到原生函式庫。
-- **之後:** `Extract.csproj` 加 `SkiaSharp.NativeAssets.Linux.NoDependencies`。Oodle 解壓函式庫第一次執行時下載到 `tools/.cache/models/oodle/`。
+- **之後:** `Extract.csproj` 加 `SkiaSharp.NativeAssets.Linux.NoDependencies`。Oodle 解壓函式庫第一次執行時由 CUE4Parse 內建的來源下載到 `tools/.cache/models/oodle/`,**沒有驗證雜湊**(已知的例外,只在本機轉檔容器裡載入)。
 - **來源:** 2026-12-08 實測(`research.md` §6)
+
+### 轉檔中途中斷後的快取
+
+- **現象:** `npm run models` 以「檔案存在」判斷 GLB 已匯出、PNG 已抽出;Ctrl+C 或容器被終止時留下半寫的檔案,下次重跑會當成完成,之後讀檔失敗或轉出壞的貼圖。
+- **之後:** 異常中斷後用 `npm run models -- --refresh` 全部重來。KTX2 是先寫暫存檔再改名,不受影響。
+- **來源:** 2026-12-08 程式碼審查

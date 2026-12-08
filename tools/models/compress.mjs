@@ -158,7 +158,10 @@ export async function writeGlb(io, doc, out, distRoot, bank) {
     img.uri = relative(dirname(out), dest).replaceAll('\\', '/');
   }
   let bin = new Uint8Array(0);
-  if (json.buffers?.length) {
+  if (!json.accessors?.length && !json.bufferViews?.length) {
+    // 只有材質的檔沒有任何二進位資料;留著空的 buffer 不符合 glTF 2.0(byteLength 必填)
+    delete json.buffers;
+  } else if (json.buffers?.length) {
     const b = json.buffers[0];
     bin = resources[b.uri] ?? bin;
     delete b.uri;

@@ -7,7 +7,7 @@ using CUE4Parse_Conversion;
 using CUE4Parse_Conversion.Options;
 using Newtonsoft.Json;
 
-// Re:MakePlace 資源檔讀取器。由 tools/build-models.mjs 在 Docker 的 .NET SDK 容器裡執行(見 tools/models/run.mjs)。
+// Re:MakePlace 資源檔讀取器。由 tools/build-models.mjs 在 Docker 的 .NET SDK 容器裡執行(見 tools/models/docker.mjs)。
 // 這裡只負責讀檔與轉檔;對照表等邏輯在 tools/models/*.mjs。
 //
 //   list                    所有資源路徑 → /work/raw/files.json
