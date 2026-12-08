@@ -5,6 +5,8 @@ import {
   ShellsFile,
   kelvinToRgb,
   levelOfZ,
+  levelTop,
+  levelsSpanned,
   planScene,
   resolveStyle,
   sunDirection,
@@ -350,5 +352,34 @@ describe('usesAlphaCutout', () => {
 
   it('沒有 master 時照舊裁切', () => {
     expect(usesAlphaCutout(undefined)).toBe(true);
+  });
+});
+
+describe('levelsSpanned', () => {
+  // 外接框(公尺)與原點所在樓層 → 顯示的樓層;高度取自 2026-12-08 的大型屋佈局檔
+  it.each([
+    ['一樓地板上的家具', 0, 1.2, 'Ground Floor', ['Ground Floor']],
+    ['略低於地板的地毯不算伸進地下室', -0.03, 0.02, 'Ground Floor', ['Ground Floor']],
+    // 回歸:書櫃沉到一樓地板下只露出頂端,原點在地下室,看一樓時整件不見
+    ['沉到一樓地板下的書櫃', -2.3, 1.05, 'Basement', ['Basement', 'Ground Floor']],
+    ['只露出 5 公分也算', -2.3, 0.05, 'Basement', ['Basement', 'Ground Floor']],
+    ['露出不到 5 公分不算', -2.3, 0.04, 'Basement', ['Basement']],
+    ['伸出一樓天花板進到二樓', 6.46, 13.01, 'Ground Floor', ['Ground Floor', 'Upper Floor']],
+    ['二樓的壁燈往下伸進一樓', 6.16, 7.4, 'Upper Floor', ['Ground Floor', 'Upper Floor']],
+    ['從地下室穿到二樓', -3, 8, 'Basement', ['Basement', 'Ground Floor', 'Upper Floor']],
+    ['原點樓層一定在內', -0.55, -0.2, 'Ground Floor', ['Basement', 'Ground Floor']],
+  ] as const)('%s', (_label, min, max, home, expected) => {
+    expect(levelsSpanned(min, max, home)).toEqual(expected);
+  });
+});
+
+describe('levelTop', () => {
+  it.each([
+    ['Basement', 0],
+    ['Ground Floor', 7],
+    ['Upper Floor', Infinity],
+    ['', Infinity],
+  ])('%s 畫到 %s 公尺', (level, top) => {
+    expect(levelTop(level)).toBe(top);
   });
 });
