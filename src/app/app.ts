@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GameDataStore } from './core/game-data';
 import { ListStore } from './core/list-store';
 import { ShopStore } from './core/shops';
 import { Toast } from './core/toast';
+import { ViewNav } from './core/view-nav';
 import { DropZone } from './ui/drop-zone';
 import { HouseViewer } from './ui/house-viewer';
 import { modelHost } from './three/model-host';
@@ -95,8 +96,8 @@ export class App {
   private readonly shops = inject(ShopStore);
   protected readonly version = APP_VERSION;
   protected readonly readLimit = PLUGIN_READ_LIMIT;
-  /** 採購清單或 3D 檢視;不記住,每次開啟從清單開始 */
-  protected readonly view = signal<'list' | '3d'>('list');
+  /** 採購清單或 3D 檢視(3D 檢視點家具時會切回清單) */
+  protected readonly view = inject(ViewNav).view;
   /** 模型網址還沒設定時(正式站在填入 R2 網址前)不顯示 3D 切換 */
   protected readonly has3d = modelHost() !== '';
   protected readonly house = (s: string) => HOUSE[s] ?? (s || '未知');

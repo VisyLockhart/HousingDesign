@@ -14,6 +14,8 @@ import { GameDataStore } from '../core/game-data';
 import { ListStore } from '../core/list-store';
 import { Settings } from '../core/settings';
 import { Toast } from '../core/toast';
+import { ViewNav } from '../core/view-nav';
+import { isClick } from '../three/camera-focus';
 import { HouseScene, LoadProgress, Picked } from '../three/house-scene';
 import { modelHost } from '../three/model-host';
 import { QUALITY_NAME, pickQuality } from '../three/quality';
@@ -55,6 +57,7 @@ const LEVEL_NAME: Record<string, string> = {
         ><input type="checkbox" [checked]="dye()" (change)="setDye($any($event.target).checked)" />
         染色</label
       >
+      <button type="button" class="btn ghost" [disabled]="!ready()" (click)="overview()">看整層</button>
       <span class="spacer"></span>
       <span class="status" aria-live="polite">{{ status() }}</span>
     </div>
@@ -63,7 +66,12 @@ const LEVEL_NAME: Record<string, string> = {
       <div class="error" role="alert">{{ error() }}</div>
     }
 
-    <div class="viewer" #host (click)="onClick($event)">
+    <div
+      class="viewer"
+      #host
+      (pointerdown)="onPointerDown($event)"
+      (click)="onClick($event)"
+    >
       @if (picked(); as pk) {
         <div class="pick">
           <b>{{ itemName(pk) }}</b>
@@ -72,6 +80,9 @@ const LEVEL_NAME: Record<string, string> = {
               ><i class="sw" [style.background]="'#' + pk.dye"></i
               >{{ pk.dyeSource === 'default' ? '預設染色' : '染色' }} #{{ pk.dye }}</span
             >
+          }
+          @if (inList(pk)) {
+            <button type="button" class="btn" (click)="showInList(pk)">在清單中查看</button>
           }
         </div>
       }
@@ -88,7 +99,7 @@ const LEVEL_NAME: Record<string, string> = {
       </details>
     }
     <p class="foot">
-      拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
+      拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱並拉近，「看整層」回到全景。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
       畫質可以在設定裡調整。
       模型取自 Re:MakePlace。FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
     </p>
@@ -100,6 +111,7 @@ export class HouseViewer {
   private readonly settings = inject(Settings);
   private readonly quality = inject(QualitySettings);
   private readonly toast = inject(Toast);
+  private readonly nav = inject(ViewNav);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
   protected readonly plan = signal<ScenePlan | null>(null);
@@ -125,7 +137,9 @@ export class HouseViewer {
 
   private scene: HouseScene | null = null;
   /** scene 初始化完成(讓畫質的 effect 重新執行) */
-  private readonly ready = signal(false);
+  protected readonly ready = signal(false);
+  /** 按下的位置;放開時移動太多就當成拖曳鏡頭,不算點選 */
+  private down: { x: number; y: number } | null = null;
   private building = 0;
   private destroyed = false;
 
@@ -170,10 +184,37 @@ export class HouseViewer {
     this.scene?.setDye(on);
   }
 
+  protected onPointerDown(e: PointerEvent): void {
+    this.down = e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
+  }
+
   protected onClick(e: MouseEvent): void {
     if (!this.scene || (e.target as HTMLElement).tagName !== 'CANVAS') return;
+    const down = this.down;
+    this.down = null;
+    if (down && !isClick(down, { x: e.clientX, y: e.clientY })) return;
     const rect = (e.target as HTMLElement).getBoundingClientRect();
-    this.picked.set(this.scene.pick(e.clientX - rect.left, e.clientY - rect.top));
+    const hit = this.scene.pick(e.clientX - rect.left, e.clientY - rect.top);
+    this.picked.set(hit?.item ?? null);
+    if (hit) this.scene.focus(hit);
+  }
+
+  protected overview(): void {
+    this.scene?.overview();
+  }
+
+  /** 採購清單裡室內家具那一列的 key(shopping-list.ts) */
+  private rowKey(p: Picked): string {
+    return `interior:${p.itemId}`;
+  }
+
+  protected inList(p: Picked): boolean {
+    const key = this.rowKey(p);
+    return this.store.list()?.rows.interior.some((r) => r.key === key) ?? false;
+  }
+
+  protected showInList(p: Picked): void {
+    this.nav.showRow(this.rowKey(p));
   }
 
   private async start(): Promise<void> {
