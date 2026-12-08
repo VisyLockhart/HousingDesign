@@ -18,11 +18,19 @@
       }
     },
     {
+      "name": "data-3d",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": ["/data/3d/*.json"]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/icons/**", "/game/**"]
+        "files": ["/icons/**", "/game/**", "/basis/**"]
       }
     }
   ],
@@ -31,6 +39,11 @@
       "name": "item-icons",
       "urls": ["https://v2.xivapi.com/api/asset**"],
       "cacheConfig": { "strategy": "performance", "maxSize": 3000, "maxAge": "30d" }
+    },
+    {
+      "name": "models",
+      "urls": ["https://housingdesign-models.aequoreranos.com/**"],
+      "cacheConfig": { "strategy": "performance", "maxSize": 4000, "maxAge": "7d" }
     },
     {
       "name": "fonts",

@@ -1,6 +1,6 @@
 # STATUS — 現況
 
-最後更新:2026-12-08(fix/layout-utf16)
+最後更新:2026-12-08(feat/3d-viewer)
 
 只記「現在的狀態」。為什麼這樣決定見 `DECISIONS.md`;過程見 git 歷史與 PR。
 **更新方式是改寫,不是往下追加。**
@@ -15,7 +15,7 @@
 | 遊戲資料(`public/data/`) | 已部署 | 2026-12-07 產生 | 物品約 3,000 件、染劑 125 種 |
 | 協作文件、code-reviewer、安全檢查 | 已合併 | — | 部分導入工作流範本(D-0001);單人交接檔 `docs/handoff/Visy.md`(D-0009) |
 | 3D 裝潢檢視 — 轉檔(`npm run models`) | 已合併 | — | 2,447 個模型、11,597 張貼圖,共 868 MB;對照資料在 `public/data/3d/`;模型已上傳 Cloudflare R2(自有網域的子網域,設定見 D-0008 第 6 節) |
-| 3D 裝潢檢視 — 頁面 | 尚未實作 | — | 方案見 D-0008;模型已在 R2,可直接從正式網址或本機 `tools/.cache/models/dist/` 讀 |
+| 3D 裝潢檢視 — 頁面 | 已實作(骨架) | — | 清單 / 3D 切換;室內房屋本體、家具、地板牆紙、染色、樓層、點選名稱;正式站從 R2 讀模型 |
 
 ## 2. 已知問題
 
@@ -26,8 +26,10 @@
 ## 3. 下一步候選
 
 0. 3D 檢視第一期(D-0008):
-   - 做 3D 頁面:讀 `public/data/3d/models.json`、`shells.json`(格式見 `SCHEMA.md` §2b);決定 `/data/3d/` 的 Service Worker 快取方式
-   - 待驗證:中型、大型屋與公寓的房屋本體、其他內裝風格(`styleAliases` 只確認過 Mist)、地板 `Tiling` 的平鋪方式、`simpleFrame` 的用途
+   - 部署後在一般瀏覽器與手機實機確認正式站的 3D(含 Service Worker 快取模型)
+   - 畫質:陰影、後製(GTAO、SMAA/TRAA、bloom)、四級畫質與 `fl:3d-quality`、窗戶面光源
+   - 互動:鏡頭平滑移動(遵守減少動態效果)、點家具跳到採購清單那一列
+   - 待驗證:中型、大型屋與公寓的房屋本體、其他內裝風格(`styleAliases` 只確認過 Mist)、二樓的樓層門檻、地板 `Tiling` 的平鋪方式(目前直接乘在貼圖重複次數)、`simpleFrame` 的用途、WebGL 2 備援、手機效能
 
 來自 `docs/shopping-list.md`「還沒做的」:
 

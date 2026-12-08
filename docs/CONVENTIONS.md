@@ -35,6 +35,7 @@
 |---|---|---|
 | 發版同步改 `package.json` 的 `version`、`src/app/version.ts`、`CHANGELOG.md`,打 `vX.Y.Z` 標籤 | `npm test` 會檢查兩個版本號一致;版本號顯示在 App 裡 | D-0003 |
 | 部署用 `--base-href /HousingDesign/`;程式裡的資源路徑用相對路徑或 `document.baseURI` | GitHub Pages 的網址有子路徑,絕對路徑 `/data/...` 會 404 | D-0003 |
+| three.js 只在 `src/app/three/` 與 `ui/house-viewer.ts` 匯入,`house-viewer` 只放在 `app.ts` 的 `@defer` 區塊裡 | three.js 約 1.2 MB,只在打開 3D 檢視時才下載,不拖慢採購清單 | D-0008 |
 | 新增要離線可用的檔案時,同步檢查 `ngsw-config.json` 的 `assetGroups` / `dataGroups` | 沒列進去的檔案不會被 Service Worker 快取 | D-0003 |
 | TypeScript 版本跟著 Angular 的 peer 範圍走,不單獨升主版號;Dependabot 已忽略 typescript `>=7` | `@angular/build` 鎖 `typescript >=6.0 <6.1`,超出就 `npm ci` 失敗 | R-009 |
 | `npm run data` 下載新地圖時需要 PATH 上有 ffmpeg;下載的 CSV 暫存在 `tools/.cache/` | 底圖要轉成 WebP | D-0006 |
@@ -48,6 +49,7 @@
 | 規則 | 為什麼 | 來源 |
 |---|---|---|
 | 不加常駐動畫;新的動態效果要能被設定關閉,並遵守「減少動態效果」 | 清單要長時間閱讀 | D-0007 |
+| 3D 檢視只在畫面有變化(轉動鏡頭、載入、切換)時繪製,不跑常駐的繪製迴圈 | 省電;清單頁旁的頁面不應該一直佔用顯示卡 | D-0007、D-0008 第 7 點 |
 | 手機版每列改卡片排版;新增欄位時兩種排版都要確認 | 窄螢幕放不下表格 | D-0007 |
 
 ## 5. 踩過的坑

@@ -17,6 +17,7 @@
 | `npm test` | 單元測試(Vitest) |
 | `npm run data` | 重新產生 `public/data/items.json`、`dyes.json`、`shops.json` 與缺少的地圖;加 `:refresh` 重新下載來源 |
 | `npm run models` | 從 Re:MakePlace 的資源檔產生 3D 檢視的模型(`tools/.cache/models/dist/`)與對照資料(`public/data/3d/`)。需要 Docker,用 `-- --remake <Re:MakePlace 資料夾>` 或環境變數 `REMAKEPLACE_DIR` 指定;加 `--refresh` 全部重新匯出。全部轉檔第一次約 20 分鐘 |
+| `npm run models:serve` | 開發用:在 `http://127.0.0.1:4300/` 提供本機轉好的模型,讓 `npm start` 的 3D 檢視讀得到(正式站讀 Cloudflare R2) |
 | `npm run icons` | 重新產生 `public/icons/` 的 App 圖示 |
 
 ## 資料來源
@@ -25,6 +26,7 @@
 - 可在市場交易的物品清單、市場價格:[Universalis](https://universalis.app)
 - 物品圖示:[XIVAPI](https://v2.xivapi.com)(執行時載入,由 service worker 快取)
 - NPC 商店與兌換位置、製作配方:同一份解包資料(GilShop / SpecialShop → NPC → Level 的地圖座標;Recipe),由 `tools/npc-shops.mjs` 換算成遊戲內座標
+- 3D 檢視的模型與貼圖:Re:MakePlace 的資源檔,由 `npm run models` 轉檔後放在 Cloudflare R2;頁面用 three.js 顯示
 - 地圖底圖與地圖標示圖示:建置資料時從 XIVAPI 下載一次,存在 `public/game/`(底圖轉 WebP 需要 ffmpeg)。FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
 
 ## 價格怎麼算

@@ -1,0 +1,240 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { GameDataStore } from '../core/game-data';
+import { ListStore } from '../core/list-store';
+import { HouseScene, LoadProgress, Picked } from '../three/house-scene';
+import { modelHost } from '../three/model-host';
+import { ModelsFile, ScenePlan, ShellsFile, planScene } from '../three/scene-plan';
+
+const LEVEL_NAME: Record<string, string> = {
+  Basement: '地下室',
+  'Ground Floor': '一樓',
+  'Upper Floor': '二樓',
+};
+
+/** 3D 檢視(D-0008 第一期):室內的房屋本體與家具,只檢視不編輯 */
+@Component({
+  selector: 'app-house-viewer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="viewer-bar">
+      @if (plan(); as p) {
+        @if (p.levels.length > 1) {
+          <div class="seg" role="group" aria-label="樓層">
+            @for (l of p.levels; track l) {
+              <button type="button" [attr.aria-pressed]="level() === l" (click)="setLevel(l)">
+                {{ levelName(l) }}
+              </button>
+            }
+          </div>
+        }
+      }
+      <label class="opt"
+        ><input
+          type="checkbox"
+          [checked]="ceiling()"
+          (change)="setCeiling($any($event.target).checked)"
+        />
+        天花板與吊燈</label
+      >
+      <label class="opt"
+        ><input type="checkbox" [checked]="dye()" (change)="setDye($any($event.target).checked)" />
+        染色</label
+      >
+      <span class="spacer"></span>
+      <span class="status" aria-live="polite">{{ status() }}</span>
+    </div>
+
+    @if (error()) {
+      <div class="error" role="alert">{{ error() }}</div>
+    }
+
+    <div class="viewer" #host (click)="onClick($event)">
+      @if (picked(); as pk) {
+        <div class="pick">
+          <b>{{ itemName(pk) }}</b>
+          @if (pk.dye) {
+            <span class="dye"
+              ><i class="sw" [style.background]="'#' + pk.dye"></i
+              >{{ pk.dyeSource === 'default' ? '預設染色' : '染色' }} #{{ pk.dye }}</span
+            >
+          }
+        </div>
+      }
+    </div>
+
+    @if (plan()?.missing?.length) {
+      <details class="missing">
+        <summary>{{ missingCount() }} 件家具沒有 3D 模型，以灰色方塊代替</summary>
+        <ul>
+          @for (m of plan()!.missing; track m.itemId) {
+            <li>{{ itemName(m) }} ×{{ m.count }}</li>
+          }
+        </ul>
+      </details>
+    }
+    <p class="foot">
+      拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
+      模型取自 Re:MakePlace。FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
+    </p>
+  `,
+})
+export class HouseViewer {
+  private readonly store = inject(ListStore);
+  private readonly gameData = inject(GameDataStore);
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+
+  protected readonly plan = signal<ScenePlan | null>(null);
+  protected readonly level = signal('');
+  protected readonly ceiling = signal(false);
+  protected readonly dye = signal(true);
+  protected readonly picked = signal<Picked | null>(null);
+  protected readonly error = signal('');
+  private readonly progress = signal<LoadProgress | null>(null);
+  private readonly backend = signal('');
+
+  protected readonly missingCount = computed(() =>
+    (this.plan()?.missing ?? []).reduce((n, m) => n + m.count, 0),
+  );
+  protected readonly status = computed(() => {
+    const p = this.progress();
+    if (!p) return '準備中…';
+    const failed = p.failed ? `,${p.failed} 個載入失敗` : '';
+    if (p.done < p.total) return `載入模型 ${p.done} / ${p.total}${failed}`;
+    return `${this.backend()}${failed}`;
+  });
+  protected readonly levelName = (l: string) => LEVEL_NAME[l] ?? l;
+
+  private scene: HouseScene | null = null;
+  private building = 0;
+  private destroyed = false;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => void this.start());
+    destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      this.scene?.dispose();
+      this.scene = null;
+    });
+    // 換了佈局檔就重建場景
+    effect(() => {
+      const layout = this.store.layout();
+      if (layout && this.scene) void this.rebuild();
+    });
+  }
+
+  protected itemName(x: { itemId: number; name: string }): string {
+    return this.gameData.data()?.items.get(x.itemId)?.name ?? x.name ?? `#${x.itemId}`;
+  }
+
+  protected setLevel(l: string): void {
+    this.level.set(l);
+    this.picked.set(null);
+    this.scene?.setLevel(l);
+  }
+  protected setCeiling(on: boolean): void {
+    this.ceiling.set(on);
+    this.scene?.setCeiling(on);
+  }
+  protected setDye(on: boolean): void {
+    this.dye.set(on);
+    this.scene?.setDye(on);
+  }
+
+  protected onClick(e: MouseEvent): void {
+    if (!this.scene || (e.target as HTMLElement).tagName !== 'CANVAS') return;
+    const rect = (e.target as HTMLElement).getBoundingClientRect();
+    this.picked.set(this.scene.pick(e.clientX - rect.left, e.clientY - rect.top));
+  }
+
+  private async start(): Promise<void> {
+    const base = modelHost();
+    if (!base) {
+      this.error.set('模型網址尚未設定，3D 檢視暫時無法使用。');
+      return;
+    }
+    const scene = new HouseScene(
+      this.host().nativeElement,
+      base,
+      new URL('basis/', document.baseURI).href,
+    );
+    try {
+      await scene.init();
+    } catch {
+      scene.dispose();
+      if (this.destroyed) return;
+      this.error.set(
+        '這個瀏覽器無法顯示 3D(需要 WebGPU 或 WebGL 2)。請改用新版的 Chrome、Edge、Safari 或 Firefox。',
+      );
+      return;
+    }
+    // 初始化期間已切回採購清單:元件已銷毀,釋放顯示卡資源
+    if (this.destroyed) {
+      scene.dispose();
+      return;
+    }
+    this.scene = scene;
+    this.backend.set(scene.backend);
+    scene.setDye(this.dye());
+    scene.setCeiling(this.ceiling());
+    await this.rebuild();
+  }
+
+  private async rebuild(): Promise<void> {
+    const layout = this.store.layout();
+    const scene = this.scene;
+    if (!layout || !scene) return;
+    const run = ++this.building;
+    this.picked.set(null);
+    this.error.set('');
+    let models: ModelsFile, shells: ShellsFile;
+    try {
+      [models, shells] = await loadData();
+    } catch {
+      this.error.set('3D 對照資料載入失敗。請確認網路連線後重新整理頁面。');
+      return;
+    }
+    if (run !== this.building) return;
+    const plan = planScene(layout, models, shells);
+    if (!shells.sizes[plan.size])
+      this.error.set(`不認得的房型「${plan.size || '空白'}」，只顯示家具。`);
+    this.plan.set(plan);
+    await scene.build(plan, (p) => {
+      if (run === this.building) this.progress.set(p);
+    });
+    if (run !== this.building || this.scene !== scene) return;
+    const l = plan.levels.includes('Ground Floor') ? 'Ground Floor' : (plan.levels[0] ?? '');
+    this.level.set(l);
+    scene.setLevel(l);
+  }
+}
+
+let data: Promise<[ModelsFile, ShellsFile]> | null = null;
+/** models.json、shells.json 只抓一次;失敗時下次重抓 */
+function loadData(): Promise<[ModelsFile, ShellsFile]> {
+  data ??= Promise.all([
+    fetchJson<ModelsFile>('data/3d/models.json'),
+    fetchJson<ShellsFile>('data/3d/shells.json'),
+  ]).catch((e) => {
+    data = null;
+    throw e;
+  });
+  return data;
+}
+
+async function fetchJson<T>(path: string): Promise<T> {
+  const res = await fetch(new URL(path, document.baseURI));
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as T;
+}
