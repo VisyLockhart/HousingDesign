@@ -1,0 +1,2 @@
+# 佈局檔可能是 UTF-16,不做換行轉換
+docs/test-data/** -text
