@@ -11,6 +11,7 @@ import {
   toThreePosition,
   toThreeQuaternion,
   toThreeScale,
+  usesAlphaCutout,
 } from './scene-plan';
 
 const models: ModelsFile = {
@@ -331,5 +332,23 @@ describe('sunDirection', () => {
     const d = sunDirection([]);
     expect(Math.hypot(...d)).toBeCloseTo(1);
     expect(d[0]).toBeLessThan(0);
+  });
+});
+
+describe('usesAlphaCutout', () => {
+  // 回歸:背景材質照貼圖 alpha 裁切,吧台的木邊、吧椅的木框整塊消失(2026-12-08)
+  it.each(['M_bg', 'M_bgColorChange'])('背景材質 %s 不裁切', (master) => {
+    expect(usesAlphaCutout(master)).toBe(false);
+  });
+
+  it.each(['M_MasterOpacityMask', 'M_MasterFoliage', 'M_MasterFoliageSpec', 'M_bgFoo', 'fun_b0_m0010_0b'])(
+    '%s 照舊裁切',
+    (master) => {
+      expect(usesAlphaCutout(master)).toBe(true);
+    },
+  );
+
+  it('沒有 master 時照舊裁切', () => {
+    expect(usesAlphaCutout(undefined)).toBe(true);
   });
 });
