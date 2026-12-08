@@ -146,7 +146,7 @@ export function resolveMaterial(pkg, dump) {
   }
   return {
     master,
-    dye: /Tint/.test(master) ? (/Mask/.test(master) ? 'mask' : 'all') : null,
+    dye: dyeMode(master),
     emissive: /Emissive/.test(master),
     alpha: alphaMode(master, blend),
     twoSided: twoSided ?? /Foliage|TwoSided/.test(master),
@@ -154,6 +154,16 @@ export function resolveMaterial(pkg, dump) {
     ...(Object.keys(scalars).length ? { scalars } : {}),
     ...(Object.keys(vectors).length ? { vectors } : {}),
   };
+}
+
+/**
+ * 母材質 → 染色方式。`all` 整個材質乘上染色;`mask` 只染底色貼圖 alpha 高的部分(灰階的部分,
+ * 2026-12-09 由貼圖實測:alpha 高的像素 97–100% 是灰階)。`M_bgColorChange` 也用同一種遮罩。
+ */
+export function dyeMode(master) {
+  if (/^M_bgColorChange$/.test(master)) return 'mask';
+  if (/Tint/.test(master)) return /Mask/.test(master) ? 'mask' : 'all';
+  return null;
 }
 
 function alphaMode(master, blend) {

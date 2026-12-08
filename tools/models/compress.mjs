@@ -90,7 +90,7 @@ export async function processDocument(doc, infoOf, pngOf, bank, finish, material
     // 地板、牆紙、天花板這種只有材質的檔案,貼圖要自己放上去
     if (textures.base && !mat.getBaseColorTexture()) attach(doc, mat, 'base', textures.base, pngOf);
     if (textures.normal && !mat.getNormalTexture()) attach(doc, mat, 'normal', textures.normal, pngOf);
-    // _s 遮罩(染色範圍在藍色通道)放在 KHR_materials_specular 的 specularColorTexture,頁面要當線性資料讀
+    // _s 放在 KHR_materials_specular 的 specularColorTexture(線性資料)。染色遮罩不在這裡,是底色貼圖的 alpha(catalog.mjs 的 dyeMode)
     if (textures.spec) {
       const png = pngOf(textures.spec);
       if (png) {

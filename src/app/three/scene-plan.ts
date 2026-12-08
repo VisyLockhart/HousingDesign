@@ -335,6 +335,16 @@ function toWindowLight(l: ShellLight): WindowLightPart {
 }
 
 /**
+ * 材質怎麼染色:`all` 整個材質乘上染色;`mask` 只染底色貼圖 alpha 高的部分;null 不染。
+ * 依 GLB 材質 extras 的 `dye`;`M_bgColorChange` 轉檔時標成不染(2026-12-09 前轉出的模型),一律當 `mask`。
+ * 遮罩是底色貼圖的 alpha,不是 `_s` 的藍色通道:實測貼圖 alpha 高的像素 97–100% 是灰階(等著染色的部分)。
+ */
+export function dyeModeOf(master: unknown, dye: unknown): 'all' | 'mask' | null {
+  if (master === 'M_bgColorChange') return 'mask';
+  return dye === 'all' || dye === 'mask' ? dye : null;
+}
+
+/**
  * 材質要不要照 GLB 的 MASK 用貼圖 alpha 裁切。背景材質(`M_bg`、`M_bgColorChange`)在 UE 是 Masked,
  * 但裁切的依據不是底色貼圖的 alpha:照 alpha 裁會把吧台的木邊、吧椅的木框整塊切掉(2026-12-08 對照
  * Re:MakePlace 截圖)。這兩類一律不裁切;其他(OpacityMask、Foliage)照舊。
