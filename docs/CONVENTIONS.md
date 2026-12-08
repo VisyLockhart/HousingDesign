@@ -70,6 +70,13 @@
 - **之後:** 解析時去重,400 件時提醒(D-0005)。
 - **來源:** `docs/research.md` §2
 
+### Re:MakePlace 的佈局檔是 UTF-16
+
+- **現象:** 用 Re:MakePlace 存的佈局檔,採購單顯示「這個檔案不是 JSON 格式」。
+- **根因:** 檔案是 UTF-16 LE 加 BOM,`File.text()` 一律當 UTF-8 解碼。
+- **之後:** 讀佈局檔一律經 `layout-file.ts` 的 `decodeLayoutBytes`(格式見 `SCHEMA.md` §1);回歸測試涵蓋 UTF-8 / UTF-16 LE / BE、有無 BOM。
+- **來源:** 2026-12-08 用 Re:MakePlace 存的真實佈局檔發現
+
 ### 驗證指令接管線,失敗被當成通過
 
 - **現象:** 本機回報通過,CI 卻失敗。

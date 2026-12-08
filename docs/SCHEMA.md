@@ -7,6 +7,8 @@
 
 MakePlace / Re:MakePlace / 遊戲內插件存出。解析在 `src/app/core/layout-file.ts`(`parseLayout`),完整欄位說明見 `docs/research.md` §2。
 
+**編碼:**Re:MakePlace 存成 UTF-16 LE 加 BOM,MakePlace 與插件是 UTF-8。讀檔一律經 `decodeLayoutBytes`:有 BOM 依 BOM;沒有時看前兩個位元組(佈局檔以 `{` 開頭,其中一個是 0 就是 UTF-16),否則當 UTF-8。不要用 `File.text()`,它一律當 UTF-8。localStorage 存的是解碼後的文字。
+
 採購單只讀這些欄位:
 
 | 欄位 | 用途 |

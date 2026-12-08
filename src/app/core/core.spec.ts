@@ -1,6 +1,6 @@
 import { toCsv, toText } from './export';
 import { Dye, GameData, ItemInfo, iconUrl, matchDye } from './game-data';
-import { LayoutFileError, normalizeColor, parseLayout } from './layout-file';
+import { LayoutFileError, decodeLayoutBytes, normalizeColor, parseLayout } from './layout-file';
 import { MarketPrice, median, summarize } from './market';
 import { priceRow, totals, unitPrice } from './pricing';
 import { buildShoppingList } from './shopping-list';
@@ -71,6 +71,45 @@ describe('parseLayout', () => {
     expect(normalizeColor('')).toBe('');
     expect(normalizeColor('red')).toBe('');
     expect(normalizeColor(42)).toBe('');
+  });
+});
+
+/** 依指定編碼把文字轉成位元組(TextEncoder 只支援 UTF-8) */
+function encode(text: string, encoding: 'utf-8' | 'utf-16le' | 'utf-16be', bom: boolean): Uint8Array {
+  if (encoding === 'utf-8') {
+    const body = new TextEncoder().encode(text);
+    return bom ? new Uint8Array([0xef, 0xbb, 0xbf, ...body]) : body;
+  }
+  const out: number[] = bom ? (encoding === 'utf-16le' ? [0xff, 0xfe] : [0xfe, 0xff]) : [];
+  for (let i = 0; i < text.length; i++) {
+    const u = text.charCodeAt(i);
+    if (encoding === 'utf-16le') out.push(u & 0xff, u >> 8);
+    else out.push(u >> 8, u & 0xff);
+  }
+  return new Uint8Array(out);
+}
+
+describe('decodeLayoutBytes', () => {
+  // 回歸:Re:MakePlace 存的佈局檔是 UTF-16 LE 加 BOM,以前用 file.text() 當 UTF-8 讀會打不開
+  it.each([
+    ['UTF-16 LE 加 BOM(Re:MakePlace)', 'utf-16le', true],
+    ['UTF-16 LE 無 BOM', 'utf-16le', false],
+    ['UTF-16 BE 加 BOM', 'utf-16be', true],
+    ['UTF-16 BE 無 BOM', 'utf-16be', false],
+    ['UTF-8 加 BOM', 'utf-8', true],
+    ['UTF-8 無 BOM(MakePlace、插件)', 'utf-8', false],
+  ] as const)('%s 可以解析', (_label, encoding, bom) => {
+    const withChinese = layoutJson.replace('"Frame"', '"畫框"');
+    const text = decodeLayoutBytes(encode(withChinese, encoding, bom));
+    expect(text).toBe(withChinese);
+    const l = parseLayout(text, 'a.json');
+    expect(l.interior.length).toBe(7);
+    expect(l.interior[6].name).toBe('畫框');
+  });
+
+  it('空檔案回傳空字串,交給 parseLayout 報錯', () => {
+    expect(decodeLayoutBytes(new Uint8Array())).toBe('');
+    expect(() => parseLayout('', 'x')).toThrowError(LayoutFileError);
   });
 });
 
