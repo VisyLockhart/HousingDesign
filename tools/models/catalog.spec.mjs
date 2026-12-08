@@ -91,6 +91,8 @@ describe('resolveMaterial(染色規則,research.md §6)', () => {
     ['/Game/Materials/M_MasterTint.0', 'all', 'opaque'],
     ['/Game/Materials/M_MasterTintMask.0', 'mask', 'opaque'],
     ['/Game/Materials/M_MasterEmissiveSpecTintMask.0', 'mask', 'opaque'],
+    ['/Game/Materials/M_bgColorChange.0', 'mask', 'opaque'],
+    ['/Game/Materials/M_bg.0', null, 'opaque'],
     ['/Game/Materials/M_MasterOpacityMask.0', null, 'mask'],
     ['/Game/Materials/M_MasterGlass.0', null, 'glass'],
   ])('母材質 %s → 染色 %s、透明 %s', (parent, dye, alpha) => {

@@ -47,7 +47,6 @@ import {
   MeshPhysicalNodeMaterial,
   MeshStandardMaterial,
   MeshStandardNodeMaterial,
-  NoColorSpace,
   Node,
   Object3D,
   PCFShadowMap,
@@ -78,6 +77,7 @@ import {
 } from './quality';
 import { CameraView, ease, focusView, isClick, lerpView } from './camera-focus';
 import {
+  dyeModeOf,
   sunDirection,
   usesAlphaCutout,
   type FurniturePart,
@@ -553,7 +553,7 @@ export class HouseScene {
     let p = this.cache.get(path);
     if (!p) {
       p = this.gltf.loadAsync(this.modelBase + path).then((g) => {
-        removeBgCutout(g.scene);
+        prepareMaterials(g.scene);
         return g;
       });
       this.cache.set(path, p);
@@ -623,9 +623,9 @@ export class HouseScene {
     obj.traverse((o) => {
       if (!(o instanceof Mesh) || Array.isArray(o.material)) return;
       const m = o.material as MeshStandardMaterial;
+      const mode = dyeModeOf(m.userData['master'], m.userData['dye']);
       if (m.userData['alpha'] === 'glass') o.material = this.glass();
-      else if (dye && (m.userData['dye'] === 'all' || m.userData['dye'] === 'mask'))
-        o.material = this.dyed(m, dye);
+      else if (dye && mode) o.material = this.dyed(m, dye, mode);
     });
   }
 
@@ -647,20 +647,15 @@ export class HouseScene {
   }
 
   /**
-   * 染色(research.md §6):`all` 整個材質乘上染色;`mask` 只染 `_s` 貼圖藍色通道標記的範圍。
-   * `_s` 放在 specularColorMap,但它不是高光顏色,所以改成線性、從高光拿掉,只拿來當遮罩。
+   * 染色(research.md §6):`all` 整個材質乘上染色;`mask` 只染底色貼圖 alpha 高的部分(見 dyeModeOf)。
    * 同一個材質、同一個顏色共用一份;dyeOn 是所有染色材質共用的開關。
    */
-  private dyed(m: MeshStandardMaterial, hex: string): Material {
+  private dyed(m: MeshStandardMaterial, hex: string, mode: 'all' | 'mask'): Material {
     const key = `${m.uuid}|${hex}`;
     const hit = this.dyedCache.get(key);
     if (hit) return hit;
-    const mask =
-      m.userData['dye'] === 'mask'
-        ? ((m as MeshStandardMaterial & { specularColorMap?: Texture | null }).specularColorMap ??
-          null)
-        : null;
-    if (m.userData['dye'] === 'mask' && !mask) return m;
+    const mask = mode === 'mask' ? m.map : null;
+    if (mode === 'mask' && !mask) return m;
     const nm =
       'isMeshPhysicalMaterial' in m
         ? new MeshPhysicalNodeMaterial()
@@ -670,18 +665,11 @@ export class HouseScene {
       if (k === 'id' || k === 'uuid') continue;
       (nm as unknown as Record<string, unknown>)[k] = (m as unknown as Record<string, unknown>)[k];
     }
-    let linearMask: Texture | null = null;
-    if (mask) {
-      // 複製一份再改線性,不動其他沒染色的實例共用的那張
-      linearMask = mask.clone();
-      linearMask.colorSpace = NoColorSpace;
-      this.owned.push(linearMask);
-      (nm as unknown as { specularColorMap: Texture | null }).specularColorMap = null;
-    }
-    const k = linearMask ? texture(linearMask).b : float(1);
+    // alpha 不受色彩空間影響,直接讀底色貼圖
+    const k = mask ? texture(mask).a : float(1);
     // 顏色用 uniform:不同顏色共用同一份著色器(常數會寫進著色器,每種顏色各編一次)
     const tint = uniform(new Color(`#${hex}`));
-    nm.userData = { ...m.userData, dyed: linearMask ? 'mask' : 'all' };
+    nm.userData = { ...m.userData, dyed: mode };
     // materialColor 是 vec3(貼圖 × 顏色),alpha 由材質另外處理
     nm.colorNode = materialColor.mul(mix(vec3(1, 1, 1), tint, k.mul(this.dyeOn)));
     this.dyedCache.set(key, nm);
@@ -1017,12 +1005,19 @@ function programKey(mesh: Mesh, m: Material): string {
   ].join('|');
 }
 
-/** 背景材質不照貼圖 alpha 裁切(見 usesAlphaCutout);在材質第一次編譯前改,同一份 GLB 只做一次 */
-function removeBgCutout(root: Object3D): void {
+/**
+ * 在材質第一次編譯前修正,同一份 GLB 只做一次:
+ * - 背景材質不照貼圖 alpha 裁切(見 usesAlphaCutout)
+ * - 拿掉 `_s`:轉檔放在 specularColorMap,但它不是高光顏色(紅色通道高、綠藍低),
+ *   留著會讓高光偏紅,深色染色看起來像酒紅色
+ */
+function prepareMaterials(root: Object3D): void {
   root.traverse((o) => {
     if (!(o instanceof Mesh)) return;
-    for (const m of Array.isArray(o.material) ? o.material : [o.material])
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (m.alphaTest > 0 && !usesAlphaCutout(m.userData['master'])) m.alphaTest = 0;
+      if ('specularColorMap' in m) m.specularColorMap = null;
+    }
   });
 }
 

@@ -93,6 +93,13 @@
 - **之後:**這兩類材質在 `house-scene.ts` 載入 GLB 時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`);新增要裁切或不裁切的母材質時改那一處並補測試。
 - **來源:**2026-12-08 Visy 對照 Re:MakePlace 截圖發現
 
+### `_s` 貼圖不是高光顏色,也不是染色遮罩
+
+- **現象:**東洋書櫃染黑仍是灰白;地板墊、沙發染深藍時偏酒紅。
+- **根因:**轉檔把 `_s` 放在 `specularColorMap`,頁面原本拿它的藍色通道當染色遮罩;實際遮罩是底色貼圖的 alpha。`_s` 紅色通道高,留在高光會讓深色偏紅。
+- **之後:**染色遮罩讀底色貼圖 alpha(`dyed`);載入 GLB 時拿掉所有材質的 `specularColorMap`(`prepareMaterials`)。改母材質的染色方式時改 `scene-plan.ts` 的 `dyeModeOf` 與 `catalog.mjs` 的 `dyeMode`,兩處一致並補測試。
+- **來源:**2026-12-09 Visy 對照 Re:MakePlace 截圖發現,解碼貼圖統計確認
+
 ### Re:MakePlace 的佈局檔是 UTF-16
 
 - **現象:** 用 Re:MakePlace 存的佈局檔,採購單顯示「這個檔案不是 JSON 格式」。

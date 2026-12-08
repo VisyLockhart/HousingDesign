@@ -3,6 +3,7 @@ import { parseLayout } from '../core/layout-file';
 import {
   ModelsFile,
   ShellsFile,
+  dyeModeOf,
   kelvinToRgb,
   levelOfZ,
   planScene,
@@ -350,5 +351,19 @@ describe('usesAlphaCutout', () => {
 
   it('沒有 master 時照舊裁切', () => {
     expect(usesAlphaCutout(undefined)).toBe(true);
+  });
+});
+
+describe('dyeModeOf', () => {
+  it.each([
+    ['M_MasterTint', 'all', 'all'],
+    ['M_MasterTintMask', 'mask', 'mask'],
+    // 回歸:2026-12-09 前轉出的模型把 M_bgColorChange 標成不染,牆面收藏櫃染黑仍是白色
+    ['M_bgColorChange', null, 'mask'],
+    ['M_bg', null, null],
+    ['M_MasterMat', null, null],
+    [undefined, undefined, null],
+  ])('母材質 %s、extras.dye %s → %s', (master, dye, mode) => {
+    expect(dyeModeOf(master, dye)).toBe(mode);
   });
 });

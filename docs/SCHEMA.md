@@ -124,14 +124,14 @@ sizes: { Small | Medium | Large | Apartment: {
 | 欄位 | 內容 |
 |---|---|
 | `master` | 母材質名稱(`M_MasterTintMask` 等) |
-| `dye` | `"all"` 整個材質乘上染色、`"mask"` 只染 `_s` 藍色通道標記的範圍、`null` 不染(research.md §6) |
+| `dye` | `"all"` 整個材質乘上染色、`"mask"` 只染底色貼圖 alpha 高的範圍、`null` 不染(research.md §6)。`M_bgColorChange` 是 `mask`;2026-12-09 以前轉出的模型這類材質是 `null`,頁面依 `master` 補判斷(`scene-plan.ts` 的 `dyeModeOf`) |
 | `emissive` | 母材質是發光材質(燈) |
 | `alpha` | `opaque` / `mask`(已設 alphaMode MASK)/ `blend` / `glass`(玻璃,頁面另外做半透明)。`M_bg`、`M_bgColorChange` 雖然是 `mask`,頁面載入時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`) |
 | `twoSided` | 雙面 |
 | `slot` | 模型的材質槽編號(只有模型檔有) |
 | `scalars`、`vectors` | 材質實例的數值與顏色參數,原樣保留。例:地板的母材質 `M_MasterTile` 有 `Tiling`(平鋪次數),頁面要自己乘到 UV 上(未驗證) |
 
-- `_s` 遮罩放在 `KHR_materials_specular` 的 `specularColorTexture`(three.js 的 `specularColorMap`)。它不是真正的高光顏色:GLTFLoader 會把它當 sRGB,頁面要改成線性並自己讀藍色通道。
+- `_s` 貼圖放在 `KHR_materials_specular` 的 `specularColorTexture`(three.js 的 `specularColorMap`)。它不是高光顏色,也不是染色遮罩;頁面載入時拿掉(`house-scene.ts` 的 `prepareMaterials`)。
 
 ## 3. 外部 API
 

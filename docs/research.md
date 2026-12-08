@@ -174,7 +174,8 @@ Visy 用 Re:MakePlace 在小型屋擺 6 件家具存成佈局檔,並從斜上方
 ### 染色
 
 - 能不能染色看材質實例的**母材質**:`M_MasterTint*`(Tint、TintMask、TintFixed、EmissiveTintMask…)可以,`M_MasterMat`、`M_MasterBaseMat` 不行。同一件家具的木框和裡面的衣服分屬不同母材質。
-- `Tint` 整個部件乘上染色;`TintMask` 只染 `_s` 貼圖藍色通道高的部分(由貼圖分佈推得:Riviera Desk 的遮罩材質藍色通道 48% 接近 0、51% 偏高;整件染色的材質藍色全為 0)。
+- `Tint` 整個部件乘上染色;`TintMask` 只染**底色貼圖 alpha** 高的部分。由貼圖統計推得:吧台、林間長椅、東洋矮櫃、東洋書櫃的遮罩材質,alpha 大於 127 的像素 97–100% 是灰階(可染色的部分是灰的),alpha 低的部分有木紋等顏色。背景材質 `M_bgColorChange`(牆面收藏櫃)也照底色貼圖 alpha 染,它的 alpha 全是 255,整件染色,和 Re:MakePlace 染黑的畫面一致。
+- 早先以為遮罩是 `_s` 的藍色通道(Riviera Desk 的分佈),已推翻:用 `_s` 藍色當遮罩,東洋書櫃染黑仍是灰白。`_s` 的紅色通道偏高、綠藍偏低,也不是高光顏色(當高光顏色會讓深色染色偏酒紅);用途未查,頁面目前不用它。
 - 佈局檔沒寫染色時,要用 ItemData 的預設染色,顏色查 `Data/Dyes`(109 種,有 RGB)。不套的話會是白色或灰色。
 - 套用後,服裝展示櫃的木框成為預設的 Russet Brown,衣服保持原色,和 MakePlace 截圖一致。乘色的實際公式、亮度與 MakePlace 的差異還沒比較。
 
