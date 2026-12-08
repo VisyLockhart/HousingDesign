@@ -18,11 +18,19 @@
       }
     },
     {
+      "name": "data-3d",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": ["/data/3d/*.json"]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/icons/**", "/game/**"]
+        "files": ["/icons/**", "/game/**", "/basis/**"]
       }
     }
   ],

@@ -13,6 +13,15 @@ export interface PlacedItem {
   color: string;
   /** 畫框、水族箱等放進去的內容物 */
   material?: { itemId: number; name: string };
+  /** 擺放位置(UE 單位:公分、Z 朝上);3D 檢視用,轉換見 three/scene-plan.ts */
+  transform?: Transform;
+}
+
+export interface Transform {
+  location: [number, number, number];
+  /** 四元數 (x, y, z, w) */
+  rotation: [number, number, number, number];
+  scale: [number, number, number];
 }
 
 export interface FixturePart {
@@ -27,6 +36,8 @@ export interface FixturePart {
 export interface LayoutFile {
   fileName: string;
   houseSize: HouseSize;
+  /** 室內部件 District 的名稱(Mist、The Goblet…),3D 檢視用來挑內裝風格;沒有時為空字串 */
+  district: string;
   interior: PlacedItem[];
   exterior: PlacedItem[];
   fixtures: FixturePart[];
@@ -68,6 +79,7 @@ export function parseLayout(text: string, fileName: string): LayoutFile {
   return {
     fileName,
     houseSize: typeof data['houseSize'] === 'string' ? data['houseSize'] : '',
+    district: findDistrict(data['interiorFixture']),
     interior: asArray(data['interiorFurniture']).map(toPlaced).filter((p): p is PlacedItem => p !== null),
     exterior: asArray(data['exteriorFurniture']).map(toPlaced).filter((p): p is PlacedItem => p !== null),
     fixtures: dedupeFixtures(fixtures),
@@ -93,7 +105,35 @@ function toPlaced(raw: unknown): PlacedItem | null {
     name: String(raw['name'] ?? ''),
     color: normalizeColor(props['color']),
     ...(materialId ? { material: { itemId: materialId, name: String(mat?.['name'] ?? '') } } : {}),
+    ...toTransform(raw['transform']),
   };
+}
+
+/** 缺欄位時用預設值(原點、不旋轉、原尺寸);數字不合法時整個略過 */
+function toTransform(raw: unknown): { transform?: Transform } {
+  if (!isRecord(raw)) return {};
+  const location = toNumbers(raw['location'], [0, 0, 0]);
+  const rotation = toNumbers(raw['rotation'], [0, 0, 0, 1]);
+  const scale = toNumbers(raw['scale'], [1, 1, 1]);
+  if (!location || !rotation || !scale) return {};
+  return {
+    transform: {
+      location: location as Transform['location'],
+      rotation: rotation as Transform['rotation'],
+      scale: scale as Transform['scale'],
+    },
+  };
+}
+
+function toNumbers(v: unknown, fallback: number[]): number[] | null {
+  if (v === undefined || v === null) return fallback;
+  if (!Array.isArray(v) || v.length !== fallback.length) return null;
+  return v.every((n) => typeof n === 'number' && Number.isFinite(n)) ? (v as number[]) : null;
+}
+
+function findDistrict(list: unknown): string {
+  const d = asArray(list).find((f) => isRecord(f) && f['type'] === 'District');
+  return isRecord(d) && typeof d['name'] === 'string' ? d['name'] : '';
 }
 
 function toFixture(raw: unknown): FixturePart | null {

@@ -1,0 +1,291 @@
+import { describe, expect, it } from 'vitest';
+import { parseLayout } from '../core/layout-file';
+import {
+  ModelsFile,
+  ShellsFile,
+  kelvinToRgb,
+  levelOfZ,
+  planScene,
+  resolveStyle,
+  toThreePosition,
+  toThreeQuaternion,
+  toThreeScale,
+} from './scene-plan';
+
+const models: ModelsFile = {
+  items: {
+    '100': { mesh: 'm/Desk.glb', dye: 'A2875C' },
+    '200': { mesh: 'm/Lamp.glb' },
+    '6459': { material: 'mat/Glade.glb' },
+    '33248': { material: 'mat/StormBlue.glb' },
+    '16013': { mesh: 'm/Chandelier.glb' },
+    '6401': { mesh: 'm/ArchedWindow.glb' },
+  },
+  dyes: {},
+};
+
+const comp = (over: object) => ({
+  position: [0, 0, 0],
+  quaternion: [0, 0, 0, 1],
+  scale: [1, 1, 1],
+  ...over,
+});
+const shells = {
+  styles: ['Mist', 'Goblet', 'Shirogane'],
+  styleAliases: { Mist: 'Mist', 'The Goblet': 'Goblet' },
+  sizes: {
+    Small: {
+      defaultStyle: 'Mist',
+      components: [
+        comp({
+          actor: 'Floor',
+          level: 'Ground Floor',
+          mesh: 'm/{style}/GroundFloor.glb',
+          slot: 'floor',
+          materials: ['{floor}'],
+        }),
+        comp({
+          actor: 'BasementWall',
+          level: 'Basement',
+          mesh: 'm/Common/BasementWall.glb',
+          slot: 'wall',
+          materials: ['{wall}'],
+        }),
+        comp({
+          actor: 'GroundFloorWall',
+          level: 'Ground Floor',
+          mesh: 'm/Common/Wall.glb',
+          slot: 'wall',
+          materials: ['{wall}'],
+        }),
+        comp({
+          actor: 'Pillars',
+          level: 'Ground Floor',
+          mesh: 'm/{style}/Pillars.glb',
+          missingStyles: ['Goblet'],
+        }),
+        comp({
+          actor: 'GroundFloorCeiling',
+          level: 'Ground Floor',
+          mesh: 'm/Common/Ceiling.glb',
+          materials: ['mat/{style}/MI_Ceiling.glb'],
+        }),
+        comp({
+          actor: 'Chandelier',
+          level: 'Ground Floor',
+          mesh: 'm/DefaultLight.glb',
+          slot: 'light',
+        }),
+        comp({
+          actor: 'Window_1',
+          level: 'Ground Floor',
+          mesh: 'm/DefaultWindow.glb',
+          slot: 'window',
+        }),
+        comp({
+          actor: 'SimpleFrame',
+          level: 'Ground Floor',
+          mesh: 'm/Simple.glb',
+          slot: 'simpleFrame',
+        }),
+        comp({ actor: 'Broken', level: 'Ground Floor', mesh: 'm/Broken.glb', missing: true }),
+      ],
+      lights: [
+        {
+          type: 'point',
+          level: 'Ground Floor',
+          position: [0, 5, 0],
+          intensity: 30000,
+          units: 'Lumens',
+          range: 13,
+          temperature: 5000,
+          castShadows: true,
+        },
+        {
+          type: 'rect',
+          level: 'Ground Floor',
+          position: [0, 1, 6],
+          intensity: 50,
+          units: 'Candelas',
+          range: 3.5,
+          temperature: 4800,
+          castShadows: false,
+        },
+      ],
+    },
+  },
+} as unknown as ShellsFile;
+
+const layoutJson = (over: object = {}) =>
+  JSON.stringify({
+    houseSize: 'Small',
+    interiorFixture: [
+      { level: '', type: 'District', name: 'The Goblet', itemId: 0 },
+      { level: 'Ground Floor', type: 'Floor', name: 'Glade Flooring', itemId: 6459 },
+      { level: 'Ground Floor', type: 'Light', name: 'Crystal Chandelier', itemId: 16013 },
+      { level: 'Basement', type: 'Wall', name: 'Storm Blue Interior Wall', itemId: 33248 },
+    ],
+    exteriorFixture: [{ level: '', type: 'Window', name: 'Riviera Arched Window', itemId: 6401 }],
+    interiorFurniture: [
+      {
+        itemId: 100,
+        name: 'Desk',
+        transform: {
+          location: [100, -200, 0],
+          rotation: [0, 0, -0.3826834, 0.9238795],
+          scale: [1, 2, 3],
+        },
+        properties: {},
+      },
+      {
+        itemId: 100,
+        name: 'Desk',
+        transform: { location: [0, 0, -700], rotation: [0, 0, 0, 1], scale: [1, 1, 1] },
+        properties: { color: '2B292300' },
+      },
+      { itemId: 200, name: 'Lamp', transform: { location: [0, 0, 84] }, properties: {} },
+      {
+        itemId: 999,
+        name: 'Unknown',
+        transform: { location: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1] },
+      },
+      { itemId: 999, name: 'Unknown' },
+    ],
+    ...over,
+  });
+
+describe('座標換算(UE → three.js)', () => {
+  it('位置:公分換公尺,Y、Z 對調', () => {
+    expect(toThreePosition([100, -200, 50])).toEqual([1, 0.5, -2]);
+  });
+  it('四元數:虛部對調 Y、Z 並取負', () => {
+    expect(toThreeQuaternion([0.1, 0.2, 0.3, 0.9])).toEqual([-0.1, -0.3, -0.2, 0.9]);
+  });
+  it('縮放:Y、Z 對調', () => {
+    expect(toThreeScale([1, 2, 3])).toEqual([1, 3, 2]);
+  });
+});
+
+describe('levelOfZ', () => {
+  it.each([
+    [-700, 'Basement'],
+    [-101, 'Basement'],
+    [-58, 'Ground Floor'], // 實測:隔離牆略低於一樓地板
+    [0, 'Ground Floor'],
+    [650, 'Ground Floor'], // 一樓天花板的吊掛物
+    [700, 'Upper Floor'],
+  ])('Z = %d 公分在 %s', (z, level) => {
+    expect(levelOfZ(z)).toBe(level);
+  });
+});
+
+describe('resolveStyle', () => {
+  it('依 District 對照內裝風格', () => {
+    expect(resolveStyle('The Goblet', shells, 'Small')).toBe('Goblet');
+  });
+  it('不認得的 District 用房型的預設風格', () => {
+    expect(resolveStyle('Nowhere', shells, 'Small')).toBe('Mist');
+    expect(resolveStyle('', shells, 'Small')).toBe('Mist');
+  });
+});
+
+describe('planScene', () => {
+  const plan = planScene(parseLayout(layoutJson(), 'a.json'), models, shells);
+  const part = (actor: string) => plan.shell.find((s) => s.actor === actor);
+
+  it('房屋本體換上內裝風格;該風格缺模型時用預設風格', () => {
+    expect(plan.style).toBe('Goblet');
+    expect(part('Floor')?.mesh).toBe('m/Goblet/GroundFloor.glb');
+    expect(part('Pillars')?.mesh).toBe('m/Mist/Pillars.glb');
+    expect(part('GroundFloorCeiling')?.materials).toEqual(['mat/Goblet/MI_Ceiling.glb']);
+  });
+
+  it('地板、牆紙換成佈局檔同一層的部件材質;那層沒有部件時不換', () => {
+    expect(part('Floor')?.materials).toEqual(['mat/Glade.glb']);
+    expect(part('BasementWall')?.materials).toEqual(['mat/StormBlue.glb']);
+    expect(part('GroundFloorWall')?.materials).toEqual([null]);
+  });
+
+  it('照明換成 Light 部件、窗戶換成室外部件;天花板與吊燈標記為 ceiling', () => {
+    expect(part('Chandelier')?.mesh).toBe('m/Chandelier.glb');
+    expect(part('Chandelier')?.ceiling).toBe(true);
+    expect(part('GroundFloorCeiling')?.ceiling).toBe(true);
+    expect(part('Window_1')?.mesh).toBe('m/ArchedWindow.glb');
+    expect(part('Floor')?.ceiling).toBe(false);
+  });
+
+  it('略過 simpleFrame 與沒轉出來的元件', () => {
+    expect(part('SimpleFrame')).toBeUndefined();
+    expect(part('Broken')).toBeUndefined();
+  });
+
+  it('家具:座標換算、樓層、染色(佈局檔優先,其次預設染色)', () => {
+    const [desk, desk2, lamp] = plan.furniture;
+    expect(desk.position).toEqual([1, 0, -2]);
+    expect(desk.quaternion).toEqual([-0, 0.3826834, -0, 0.9238795]);
+    expect(desk.scale).toEqual([1, 3, 2]);
+    expect(desk.level).toBe('Ground Floor');
+    expect([desk.dye, desk.dyeSource]).toEqual(['A2875C', 'default']);
+    expect([desk2.level, desk2.dye, desk2.dyeSource]).toEqual(['Basement', '2B2923', 'file']);
+    // 只有 location 時,旋轉與縮放用預設值
+    expect([lamp.position, lamp.quaternion, lamp.scale, lamp.dyeSource]).toEqual([
+      [0, 0.84, 0],
+      [-0, -0, -0, 1],
+      [1, 1, 1],
+      '',
+    ]);
+  });
+
+  it('沒有模型的家具保留(畫成方塊)並依 itemId 彙總;沒有座標的放在原點', () => {
+    expect(plan.furniture.length).toBe(5);
+    expect(plan.furniture[4].position).toEqual([0, 0, 0]);
+    expect(plan.missing).toEqual([{ itemId: 999, name: 'Unknown', count: 2 }]);
+  });
+
+  it('只用點光源;Lumens 換成燭光', () => {
+    expect(plan.lights.length).toBe(1);
+    expect(plan.lights[0].candela).toBeCloseTo(30000 / (4 * Math.PI));
+  });
+
+  it('樓層由下往上列出用到的', () => {
+    expect(plan.levels).toEqual(['Basement', 'Ground Floor']);
+  });
+
+  it('不認得的房型:沒有房屋本體,家具照樣列出', () => {
+    const p = planScene(
+      parseLayout(layoutJson({ houseSize: 'Mansion' }), 'a.json'),
+      models,
+      shells,
+    );
+    expect(p.shell).toEqual([]);
+    expect(p.lights).toEqual([]);
+    expect(p.furniture.length).toBe(5);
+  });
+});
+
+describe('parseLayout 的 3D 欄位', () => {
+  it('讀出 District 與家具座標;座標格式不對時略過座標', () => {
+    const l = parseLayout(
+      layoutJson({
+        interiorFurniture: [
+          { itemId: 1, transform: { location: [1, 2, 'x'] } },
+          { itemId: 2, transform: { location: [1, 2] } },
+        ],
+      }),
+      'a.json',
+    );
+    expect(l.district).toBe('The Goblet');
+    expect(l.interior.map((i) => i.transform)).toEqual([undefined, undefined]);
+  });
+});
+
+describe('kelvinToRgb', () => {
+  it('6600 K 附近接近白色,低色溫偏紅、高色溫偏藍', () => {
+    const [r, g, b] = kelvinToRgb(6600);
+    expect(Math.min(r, g, b)).toBeGreaterThan(0.95);
+    const warm = kelvinToRgb(2700);
+    expect(warm[0]).toBeGreaterThan(warm[2]);
+    const cool = kelvinToRgb(12000);
+    expect(cool[2]).toBeGreaterThan(cool[0]);
+  });
+});

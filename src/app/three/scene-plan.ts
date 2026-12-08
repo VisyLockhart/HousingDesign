@@ -1,0 +1,256 @@
+/**
+ * 3D 檢視的「擺什麼、擺在哪」:把佈局檔、models.json、shells.json 整理成場景清單。
+ * 這裡只做資料轉換,不碰 three.js,方便測試;實際載入與繪製在 house-scene.ts。
+ * 資料格式見 docs/SCHEMA.md §2b,座標換算見 docs/research.md §6。
+ */
+import type { FixturePart, LayoutFile, Transform } from '../core/layout-file';
+
+export type Vec3 = [number, number, number];
+export type Quat = [number, number, number, number];
+
+/** public/data/3d/models.json */
+export interface ModelsFile {
+  items: Record<string, { mesh?: string; material?: string; dye?: string; dyeable?: boolean }>;
+  dyes: Record<string, string>;
+}
+
+export interface ShellComponent {
+  actor: string;
+  level: string;
+  mesh: string;
+  position: Vec3;
+  quaternion: Quat;
+  scale: Vec3;
+  slot?: 'floor' | 'wall' | 'light' | 'window' | 'door' | 'simpleFrame';
+  materials?: (string | null)[];
+  missingStyles?: string[];
+  missing?: boolean;
+}
+
+export interface ShellLight {
+  type: 'point' | 'rect';
+  level: string;
+  attachedTo?: string;
+  position: Vec3;
+  quaternion?: Quat;
+  size?: [number, number];
+  intensity: number;
+  units: string;
+  range: number;
+  temperature: number | null;
+  castShadows: boolean;
+}
+
+/** public/data/3d/shells.json */
+export interface ShellsFile {
+  styles: string[];
+  styleAliases: Record<string, string>;
+  sizes: Record<
+    string,
+    { defaultStyle: string; components: ShellComponent[]; lights: ShellLight[] }
+  >;
+}
+
+export interface Placement {
+  position: Vec3;
+  quaternion: Quat;
+  scale: Vec3;
+}
+
+export interface ShellPart extends Placement {
+  actor: string;
+  level: string;
+  mesh: string;
+  /** 第 i 個材質槽換成的材質檔;null 不換 */
+  materials: (string | null)[];
+  /** 天花板與吊燈:從上方俯看時預設隱藏 */
+  ceiling: boolean;
+}
+
+export interface FurniturePart extends Placement {
+  itemId: number;
+  /** 檔案裡的名稱(備用) */
+  name: string;
+  level: string;
+  /** 模型路徑;沒有模型時為空字串(畫成占位方塊) */
+  mesh: string;
+  /** 6 碼 RGB:佈局檔的染色,沒有時用 ItemData 的預設染色;都沒有為空字串 */
+  dye: string;
+  dyeSource: 'file' | 'default' | '';
+}
+
+export interface LightPart {
+  level: string;
+  position: Vec3;
+  /** three.js PointLight 的亮度(燭光) */
+  candela: number;
+  /** 0~1 的線性 RGB */
+  color: Vec3;
+  range: number;
+  castShadows: boolean;
+}
+
+export interface ScenePlan {
+  size: string;
+  style: string;
+  /** 由下往上 */
+  levels: string[];
+  shell: ShellPart[];
+  furniture: FurniturePart[];
+  lights: LightPart[];
+  /** 對照表沒有模型的家具(依 itemId 彙總) */
+  missing: { itemId: number; name: string; count: number }[];
+}
+
+export const LEVELS = ['Basement', 'Ground Floor', 'Upper Floor'] as const;
+
+/** UE 位置(公分、Z 朝上)→ three.js(公尺、Y 朝上) */
+export function toThreePosition([x, y, z]: readonly number[]): Vec3 {
+  return [x / 100, z / 100, y / 100];
+}
+
+/** UE 四元數 (x, y, z, w) → three.js;UE 是左手座標,所以虛部取負 */
+export function toThreeQuaternion([x, y, z, w]: readonly number[]): Quat {
+  return [-x, -z, -y, w];
+}
+
+export function toThreeScale([x, y, z]: readonly number[]): Vec3 {
+  return [x, z, y];
+}
+
+/**
+ * 家具在哪一層:依 UE 的 Z(公分)。地下室地板約 -700、一樓 0、二樓 700。
+ * 門檻取 -100 與 690:一樓有些家具略低於地板(實測隔離牆 -58),一樓天花板的吊掛物約 650。
+ * 二樓的門檻沒有實測檔驗證。
+ */
+export function levelOfZ(zCm: number): string {
+  if (zCm < -100) return 'Basement';
+  if (zCm >= 690) return 'Upper Floor';
+  return 'Ground Floor';
+}
+
+/** 佈局檔的 District 名稱 → 內裝風格資料夾名;不認得時用該房型的預設風格 */
+export function resolveStyle(district: string, shells: ShellsFile, size: string): string {
+  const alias = shells.styleAliases[district];
+  if (alias && shells.styles.includes(alias)) return alias;
+  return shells.sizes[size]?.defaultStyle ?? '';
+}
+
+export function planScene(layout: LayoutFile, models: ModelsFile, shells: ShellsFile): ScenePlan {
+  const size = layout.houseSize;
+  const def = shells.sizes[size];
+  const style = resolveStyle(layout.district, shells, size);
+  const shell = def
+    ? planShell(def.components, def.defaultStyle, style, layout.fixtures, models)
+    : [];
+  const lights = def ? def.lights.filter((l) => l.type === 'point').map(toLightPart) : [];
+
+  const furniture: FurniturePart[] = [];
+  const missing = new Map<number, { itemId: number; name: string; count: number }>();
+  for (const item of layout.interior) {
+    const entry = models.items[String(item.itemId)];
+    const t: Transform = item.transform ?? {
+      location: [0, 0, 0],
+      rotation: [0, 0, 0, 1],
+      scale: [1, 1, 1],
+    };
+    const mesh = entry?.mesh ?? '';
+    if (!mesh) {
+      const m = missing.get(item.itemId) ?? { itemId: item.itemId, name: item.name, count: 0 };
+      m.count++;
+      missing.set(item.itemId, m);
+    }
+    const dye = item.color || entry?.dye || '';
+    furniture.push({
+      itemId: item.itemId,
+      name: item.name,
+      level: levelOfZ(t.location[2]),
+      mesh,
+      dye,
+      dyeSource: item.color ? 'file' : dye ? 'default' : '',
+      position: toThreePosition(t.location),
+      quaternion: toThreeQuaternion(t.rotation),
+      scale: toThreeScale(t.scale),
+    });
+  }
+
+  const used = new Set([...shell.map((s) => s.level), ...furniture.map((f) => f.level)]);
+  return {
+    size,
+    style,
+    levels: LEVELS.filter((l) => used.has(l)),
+    shell,
+    furniture,
+    lights,
+    missing: [...missing.values()],
+  };
+}
+
+function planShell(
+  components: ShellComponent[],
+  defaultStyle: string,
+  style: string,
+  fixtures: FixturePart[],
+  models: ModelsFile,
+): ShellPart[] {
+  const fixture = (level: string, type: string) =>
+    fixtures.find((f) => f.level === level && f.type === type);
+  const modelOf = (f: FixturePart | undefined, key: 'mesh' | 'material') =>
+    f ? (models.items[String(f.itemId)]?.[key] ?? '') : '';
+  const out: ShellPart[] = [];
+  for (const c of components) {
+    // simpleFrame:地圖裡用占位材質的簡易框架,MakePlace 預設不顯示(用途未查證)
+    if (c.missing || c.slot === 'simpleFrame') continue;
+    const s = c.missingStyles?.includes(style) ? defaultStyle : style;
+    let mesh = c.mesh.replaceAll('{style}', s);
+    // 照明換成佈局檔同一層的 Light 部件;窗與門換成室外部件(level 為空字串)
+    if (c.slot === 'light') mesh = modelOf(fixture(c.level, 'Light'), 'mesh') || mesh;
+    if (c.slot === 'window') mesh = modelOf(fixture('', 'Window'), 'mesh') || mesh;
+    if (c.slot === 'door') mesh = modelOf(fixture('', 'Door'), 'mesh') || mesh;
+    const materials = (c.materials ?? []).map((m) => {
+      if (m === '{floor}') return modelOf(fixture(c.level, 'Floor'), 'material') || null;
+      if (m === '{wall}') return modelOf(fixture(c.level, 'Wall'), 'material') || null;
+      return m ? m.replaceAll('{style}', s) : null;
+    });
+    out.push({
+      actor: c.actor,
+      level: c.level,
+      mesh,
+      materials,
+      ceiling: /Ceiling|Lightgard/i.test(c.actor + c.mesh) || c.slot === 'light',
+      position: c.position,
+      quaternion: c.quaternion,
+      scale: c.scale,
+    });
+  }
+  return out;
+}
+
+function toLightPart(l: ShellLight): LightPart {
+  // 點光源:UE 的 Lumens 換成燭光要除以 4π(全向);Candelas 直接用
+  const candela = l.units === 'Lumens' ? l.intensity / (4 * Math.PI) : l.intensity;
+  return {
+    level: l.level,
+    position: l.position,
+    candela,
+    color: l.temperature ? kelvinToRgb(l.temperature) : [1, 1, 1],
+    range: l.range,
+    castShadows: l.castShadows,
+  };
+}
+
+/**
+ * 色溫(K)→ 0~1 的 RGB,用 Tanner Helland 的近似公式(1000~40000 K)。
+ * 只用來給燈光上色,不需要精確。
+ */
+export function kelvinToRgb(kelvin: number): Vec3 {
+  const t = Math.min(40000, Math.max(1000, kelvin)) / 100;
+  const r = t <= 66 ? 255 : 329.698727446 * (t - 60) ** -0.1332047592;
+  const g =
+    t <= 66
+      ? 99.4708025861 * Math.log(t) - 161.1195681661
+      : 288.1221695283 * (t - 60) ** -0.0755148492;
+  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  const c = (v: number) => Math.min(1, Math.max(0, v / 255));
+  return [c(r), c(g), c(b)];
+}

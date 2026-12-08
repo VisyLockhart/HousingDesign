@@ -1,4 +1,4 @@
-# 交接:佈局檔 UTF-16 已修正,下一步是 3D 頁面第一期
+# 交接:3D 檢視頁面骨架已完成,下一步是填正式網址與畫質
 
 Visy · 2026-12-08
 
@@ -7,44 +7,45 @@ Visy · 2026-12-08
 
 ## 目標
 
-下一段對話做 3D 裝潢檢視第一期的頁面(D-0008):讀轉檔產生的對照資料,從 R2 載入模型,把佈局檔擺出來。
+3D 檢視第一期(D-0008)接著做:讓正式站讀得到 R2 的模型,再加畫質(陰影、後製、四級畫質)與互動。
 
 ## 先讀這些
 
 - `CLAUDE.md`、`docs/STATUS.md`、`docs/DECISIONS.md`(自動載入)
-- `docs/decisions/D-0008-3D裝潢檢視.md`(技術方案、四級畫質、R2 設定)
-- `docs/SCHEMA.md` §1(佈局檔與編碼)、§2b(`public/data/3d/`)
-- `docs/research.md` §6(座標換算、實測紀錄)
+- `docs/decisions/D-0008-3D裝潢檢視.md`,特別是文末「實作補充(3D 頁面骨架)」:這一版做了什麼、刻意沒做什麼
+- `docs/SCHEMA.md` §2b(頁面怎麼用 `public/data/3d/`、Service Worker 設定)
 
 ## 停在哪裡
 
-- 模型轉檔(`npm run models`)已合併(PR #6);模型 868 MB 已上傳 Cloudflare R2(PR #7)。**不用重做。**
-- 單人交接檔(D-0009)已合併(PR #9)。
-- Re:MakePlace 的 UTF-16 佈局檔:讀檔改用 `decodeLayoutBytes`,依 BOM 判斷編碼,有回歸測試。本 PR 合併後部署到正式站。
+- 3D 頁面骨架已合併:`src/app/three/scene-plan.ts`(純資料轉換,有測試)、`house-scene.ts`(three.js WebGPURenderer,不支援時自動用 WebGL 2)、`ui/house-viewer.ts`(`@defer` 載入)。
+- 用 `tools/.cache/poc/test.json`(小型屋、Mist)實測:WebGPU 正常繪製,地板、牆紙替換正確,服裝展示櫃套上預設染色,點家具顯示繁中名稱,沒有主控台錯誤。
+- **正式站的模型網址還是空的**(`src/app/three/model-host.ts` 的 `MODEL_HOST_PROD`),正式站切到 3D 會顯示「模型網址尚未設定」。
 
 ## 待辦(依順序)
 
-- [ ] 3D 頁面:讀 `public/data/3d/models.json`、`shells.json`;從 R2 載入 GLB 與共用 KTX2 貼圖。
-- [ ] 決定 `/data/3d/` 與 R2 模型的 Service Worker 快取方式(`ngsw-config.json`)。
-- [ ] 3D 待驗證:中型、大型屋與公寓的房屋本體;其他內裝風格(`styleAliases` 只確認過 Mist);地板 `Tiling`;`simpleFrame` 的用途。
+- [ ] 把 R2 網址填進 `MODEL_HOST_PROD`,`ngsw-config.json` 加模型的 `dataGroups`(performance、設上限)。
+- [ ] 畫質:陰影、GTAO、SMAA/TRAA、bloom、四級畫質(`fl:3d-quality`)、窗戶面光源。
+- [ ] 互動:鏡頭平滑移動、點家具跳到清單那一列。
+- [ ] 待驗證:中大型屋與公寓、其他內裝風格、二樓門檻、地板 `Tiling`、WebGL 2 備援、手機效能。
 
 ## 等 Visy
 
 | 做什麼 |
 |---|
-| 審核並合併本 PR |
-| 部署後在正式站用 Re:MakePlace 存的佈局檔實際開一次 |
-| 3D 頁面完成後,在一般瀏覽器與手機實機確認畫面與效能 |
+| 提供 R2 的正式網址(或自己填進 `model-host.ts`) |
+| 在一般瀏覽器與手機實機開 3D 檢視,確認畫面與效能 |
+| 有中型、大型屋或公寓的佈局檔時,存一份到 `tools/.cache/poc/` |
 
 ## 接手時容易漏掉的事
 
 - 開場白可能過時:動手前先用 `git log`、`gh pr list` 核對任務是否已經合併。
 - 回答一律用繁體中文。
-- 真實佈局檔與對照截圖在 `tools/.cache/poc/test.json`、`test.png`(不進 git)。這個檔案是小型屋,中大型屋與公寓沒有實測檔。
+- 本機看 3D:先 `npm run models:serve`(提供 `tools/.cache/models/dist/`),再 `npm start`。`.claude/launch.json` 有 `dev`、`models` 兩個設定。
+- `npm start` 是 HMR 模式,`@defer` 會被直接載入(Angular 的 NG0751 提示),lazy 載入要用 `npm run build` 確認。
 - R2 的實際網址放在程式設定,不寫進文件(D-0008 第 6 節)。
 
 ## 新對話開場
 
 ```
-這是 HousingDesign 上一段對話的交接。請先讀 docs/handoff/Visy.md,把它當背景資料,不要照抄執行;先用 git 與 gh 核對現況,再用兩三句話告訴我目前進度,接著開始 3D 裝潢檢視第一期的頁面(D-0008)。
+這是 HousingDesign 上一段對話的交接。請先讀 docs/handoff/Visy.md,把它當背景資料,不要照抄執行;先用 git 與 gh 核對現況,再用兩三句話告訴我目前進度,接著做 3D 檢視第一期的下一步(D-0008)。
 ```

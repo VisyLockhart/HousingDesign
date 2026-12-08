@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { GameDataStore } from './core/game-data';
 import { ListStore } from './core/list-store';
 import { ShopStore } from './core/shops';
 import { Toast } from './core/toast';
 import { DropZone } from './ui/drop-zone';
+import { HouseViewer } from './ui/house-viewer';
 import { ItemList } from './ui/item-list';
 import { MapDialog } from './ui/map-dialog';
 import { Ledger } from './ui/ledger';
@@ -17,7 +18,7 @@ const PLUGIN_READ_LIMIT = 400;
 
 @Component({
   selector: 'app-root',
-  imports: [DropZone, Ledger, ItemList, MapDialog, SettingsDialog, UpdateBanner],
+  imports: [DropZone, HouseViewer, Ledger, ItemList, MapDialog, SettingsDialog, UpdateBanner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-update-banner />
@@ -50,14 +51,29 @@ const PLUGIN_READ_LIMIT = 400;
             <div><strong>室內家具剛好 {{ readLimit }} 件。</strong>如果這份檔案是用遊戲內插件存的，可能被讀取上限截斷，實際件數也許更多。</div>
           </div>
         }
-        @if (store.list()) {
+        <div class="view-switch seg" role="group" aria-label="檢視">
+          <button type="button" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">採購清單</button>
+          <button type="button" [attr.aria-pressed]="view() === '3d'" (click)="view.set('3d')">3D 檢視</button>
+        </div>
+        @if (view() === '3d') {
+          <!-- three.js 只在打開 3D 檢視時才下載 -->
+          @defer {
+            <app-house-viewer />
+          } @loading (minimum 200ms) {
+            <p class="foot">載入 3D 檢視…</p>
+          } @error {
+            <div class="error" role="alert">3D 檢視載入失敗。請確認網路連線後重新整理頁面。</div>
+          }
+        } @else if (store.list()) {
           <app-ledger />
           <app-item-list />
         }
+        @if (view() === 'list') {
         <p class="foot">
           價格來源:Universalis 陸行鳥資料中心，只計目前開放的 7 個伺服器。「7 日成交中位數」是近 7 天成交單價的中位數，比平均值不容易被少數高價拉高。
           近 7 天沒有成交時改用目前最低掛單，並標示出來。NPC 商店有賣而且比較便宜的物品用商店價。染劑只能向 NPC 購買。
         </p>
+        }
       } @else {
         <app-drop-zone />
       }
@@ -76,6 +92,8 @@ export class App {
   private readonly shops = inject(ShopStore);
   protected readonly version = APP_VERSION;
   protected readonly readLimit = PLUGIN_READ_LIMIT;
+  /** 採購清單或 3D 檢視;不記住,每次開啟從清單開始 */
+  protected readonly view = signal<'list' | '3d'>('list');
   protected readonly house = (s: string) => HOUSE[s] ?? (s || '未知');
   protected readonly kinds = computed(() => {
     const l = this.store.list();

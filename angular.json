@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "basis_transcoder.{js,wasm}",
+                "input": "node_modules/three/examples/jsm/libs/basis",
+                "output": "basis"
               }
             ],
             "styles": [

@@ -17,7 +17,9 @@ MakePlace / Re:MakePlace / 遊戲內插件存出。解析在 `src/app/core/layou
 | `interiorFurniture[]`、`exteriorFurniture[]` | 家具:`itemId`、`name`(備用)、`properties.color`(RRGGBBAA,取前 6 碼)、`properties.material`(畫框內容) |
 | `interiorFixture[]`、`exteriorFixture[]` | 房屋部件:`itemId`、`level`、`type`;`Main` 視為 `Ground Floor`,以「樓層 + 類型 + itemId」去重(D-0005) |
 
-解析結果是 `LayoutFile { fileName, houseSize, interior, exterior, fixtures }`;染色正規化成 6 碼大寫 RGB,沒染色為空字串。不是佈局檔時丟 `LayoutFileError`,訊息直接給使用者看。
+3D 檢視另外讀 `interiorFixture` 裡 `type: District` 的 `name`(內裝風格)與家具的 `transform`(`location` 公分、`rotation` 四元數、`scale`;缺的欄位用預設值,數字不合法時整個略過)。
+
+解析結果是 `LayoutFile { fileName, houseSize, district, interior, exterior, fixtures }`,家具多一個選用的 `transform`;染色正規化成 6 碼大寫 RGB,沒染色為空字串。不是佈局檔時丟 `LayoutFileError`,訊息直接給使用者看。
 
 ## 2. 產生的資料(`public/data/`)
 
@@ -63,7 +65,9 @@ dyes: [{ id, itemId, name, hex, shade, order }]
 ## 2b. 3D 檢視的資料(`public/data/3d/`、模型檔)
 
 由 `npm run models`(`tools/build-models.mjs`)從 Re:MakePlace 的資源檔產生(D-0008 第 2、3 節)。對照邏輯在 `tools/models/catalog.mjs`,有測試。
-`public/data/3d/` 不在 Service Worker 的 `/data/*.json` 預先快取裡(`*` 不含子資料夾),3D 頁面上線時再決定快取方式。
+頁面怎麼用這些資料:`src/app/three/scene-plan.ts`(`planScene`,純資料轉換,有測試)整理出要擺的東西,`house-scene.ts` 用 three.js 載入與繪製。
+
+**Service Worker:**`/data/3d/*.json` 在 `data-3d` 群組,第一次開 3D 檢視時才下載(lazy),之後隨新版本更新;KTX2 解碼器 `/basis/**`(建置時從 `three/examples/jsm/libs/basis` 複製)在 `assets` 群組。模型(R2)的 `dataGroups` 要等正式網址填進 `src/app/three/model-host.ts` 後一起加。
 
 ### 座標
 
@@ -103,6 +107,8 @@ sizes: { Small | Medium | Large | Apartment: {
 - `lights`:地圖裡的房屋照明(點光源)與窗戶的面光源。`intensity` 照 UE 原值,`units` 是它的單位(`Lumens`、`Candelas`),換算成 three.js 的亮度由頁面決定;`range` 公尺、`temperature` 色溫(K,`null` 表示不用色溫)。
 
 ### 模型檔(`tools/.cache/models/dist/`,不進 git)
+
+- 頁面讀模型的根目錄在 `src/app/three/model-host.ts`:正式站是 R2 的網址,開發時是 `npm run models:serve`(`http://localhost:4300/`)。
 
 - 總大小與託管位置見 D-0008「實作補充」(2026-12-08:868 MB,Cloudflare R2)。`npm run models` 結束時印出各類大小,也寫在 `tools/.cache/models/size.json`。
 - `m/<資源路徑>.glb`:一個模型一個檔。`mat/<資源路徑>.glb`:只有一個材質的檔(地板、牆紙、內裝風格的天花板),用 GLTFLoader 的 `parser.getDependency('material', 0)` 取出。
