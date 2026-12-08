@@ -117,11 +117,13 @@ export class HouseViewer {
 
   private scene: HouseScene | null = null;
   private building = 0;
+  private destroyed = false;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => void this.start());
     destroyRef.onDestroy(() => {
+      this.destroyed = true;
       this.scene?.dispose();
       this.scene = null;
     });
@@ -171,9 +173,15 @@ export class HouseViewer {
       await scene.init();
     } catch {
       scene.dispose();
+      if (this.destroyed) return;
       this.error.set(
         '這個瀏覽器無法顯示 3D(需要 WebGPU 或 WebGL 2)。請改用新版的 Chrome、Edge、Safari 或 Firefox。',
       );
+      return;
+    }
+    // 初始化期間已切回採購清單:元件已銷毀,釋放顯示卡資源
+    if (this.destroyed) {
+      scene.dispose();
       return;
     }
     this.scene = scene;
@@ -189,6 +197,7 @@ export class HouseViewer {
     if (!layout || !scene) return;
     const run = ++this.building;
     this.picked.set(null);
+    this.error.set('');
     let models: ModelsFile, shells: ShellsFile;
     try {
       [models, shells] = await loadData();

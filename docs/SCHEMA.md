@@ -108,7 +108,7 @@ sizes: { Small | Medium | Large | Apartment: {
 
 ### 模型檔(`tools/.cache/models/dist/`,不進 git)
 
-- 頁面讀模型的根目錄在 `src/app/three/model-host.ts`:正式站是 R2 的網址,開發時是 `npm run models:serve`(`http://localhost:4300/`)。
+- 頁面讀模型的根目錄在 `src/app/three/model-host.ts`:正式站是 R2 的網址,開發時是 `npm run models:serve`(`http://127.0.0.1:4300/`)。
 
 - 總大小與託管位置見 D-0008「實作補充」(2026-12-08:868 MB,Cloudflare R2)。`npm run models` 結束時印出各類大小,也寫在 `tools/.cache/models/size.json`。
 - `m/<資源路徑>.glb`:一個模型一個檔。`mat/<資源路徑>.glb`:只有一個材質的檔(地板、牆紙、內裝風格的天花板),用 GLTFLoader 的 `parser.getDependency('material', 0)` 取出。

@@ -7,7 +7,7 @@ import { isDevMode } from '@angular/core';
  * - 開發(npm start):`npm run models:serve` 在本機提供 tools/.cache/models/dist/。
  */
 export const MODEL_HOST_PROD = '';
-export const MODEL_HOST_DEV = 'http://localhost:4300/';
+export const MODEL_HOST_DEV = 'http://127.0.0.1:4300/';
 
 export function modelHost(): string {
   return isDevMode() ? MODEL_HOST_DEV : MODEL_HOST_PROD;

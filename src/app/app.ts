@@ -5,6 +5,7 @@ import { ShopStore } from './core/shops';
 import { Toast } from './core/toast';
 import { DropZone } from './ui/drop-zone';
 import { HouseViewer } from './ui/house-viewer';
+import { modelHost } from './three/model-host';
 import { ItemList } from './ui/item-list';
 import { MapDialog } from './ui/map-dialog';
 import { Ledger } from './ui/ledger';
@@ -51,10 +52,12 @@ const PLUGIN_READ_LIMIT = 400;
             <div><strong>室內家具剛好 {{ readLimit }} 件。</strong>如果這份檔案是用遊戲內插件存的，可能被讀取上限截斷，實際件數也許更多。</div>
           </div>
         }
+        @if (has3d) {
         <div class="view-switch seg" role="group" aria-label="檢視">
           <button type="button" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">採購清單</button>
           <button type="button" [attr.aria-pressed]="view() === '3d'" (click)="view.set('3d')">3D 檢視</button>
         </div>
+        }
         @if (view() === '3d') {
           <!-- three.js 只在打開 3D 檢視時才下載 -->
           @defer {
@@ -94,6 +97,8 @@ export class App {
   protected readonly readLimit = PLUGIN_READ_LIMIT;
   /** 採購清單或 3D 檢視;不記住,每次開啟從清單開始 */
   protected readonly view = signal<'list' | '3d'>('list');
+  /** 模型網址還沒設定時(正式站在填入 R2 網址前)不顯示 3D 切換 */
+  protected readonly has3d = modelHost() !== '';
   protected readonly house = (s: string) => HOUSE[s] ?? (s || '未知');
   protected readonly kinds = computed(() => {
     const l = this.store.list();

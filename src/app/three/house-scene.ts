@@ -79,6 +79,10 @@ export class HouseScene {
   private disposed = false;
   private level = '';
   private showCeiling = false;
+  /** build 的世代;換佈局檔時遞增,舊一輪 build 的非同步結果就不再加進場景 */
+  private generation = 0;
+  /** 這一輪 build 額外建立、clear 時要釋放的材質與貼圖 */
+  private readonly owned: { dispose(): void }[] = [];
 
   constructor(
     private readonly host: HTMLElement,
@@ -100,6 +104,7 @@ export class HouseScene {
   /** 初始化顯示卡;WebGPU 不可用時 three.js 會自動改用 WebGL 2 */
   async init(): Promise<void> {
     await this.renderer.init();
+    if (this.disposed) return;
     this.ktx2.detectSupport(this.renderer);
     const pmrem = new PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -120,6 +125,8 @@ export class HouseScene {
   /** 依場景清單載入;先載房屋本體,再載家具 */
   async build(plan: ScenePlan, onProgress: (p: LoadProgress) => void): Promise<void> {
     this.clear();
+    const gen = this.generation;
+    const stale = () => gen !== this.generation || this.disposed;
     const progress: LoadProgress = {
       done: 0,
       total: plan.shell.length + plan.furniture.length,
@@ -148,19 +155,24 @@ export class HouseScene {
     await Promise.all(
       plan.shell.map(async (part) => {
         const obj = await this.instance(part.mesh);
+        if (stale()) return;
         if (!obj) return tick(false);
         place(obj, part);
         obj.userData = { level: part.level, ceiling: part.ceiling };
         await this.swapMaterials(obj, part.materials);
+        if (stale()) return;
         this.root.add(obj);
         tick(true);
       }),
     );
+    if (stale()) return;
     this.frame(plan);
 
     await Promise.all(
       plan.furniture.map(async (f) => {
-        const obj = (f.mesh && (await this.instance(f.mesh))) || placeholder();
+        const loaded = f.mesh ? await this.instance(f.mesh) : null;
+        if (stale()) return;
+        const obj = loaded ?? this.placeholder();
         place(obj, f);
         obj.userData = {
           level: f.level,
@@ -173,9 +185,10 @@ export class HouseScene {
         };
         this.applyMaterials(obj, f.dye);
         this.root.add(obj);
-        tick(!!f.mesh);
+        tick(!!loaded);
       }),
     );
+    if (stale()) return;
     this.applyVisibility();
   }
 
@@ -212,15 +225,18 @@ export class HouseScene {
     this.resizeObserver?.disconnect();
     this.controls.dispose();
     this.clear();
+    for (const p of this.placeholderParts ?? []) p.dispose();
     this.ktx2.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
 
   private clear(): void {
+    this.generation++;
     this.root.clear();
     for (const m of this.dyedCache.values()) m.dispose();
     this.dyedCache.clear();
+    for (const o of this.owned.splice(0)) o.dispose();
   }
 
   private async load(path: string): Promise<GLTF | null> {
@@ -232,6 +248,8 @@ export class HouseScene {
     try {
       return await p;
     } catch {
+      // 失敗的不快取,下次重建時重試
+      if (this.cache.get(path) === p) this.cache.delete(path);
       return null;
     }
   }
@@ -268,15 +286,21 @@ export class HouseScene {
             const t = (tiled as unknown as Record<string, Texture | null>)[key];
             if (!t) continue;
             const c = t.clone();
+            this.owned.push(c);
             c.wrapS = c.wrapT = RepeatWrapping;
             c.repeat.set(tiling, tiling);
             (tiled as unknown as Record<string, Texture>)[key] = c;
           }
+          this.owned.push(tiled);
           return tiled;
         }
         return m;
       });
       this.materialCache.set(path, p);
+      // 載入失敗的不快取,下次重建時重試
+      void p.then((m) => {
+        if (!m && this.materialCache.get(path) === p) this.materialCache.delete(path);
+      });
     }
     return p;
   }
@@ -333,15 +357,34 @@ export class HouseScene {
       if (k === 'id' || k === 'uuid') continue;
       (nm as unknown as Record<string, unknown>)[k] = (m as unknown as Record<string, unknown>)[k];
     }
+    let linearMask: Texture | null = null;
     if (mask) {
-      mask.colorSpace = NoColorSpace;
+      // 複製一份再改線性,不動其他沒染色的實例共用的那張
+      linearMask = mask.clone();
+      linearMask.colorSpace = NoColorSpace;
+      this.owned.push(linearMask);
       (nm as unknown as { specularColorMap: Texture | null }).specularColorMap = null;
     }
-    const k = mask ? texture(mask).b : float(1);
+    const k = linearMask ? texture(linearMask).b : float(1);
     const tint = color(new Color(`#${hex}`));
+    // materialColor 是 vec3(貼圖 × 顏色),alpha 由材質另外處理
     nm.colorNode = materialColor.mul(mix(vec3(1, 1, 1), tint, k.mul(this.dyeOn)));
     this.dyedCache.set(key, nm);
     return nm;
+  }
+
+  private placeholderParts?: [BoxGeometry, Material];
+  /** 沒有模型的家具:半透明灰色方塊,仍然可以點選;幾何與材質共用一份 */
+  private placeholder(): Object3D {
+    this.placeholderParts ??= [
+      new BoxGeometry(0.4, 0.4, 0.4),
+      new MeshStandardNodeMaterial({ color: 0x777777, transparent: true, opacity: 0.6 }),
+    ];
+    const box = new Mesh(...this.placeholderParts);
+    box.position.y = 0.2;
+    const g = new Group();
+    g.add(box);
+    return g;
   }
 
   /** 第一次載入時,讓鏡頭從斜上方看整間房子 */
@@ -398,16 +441,4 @@ function place(obj: Object3D, p: Placement): void {
   obj.position.set(...p.position);
   obj.quaternion.set(...p.quaternion);
   obj.scale.set(...p.scale);
-}
-
-/** 沒有模型的家具:半透明灰色方塊,仍然可以點選 */
-function placeholder(): Object3D {
-  const box = new Mesh(
-    new BoxGeometry(0.4, 0.4, 0.4),
-    new MeshStandardNodeMaterial({ color: 0x777777, transparent: true, opacity: 0.6 }),
-  );
-  box.position.y = 0.2;
-  const g = new Group();
-  g.add(box);
-  return g;
 }

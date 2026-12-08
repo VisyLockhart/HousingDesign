@@ -36,4 +36,5 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(port, () => console.log(`模型:${root}\n網址:http://localhost:${port}/`));
+  // 只聽本機,區網上的其他裝置讀不到
+}).listen(port, '127.0.0.1', () => console.log(`模型:${root}\n網址:http://127.0.0.1:${port}/`));

@@ -19,7 +19,7 @@ Visy · 2026-12-08
 
 - 3D 頁面骨架已合併:`src/app/three/scene-plan.ts`(純資料轉換,有測試)、`house-scene.ts`(three.js WebGPURenderer,不支援時自動用 WebGL 2)、`ui/house-viewer.ts`(`@defer` 載入)。
 - 用 `tools/.cache/poc/test.json`(小型屋、Mist)實測:WebGPU 正常繪製,地板、牆紙替換正確,服裝展示櫃套上預設染色,點家具顯示繁中名稱,沒有主控台錯誤。
-- **正式站的模型網址還是空的**(`src/app/three/model-host.ts` 的 `MODEL_HOST_PROD`),正式站切到 3D 會顯示「模型網址尚未設定」。
+- **正式站的模型網址還是空的**(`src/app/three/model-host.ts` 的 `MODEL_HOST_PROD`),填入前正式站不顯示「3D 檢視」切換,只有開發環境看得到。
 
 ## 待辦(依順序)
 
