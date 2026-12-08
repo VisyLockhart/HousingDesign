@@ -1,0 +1,39 @@
+# 安全檢查(D-0001):正式依賴的已知漏洞、誤 commit 的金鑰。
+# 任何一項失敗都不應合併。
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # 每週一 01:00 UTC 重跑:沒有新 commit 時,新公布的漏洞也能被發現
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deps:
+    name: 正式依賴(npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # 只檢查會打包給使用者的正式依賴;開發工具的漏洞另外追蹤
+      - run: npm audit --omit=dev --audit-level=high
+
+  secrets:
+    name: 金鑰掃描(gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 掃描完整 git 歷史
+      # 用官方映像而不是 gitleaks-action:後者在 Organization 的 repo 需要授權金鑰
+      - run: >-
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /repo --redact --no-banner -v
