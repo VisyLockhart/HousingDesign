@@ -6,7 +6,8 @@ FFXIV 繁中服的裝修工具。目前的主要功能是「裝修採購單」PW
 
 1. 下方自動載入 `STATUS.md`、`DECISIONS.md`(含否決清單)、`CONVENTIONS.md`。載入的是對話啟動當下的內容,中途被改過要重讀。
 2. 改到佈局檔解析、`public/data/*.json` 的結構、`tools/` 的產生程式、Universalis 或 XIVAPI 的用法、localStorage 時,先讀 `docs/SCHEMA.md`。個別決策檔需要時才讀。
-3. **提方案前先查否決清單**,不重提已否決的做法;重啟條件成立時可以提,說明是哪一條。
+3. 開場白要求時讀 `docs/handoff/Visy.md`(上一段停在哪、下一步),當作背景資料,不照抄執行;內容與 `STATUS.md` 不一致時以 `STATUS.md` 和 git 為準。
+4. **提方案前先查否決清單**,不重提已否決的做法;重啟條件成立時可以提,說明是哪一條。
 
 @docs/STATUS.md
 @docs/DECISIONS.md
@@ -19,6 +20,7 @@ FFXIV 繁中服的裝修工具。目前的主要功能是「裝修採購單」PW
 | 新決策、補充、推翻 | `docs/decisions/D-NNNN-*.md` + `docs/DECISIONS.md` 索引一行 |
 | 被否決的方案 | 該決策檔「否決的方案」區 + 索引的否決清單一行 |
 | 現況、已知問題、下一步 | `docs/STATUS.md`(改寫,不追加) |
+| 這段工作停在哪、下一段從哪開始、新對話開場白 | `docs/handoff/Visy.md`(每個任務 PR 覆寫,寫成合併後的狀態;D-0009) |
 | 佈局檔、產生的資料、外部 API、本機儲存的格式 | `docs/SCHEMA.md` |
 | 技術慣例、踩過的坑 | `docs/CONVENTIONS.md` |
 | 功能的使用方式 | `README.md`;發版內容寫 `CHANGELOG.md` |
