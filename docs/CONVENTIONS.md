@@ -35,6 +35,7 @@
 | 發版同步改 `package.json` 的 `version`、`src/app/version.ts`、`CHANGELOG.md`,打 `vX.Y.Z` 標籤 | `npm test` 會檢查兩個版本號一致;版本號顯示在 App 裡 | D-0003 |
 | 部署用 `--base-href /HousingDesign/`;程式裡的資源路徑用相對路徑或 `document.baseURI` | GitHub Pages 的網址有子路徑,絕對路徑 `/data/...` 會 404 | D-0003 |
 | 新增要離線可用的檔案時,同步檢查 `ngsw-config.json` 的 `assetGroups` / `dataGroups` | 沒列進去的檔案不會被 Service Worker 快取 | D-0003 |
+| TypeScript 版本跟著 Angular 的 peer 範圍走,不單獨升主版號;Dependabot 已忽略 typescript `>=7` | `@angular/build` 鎖 `typescript >=6.0 <6.1`,超出就 `npm ci` 失敗 | R-009 |
 | `npm run data` 下載新地圖時需要 PATH 上有 ffmpeg;下載的 CSV 暫存在 `tools/.cache/` | 底圖要轉成 WebP | D-0006 |
 
 ## 4. 介面

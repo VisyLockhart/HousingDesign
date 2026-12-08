@@ -25,3 +25,7 @@
 
 - **Visy 決定:** PWA、版本更新參考 eranaut、樣式參考 eranaut 深色主題。
 - **Claude 擬定、尚未有人逐項確認(有異議可改):** 第 3 ~ 5 點。
+
+## 否決的方案
+
+- **升級到 TypeScript 7(R-009,2026-12-08):** Dependabot #3 把 typescript 從 6.0.3 升到 7.0.2,CI 的 `npm ci` 失敗(ERESOLVE):`@angular/build@22.3.0` 的 peer 要求 `typescript >=6.0 <6.1`。`.github/dependabot.yml` 已設定忽略 typescript `>=7`。重啟條件:Angular 的 peer 範圍納入 TS 7(通常隨 Angular 主版號升級)。決定者:Visy(方向)、Claude(做法,有異議可改)。

@@ -51,3 +51,4 @@
 | R-006 | Universalis 一次查 100 件 | 實測常逾時(504) | D-0004:一次 40 件 | Universalis 回應明顯改善 | 2026-12-07 |
 | R-007 | 沿用 eranaut 的灰機 wiki NPC 資料 | 只涵蓋製作素材 | D-0006:從解包資料計算 | 有涵蓋家具與兌換的繁中資料來源 | 2026-12-07 |
 | R-008 | 粒子、毛玻璃或常駐動畫 | 清單要長時間閱讀,會干擾 | D-0007:只在總價算好時一次 | 加入非清單類的展示頁面 | 2026-12-07 |
+| R-009 | 讓 Dependabot 把 TypeScript 升到 7 | Angular 22 的 `@angular/build` 只接受 `>=6.0 <6.1`,`npm ci` 失敗 | D-0003;`dependabot.yml` 忽略 typescript `>=7` | Angular 的 peer 範圍納入 TS 7 | 2026-12-08 |

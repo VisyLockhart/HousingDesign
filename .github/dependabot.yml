@@ -13,6 +13,10 @@ updates:
       semver-major-days: 14
       semver-minor-days: 7
       semver-patch-days: 7
+    ignore:
+      # Angular 22 的 @angular/build 要求 typescript >=6.0 <6.1,TS 7 裝不起來(R-009)
+      - dependency-name: typescript
+        versions: ['>=7']
     groups:
       # Angular 各套件要一起升級
       angular:
