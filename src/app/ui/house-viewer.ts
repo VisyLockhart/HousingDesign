@@ -306,13 +306,11 @@ export class HouseViewer {
     if (!shells.sizes[plan.size])
       this.error.set(`不認得的房型「${plan.size || '空白'}」，只顯示家具。`);
     this.plan.set(plan);
+    // 場景在 build 開始時也選這一層;載入中可以換樓層,載完不再重設
+    this.level.set(plan.levels.includes('Ground Floor') ? 'Ground Floor' : (plan.levels[0] ?? ''));
     await scene.build(plan, (p) => {
       if (run === this.building) this.progress.set(p);
     });
-    if (run !== this.building || this.scene !== scene) return;
-    const l = plan.levels.includes('Ground Floor') ? 'Ground Floor' : (plan.levels[0] ?? '');
-    this.level.set(l);
-    scene.setLevel(l);
   }
 }
 

@@ -123,6 +123,8 @@ const LEVEL_Y: Record<string, number> = { Basement: -7, 'Upper Floor': 7 };
 const levelY = (level: string) => LEVEL_Y[level] ?? 0;
 /** 不切時裁切面的高度(公尺),比任何房子都高 */
 const NO_SECTION = 1e4;
+/** 逐批顯示新物件時,一格繪製的目標時間(毫秒) */
+const COMPILE_FRAME_MS = 100;
 
 /** TRAA 停下來後再畫幾格讓畫面收斂(之後就不再繪製) */
 const SETTLE_FRAMES = 24;
@@ -271,8 +273,9 @@ export class HouseScene {
       if (o instanceof Mesh && !Array.isArray(o.material)) (o.material as Material).needsUpdate = true;
     });
     this.monitor.reset();
-    // 只開關燈光,不動鏡頭(樓層動畫進行中時不打斷)
-    this.applyVisibility(null);
+    // 只開關燈光,不動鏡頭(樓層動畫進行中時不打斷)。
+    // 材質都標了重編,燈光沒變也要全部重新排隊,否則下一格會同步編完所有看得到的物件
+    this.applyVisibility(null, true);
   }
 
   /**
@@ -353,6 +356,9 @@ export class HouseScene {
     };
     onProgress({ ...progress });
     this.loading = true;
+    // 一開始就只開目前樓層的燈與物件:著色器的快取鍵包含開著的燈,
+    // 先全部開著載入、最後才關掉,每個材質會被編譯兩次(大型屋實測卡住約 1 分鐘)
+    this.level = firstLevel(plan);
 
     // 每層最多幾盞依畫質而定:先全部建好,applyVisibility 依等級開關
     const rank = new Map(
@@ -372,6 +378,7 @@ export class HouseScene {
         // 這盞在哪些上限下保留
         keep: [...rank].filter(([, set]) => set.has(l)).map(([n]) => n),
       };
+      light.visible = this.shown(light);
       this.root.add(light);
     }
     for (const w of plan.windowLights) {
@@ -388,6 +395,7 @@ export class HouseScene {
         w.position[2] + w.direction[2],
       );
       light.userData = { level: w.level, light: 'window' };
+      light.visible = this.shown(light);
       this.root.add(light);
     }
     this.sunFrom = sunDirection(plan.windowLights);
@@ -402,12 +410,13 @@ export class HouseScene {
         await this.swapMaterials(obj, part.materials);
         if (stale()) return;
         shadows(obj);
-        this.root.add(obj);
+        await this.reveal(obj);
+        if (stale()) return;
         tick(true);
       }),
     );
     if (stale()) return;
-    this.frame(plan);
+    this.frame();
     this.applySection();
     this.fitSun();
 
@@ -428,7 +437,8 @@ export class HouseScene {
         };
         this.applyMaterials(obj, f.dye);
         shadows(obj);
-        this.root.add(obj);
+        await this.reveal(obj);
+        if (stale()) return;
         tick(!!loaded);
       }),
     );
@@ -509,6 +519,7 @@ export class HouseScene {
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.cameraAnim);
+    for (const r of this.afterDraw.splice(0)) r();
     this.resizeObserver?.disconnect();
     this.controls.dispose();
     this.clear();
@@ -523,6 +534,8 @@ export class HouseScene {
 
   private clear(): void {
     this.generation++;
+    // 舊一輪還在排隊編譯的,直接放行(它們的 build 已經過期)
+    for (const b of this.toCompile.splice(0)) b.done();
     this.loading = false;
     this.root.clear();
     for (const m of this.dyedCache.values()) m.dispose();
@@ -679,12 +692,12 @@ export class HouseScene {
   }
 
   /** 第一次載入時,讓鏡頭從斜上方看整間房子 */
-  private frame(plan: ScenePlan): void {
+  private frame(): void {
     const box = new Box3().setFromObject(this.root);
     if (box.isEmpty()) box.set(new Vector3(-8, -1, -8), new Vector3(8, 4, 8));
     const center = box.getCenter(new Vector3());
     const size = box.getSize(new Vector3()).length();
-    this.level = plan.levels.includes('Ground Floor') ? 'Ground Floor' : (plan.levels[0] ?? '');
+    // 樓層在 build 開始時已設好;載入中使用者換過樓層就沿用他的選擇
     center.y = levelY(this.level);
     this.controls.target.copy(center);
     // 直向畫面(手機)水平視角較窄,拉遠一點才放得下
@@ -720,21 +733,117 @@ export class HouseScene {
   }
 
   /** 依樓層、天花板與畫質開關物件與燈光;animate 時鏡頭平滑移到該層,null 不動鏡頭 */
-  private applyVisibility(animate: boolean | null): void {
-    const pr = this.profile;
+  private applyVisibility(animate: boolean | null, force = false): void {
+    const before = this.lightKey();
+    for (const o of this.root.children) if (o.userData['light']) o.visible = this.shown(o);
+    // 開著的燈變了(換樓層、換畫質),著色器都要重編:看得到的物件先藏起來,分批編好再顯示
+    const relit = force || this.lightKey() !== before;
     for (const o of this.root.children) {
-      const level = o.userData['level'] as string | undefined;
-      const onLevel = !this.level || !level || level === this.level;
-      let on = onLevel && (this.showCeiling || !o.userData['ceiling']);
-      const kind = o.userData['light'] as string | undefined;
-      if (kind === 'point') {
-        const keep = o.userData['keep'] as number[];
-        on &&= pr.maxPointLights > 0 && keep.includes(pr.maxPointLights);
-      } else if (kind === 'window') on &&= pr.windowLights;
-      o.visible = on;
+      if (o.userData['light']) continue;
+      const want = this.shown(o);
+      if (want && (relit || !o.visible)) {
+        o.visible = false;
+        this.enqueue(o, () => {});
+      } else if (!want) o.visible = false;
     }
+    void this.compileQueued();
     if (animate !== null) this.moveToLevel(animate);
     this.requestRender();
+  }
+
+  /** 目前開著的燈(著色器的快取鍵包含這個) */
+  private lightKey(): string {
+    return this.root.children
+      .filter((o) => o.userData['light'] && o.visible)
+      .map((o) => o.id)
+      .join(',');
+  }
+
+  /** 依樓層、天花板與畫質,這個物件或燈光該不該顯示 */
+  private shown(o: Object3D): boolean {
+    const pr = this.profile;
+    const level = o.userData['level'] as string | undefined;
+    const onLevel = !this.level || !level || level === this.level;
+    let on = onLevel && (this.showCeiling || !o.userData['ceiling']);
+    const kind = o.userData['light'] as string | undefined;
+    if (kind === 'point') {
+      const keep = o.userData['keep'] as number[];
+      on &&= pr.maxPointLights > 0 && keep.includes(pr.maxPointLights);
+    } else if (kind === 'window') on &&= pr.windowLights;
+    return on;
+  }
+
+  /** 等著顯示的物件(第一次顯示時,繪製會同步編譯它的著色器) */
+  private readonly toCompile: { obj: Object3D; done: () => void }[] = [];
+  private compiling = false;
+  /** 每格多顯示幾件;依上一格的繪製時間調整 */
+  private batch = 2;
+  /** 畫完一格時通知 */
+  private readonly afterDraw: (() => void)[] = [];
+  private lastDrawMs = 0;
+
+  /**
+   * 載入的物件加進場景。不一次全部顯示:新材質第一次繪製時才同步編譯著色器,
+   * 一格裡編幾百個會整頁凍結(大型屋實測約 1 分鐘),所以每格只多顯示一小批。
+   * 看不到的(其他樓層)切過去時才顯示、才編。
+   */
+  private reveal(obj: Object3D): Promise<void> {
+    const show = this.shown(obj);
+    obj.visible = false;
+    this.root.add(obj);
+    if (!show) return Promise.resolve();
+    return new Promise((done) => {
+      this.enqueue(obj, done);
+      void this.compileQueued();
+    });
+  }
+
+  /** 排隊等編譯;已在隊伍裡的物件不重複排,只把 done 接上去 */
+  private enqueue(obj: Object3D, done: () => void): void {
+    const queued = this.toCompile.find((b) => b.obj === obj);
+    if (!queued) {
+      this.toCompile.push({ obj, done });
+      return;
+    }
+    const prev = queued.done;
+    queued.done = () => {
+      prev();
+      done();
+    };
+  }
+
+  private async compileQueued(): Promise<void> {
+    if (this.compiling) return;
+    this.compiling = true;
+    // 每一輪從小批開始:上一輪結束時可能已經放大,換畫質後材質都要重編,一次太多又會卡住
+    this.batch = 2;
+    let batch: { obj: Object3D; done: () => void }[] = [];
+    try {
+      while (this.toCompile.length && !this.disposed) {
+        batch = this.toCompile.splice(0, Math.round(this.batch));
+        // 排隊後又被藏起來(換樓層)的不必編,這格只顯示仍要顯示的
+        let showing = 0;
+        for (const b of batch)
+          if (b.obj.parent === this.root && this.shown(b.obj)) {
+            b.obj.visible = true;
+            showing++;
+          }
+        if (showing) {
+          await new Promise<void>((r) => {
+            this.afterDraw.push(r);
+            this.requestRender();
+          });
+          // 一格目標約 COMPILE_FRAME_MS:太慢就減半,很快就加倍
+          if (this.lastDrawMs > COMPILE_FRAME_MS * 1.5) this.batch = Math.max(1, this.batch / 2);
+          else if (this.lastDrawMs < COMPILE_FRAME_MS / 2) this.batch = Math.min(32, this.batch * 2);
+        }
+        for (const b of batch.splice(0)) b.done();
+      }
+    } finally {
+      // 出錯或中途結束時也放行,不讓 build 永遠等下去
+      for (const b of batch) b.done();
+      this.compiling = false;
+    }
   }
 
   /** 鏡頭與目標一起上下移到目前樓層的高度 */
@@ -798,10 +907,17 @@ export class HouseScene {
     this.pending = false;
     if (this.disposed || this.framesLeft <= 0) return;
     this.framesLeft--;
-    if (this.pipeline) this.pipeline.render();
-    else this.renderer.render(this.scene, this.camera);
-    // 載入中(上傳貼圖、編譯著色器)的卡頓不算
-    if (!this.loading && this.monitor.frame(now)) this.onSlow?.();
+    const t0 = performance.now();
+    try {
+      if (this.pipeline) this.pipeline.render();
+      else this.renderer.render(this.scene, this.camera);
+    } finally {
+      // 繪製出錯也要放行排隊,否則 compileQueued 永遠停在等這一格
+      this.lastDrawMs = performance.now() - t0;
+      for (const r of this.afterDraw.splice(0)) r();
+    }
+    // 載入中、逐批顯示新物件(上傳貼圖、編譯著色器)的卡頓不算
+    if (!this.loading && !this.compiling && this.monitor.frame(now)) this.onSlow?.();
     if (this.framesLeft > 0) {
       this.pending = true;
       requestAnimationFrame((t) => this.draw(t));
@@ -817,6 +933,11 @@ function shadows(obj: Object3D): void {
     o.castShadow = !m.transparent;
     o.receiveShadow = true;
   });
+}
+
+/** 一開始顯示的樓層:有一樓就是一樓,否則第一個 */
+function firstLevel(plan: ScenePlan): string {
+  return plan.levels.includes('Ground Floor') ? 'Ground Floor' : (plan.levels[0] ?? '');
 }
 
 function place(obj: Object3D, p: Placement): void {
