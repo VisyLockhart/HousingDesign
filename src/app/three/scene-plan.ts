@@ -144,6 +144,42 @@ export function levelOfZ(zCm: number): string {
 }
 
 /**
+ * 各樓層地板面的高度(公尺,three.js 的 Y)。2026-12-08 在 Re:MakePlace 用吸附把椅子放到大型屋三層的地板上,
+ * 存檔高度是 -700、0、700 公分,和房屋本體的地板一致。
+ */
+export const FLOOR_Y: Record<string, number> = { Basement: -7, 'Ground Floor': 0, 'Upper Floor': 7 };
+
+/** 家具伸進別的樓層至少多少公尺,才在那一層也顯示(擋掉為了避免閃爍而略低於地板的家具) */
+export const SPAN_MIN = 0.05;
+
+/**
+ * 看這一層時畫到多高(公尺):上一層的地板面;最上層不設限。
+ * 跨樓層的家具(見 levelsSpanned)在別層的部分會被切掉,不會浮在這一層上方。
+ */
+export function levelTop(level: string): number {
+  const i = LEVELS.indexOf(level as (typeof LEVELS)[number]);
+  const next = i >= 0 ? LEVELS[i + 1] : undefined;
+  return next ? FLOOR_Y[next] : Infinity;
+}
+
+/**
+ * 家具在哪些樓層顯示:原點所在的樓層(`home`),加上外接框伸進去至少 SPAN_MIN 的樓層。
+ * FFXIV 裝修常把家具沉到地板下、抬到天花板上,只露出一部分和其他家具組合;例如把書櫃沉到一樓地板下,
+ * 只露出頂端當平台,原點在地下室,但要在一樓看得到。
+ * 每層的範圍從該層地板面到上一層地板面(最下層往下、最上層往上不設限),含天花板與樓板。
+ * 回傳的順序由下往上。
+ */
+export function levelsSpanned(minY: number, maxY: number, home: string): string[] {
+  return LEVELS.filter((level, i) => {
+    if (level === home) return true;
+    const lo = i === 0 ? -Infinity : FLOOR_Y[level];
+    const next = LEVELS[i + 1];
+    const hi = next ? FLOOR_Y[next] : Infinity;
+    return Math.min(maxY, hi) - Math.max(minY, lo) >= SPAN_MIN;
+  });
+}
+
+/**
  * 佈局檔的 District 名稱 → 內裝風格資料夾名;不認得時用該房型的預設風格。
  * Re:MakePlace 存 `The Goblet`,遊戲內插件存 `Goblet`、`Lavender Beds`、`Minimalist`、`Dark Minimalist`,
  * 名稱一律去掉 `The `、空白並轉小寫後,先查對照表,再比對資料夾名。

@@ -78,6 +78,9 @@ import {
 import { CameraView, ease, focusView, isClick, lerpView } from './camera-focus';
 import {
   dyeModeOf,
+  FLOOR_Y,
+  levelTop,
+  levelsSpanned,
   sunDirection,
   usesAlphaCutout,
   type FurniturePart,
@@ -118,9 +121,8 @@ const TEXTURE_KEYS = [
   'alphaMap',
 ] as const;
 
-/** 各樓層的鏡頭高度(公尺) */
-const LEVEL_Y: Record<string, number> = { Basement: -7, 'Upper Floor': 7 };
-const levelY = (level: string) => LEVEL_Y[level] ?? 0;
+/** 各樓層地板面的高度(公尺),鏡頭與剖面以它為準 */
+const levelY = (level: string) => FLOOR_Y[level] ?? 0;
 /** 不切時裁切面的高度(公尺),比任何房子都高 */
 const NO_SECTION = 1e4;
 /** 逐批顯示新物件時,一格繪製的目標時間(毫秒) */
@@ -432,8 +434,11 @@ export class HouseScene {
         if (stale()) return;
         const obj = loaded ?? this.placeholder();
         place(obj, f);
+        const box = new Box3().setFromObject(obj);
         obj.userData = {
           level: f.level,
+          // 沉到地板下、伸出天花板的家具,在它伸進去的樓層也顯示
+          levels: box.isEmpty() ? [f.level] : levelsSpanned(box.min.y, box.max.y, f.level),
           picked: {
             itemId: f.itemId,
             name: f.name,
@@ -462,7 +467,7 @@ export class HouseScene {
 
   /**
    * 剖面高度:切掉目前樓層地板以上 height 公尺的房屋與家具(「封層」蓋法用家具當天花板時,從上方看得到房間)。
-   * null 不切。換樓層時跟著該層的地板高度。
+   * null 不切,但仍切在上一層的地板面(levelTop):伸進上一層的家具不會浮在這一層上方。換樓層時跟著該層的地板高度。
    */
   setSection(height: number | null): void {
     this.sectionHeight = height;
@@ -471,7 +476,9 @@ export class HouseScene {
 
   private applySection(): void {
     const h = this.sectionHeight;
-    this.section.constant = h === null ? NO_SECTION : levelY(this.level) + h;
+    const top = levelTop(this.level);
+    const cut = h === null ? NO_SECTION : levelY(this.level) + h;
+    this.section.constant = Math.min(cut, Number.isFinite(top) ? top : NO_SECTION);
     this.requestRender();
   }
 
@@ -768,7 +775,9 @@ export class HouseScene {
   private shown(o: Object3D): boolean {
     const pr = this.profile;
     const level = o.userData['level'] as string | undefined;
-    const onLevel = !this.level || !level || level === this.level;
+    const levels = o.userData['levels'] as string[] | undefined;
+    const onLevel =
+      !this.level || !level || level === this.level || !!levels?.includes(this.level);
     let on = onLevel && (this.showCeiling || !o.userData['ceiling']);
     const kind = o.userData['light'] as string | undefined;
     if (kind === 'point') {

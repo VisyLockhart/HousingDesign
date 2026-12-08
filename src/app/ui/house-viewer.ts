@@ -132,7 +132,10 @@ export class HouseViewer {
   protected readonly ceiling = signal(false);
   protected readonly dye = signal(true);
   protected readonly picked = signal<Picked | null>(null);
-  /** 剖面高度(離樓層地板的公尺數);null 不切。一層樓高 7 公尺,拉到最右邊就是不切 */
+  /**
+   * 剖面高度(離樓層地板的公尺數);null 是「不切」。一層樓高 7 公尺,拉到最右邊就是不切。
+   * 「不切」仍畫到上一層的地板面為止(house-scene 的 applySection),最上層才完全不切。
+   */
   protected readonly section = signal<number | null>(null);
   protected readonly sectionMin = 0.5;
   protected readonly sectionMax = 7;

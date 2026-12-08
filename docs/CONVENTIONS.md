@@ -86,19 +86,26 @@
 - **之後:** 座標一律經 `layout-file.ts` 的 `locationToCm` 依 `interiorScale` 換成公分;District 經 `resolveStyle` 比對資料夾名(`SCHEMA.md` §1)。
 - **來源:** 2026-12-08 用插件存的真實大型屋佈局檔與 Re:MakePlace 截圖對照發現
 
+### 家具的樓層只看原點,沉到地板下的家具不見
+
+- **現象:** 沉到一樓地板下、只露出頂端的書櫃,看一樓時整件不見。
+- **根因:** 樓層只依原點高度判斷(`levelOfZ`),一次只顯示一層。沉下地板、伸出天花板是 FFXIV 裝修的技巧。
+- **之後:** 在哪幾層顯示看外接框(`scene-plan.ts` 的 `levelsSpanned`),每層畫到上一層地板面(`levelTop`);樓層地板高度只在 `FLOOR_Y` 一處。
+- **來源:** 2026-12-09 Visy 對照 Re:MakePlace 截圖發現
+
 ### 背景材質照貼圖 alpha 裁切,家具缺一塊
 
-- **現象:**吧台、吧椅在 3D 檢視少了木邊、木框,上面的東西像浮在半空。
-- **根因:**`M_bg`、`M_bgColorChange` 在 UE 是 Masked,但底色貼圖的 alpha 不是透明度。
-- **之後:**這兩類材質在 `house-scene.ts` 載入 GLB 時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`);新增要裁切或不裁切的母材質時改那一處並補測試。
-- **來源:**2026-12-08 Visy 對照 Re:MakePlace 截圖發現
+- **現象:** 吧台、吧椅在 3D 檢視少了木邊、木框,上面的東西像浮在半空。
+- **根因:** `M_bg`、`M_bgColorChange` 在 UE 是 Masked,但底色貼圖的 alpha 不是透明度。
+- **之後:** 這兩類材質在 `house-scene.ts` 載入 GLB 時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`);新增要裁切或不裁切的母材質時改那一處並補測試。
+- **來源:** 2026-12-08 Visy 對照 Re:MakePlace 截圖發現
 
 ### `_s` 貼圖不是高光顏色,也不是染色遮罩
 
-- **現象:**東洋書櫃染黑仍是灰白;地板墊、沙發染深藍時偏酒紅。
-- **根因:**轉檔把 `_s` 放在 `specularColorMap`,頁面原本拿它的藍色通道當染色遮罩;實際遮罩是底色貼圖的 alpha。`_s` 紅色通道高,留在高光會讓深色偏紅。
-- **之後:**染色遮罩讀底色貼圖 alpha(`dyed`);載入 GLB 時拿掉所有材質的 `specularColorMap`(`prepareMaterials`)。改母材質的染色方式時改 `scene-plan.ts` 的 `dyeModeOf` 與 `catalog.mjs` 的 `dyeMode`,兩處一致並補測試。
-- **來源:**2026-12-09 Visy 對照 Re:MakePlace 截圖發現,解碼貼圖統計確認
+- **現象:** 東洋書櫃染黑仍是灰白;地板墊、沙發染深藍時偏酒紅。
+- **根因:** 轉檔把 `_s` 放在 `specularColorMap`,頁面原本拿它的藍色通道當染色遮罩;實際遮罩是底色貼圖的 alpha。`_s` 紅色通道高,留在高光會讓深色偏紅。
+- **之後:** 染色遮罩讀底色貼圖 alpha(`dyed`);載入 GLB 時拿掉所有材質的 `specularColorMap`(`prepareMaterials`)。改母材質的染色方式時改 `scene-plan.ts` 的 `dyeModeOf` 與 `catalog.mjs` 的 `dyeMode`,兩處一致並補測試。
+- **來源:** 2026-12-09 Visy 對照 Re:MakePlace 截圖發現,解碼貼圖統計確認
 
 ### Re:MakePlace 的佈局檔是 UTF-16
 
