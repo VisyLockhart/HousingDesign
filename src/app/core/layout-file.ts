@@ -34,6 +34,23 @@ export interface LayoutFile {
 
 export class LayoutFileError extends Error {}
 
+/**
+ * 把檔案的位元組轉成文字。Re:MakePlace 存的是 UTF-16 LE 加 BOM,MakePlace 與插件是 UTF-8。
+ * 有 BOM 時依 BOM;沒有 BOM 時看前兩個位元組:佈局檔以 ASCII 的 `{` 開頭,
+ * 其中一個是 0 就是 UTF-16(0 在後是 LE、在前是 BE),否則當 UTF-8。
+ * 回傳的文字不含 BOM。
+ */
+export function decodeLayoutBytes(bytes: Uint8Array): string {
+  const [a, b, c] = bytes;
+  let encoding = 'utf-8';
+  if (a === 0xff && b === 0xfe) encoding = 'utf-16le';
+  else if (a === 0xfe && b === 0xff) encoding = 'utf-16be';
+  else if (a === 0xef && b === 0xbb && c === 0xbf) encoding = 'utf-8';
+  else if (bytes.length >= 2 && a !== 0 && b === 0) encoding = 'utf-16le';
+  else if (bytes.length >= 2 && a === 0 && b !== 0) encoding = 'utf-16be';
+  return new TextDecoder(encoding).decode(bytes);
+}
+
 /** 解析檔案內容;不是佈局檔時丟出 LayoutFileError(訊息直接給使用者看) */
 export function parseLayout(text: string, fileName: string): LayoutFile {
   let data: unknown;

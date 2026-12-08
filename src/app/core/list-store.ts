@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { GameDataStore } from './game-data';
-import { LayoutFile, LayoutFileError, parseLayout } from './layout-file';
+import { LayoutFile, LayoutFileError, decodeLayoutBytes, parseLayout } from './layout-file';
 import { BATCH_SIZE, MarketError, MarketPrice, fetchMarketBatch } from './market';
 import { PricedRow, priceRow, totals } from './pricing';
 import { Settings } from './settings';
@@ -66,7 +66,8 @@ export class ListStore {
       this.error.set('檔案超過 20 MB，不像是佈局檔。請確認選對了檔案。');
       return;
     }
-    await this.open(await file.text(), file.name, true);
+    // 不用 file.text():它一律當 UTF-8,讀不了 Re:MakePlace 的 UTF-16 檔
+    await this.open(decodeLayoutBytes(new Uint8Array(await file.arrayBuffer())), file.name, true);
   }
 
   private async open(text: string, name: string, remember: boolean): Promise<void> {
