@@ -45,3 +45,4 @@ Thumbs.db
 
 # 資料建置的下載暫存
 /tools/.cache
+/.claude/settings.local.json
