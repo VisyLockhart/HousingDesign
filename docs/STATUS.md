@@ -1,6 +1,6 @@
 # STATUS — 現況
 
-最後更新:2026-12-09(chore/3d-test-fixtures)
+最後更新:2026-12-09(docs/status-this-machine)
 
 只記「現在的狀態」。為什麼這樣決定見 `DECISIONS.md`;過程見 git 歷史與 PR。
 **更新方式是改寫,不是往下追加。**
@@ -47,7 +47,7 @@
 
 ## 4. 操作備忘
 
-- **本機:** `K:\Code\HousingDesign`;`npm start` 開發、`npm test`、`npm run build`。
+- **本機:** `D:\Projects\HousingDesign`(主要開發電腦,2026-12-09 確認 `npm ci`、`npm test`、`npm run build` 都正常);`npm start` 開發、`npm test`、`npm run build`。
 - **正式站:** <https://visylockhart.github.io/HousingDesign/>
 - **3D 測試資料:** `docs/test-data/large-house/`(大型屋佈局檔與 Re:MakePlace 對照截圖)。
-- **換電腦:** 本機轉出的模型(`tools/.cache/models/dist/`)不在 git;沒有它時 `npm start` 的 3D 讀不到模型,改用正式站或 `CONVENTIONS.md` §5 的 `/r2/` proxy。
+- **本機模型:** 轉出的模型(`tools/.cache/models/dist/`)不在 git,這台電腦有;`npm run models:serve` 後 `npm start` 的 3D 讀本機模型。在沒有模型的電腦改用正式站或 `CONVENTIONS.md` §5 的 `/r2/` proxy。
