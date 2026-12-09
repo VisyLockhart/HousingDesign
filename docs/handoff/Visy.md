@@ -1,4 +1,4 @@
-# 交接:換電腦繼續;3D 對照 Re:MakePlace 剩正式站驗證與隔離牆牆紙
+# 交接:3D 對照 Re:MakePlace 剩正式站驗證與隔離牆牆紙
 
 Visy · 2026-12-09
 
@@ -9,7 +9,7 @@ Visy · 2026-12-09
 
 3D 檢視和 Re:MakePlace 畫出來一致。Visy 用同一間大型屋對照 Re:MakePlace 截圖,逐項修不見的家具、細節與顏色。測試佈局檔與截圖在 `docs/test-data/large-house/`(說明見該資料夾的 `README.md`)。
 
-Visy 接下來**換一台電腦**繼續,原本那台的 `tools/.cache/` 不會跟過去。
+Visy 用兩台電腦,依時間輪流(見 `STATUS.md` §4):工作機 `D:\Projects\HousingDesign`(平日台灣時間 08:30~18:00)、開發機 `K:\Code\HousingDesign`(平日 18:00 以後)。這份交接寫於工作機。
 
 ## 先讀這些
 
@@ -25,18 +25,24 @@ Visy 接下來**換一台電腦**繼續,原本那台的 `tools/.cache/` 不會�
 - 背景材質不裁切(PR #19):吧台、吧椅完整。
 - 跨樓層的家具(PR #20):外接框伸進哪一層就在那一層也顯示(`levelsSpanned`),看一層時畫到上一層地板面(`levelTop`)。Re:MakePlace 的樓層高度實測是 -700、0、700 公分(`floors.json`),和房屋本體一致。
 - 染色(PR #21):遮罩改讀底色貼圖 alpha;`M_bgColorChange`(牆面收藏櫃)也染色;所有材質拿掉 `_s` 的高光顏色,深色染色不再偏酒紅。都在頁面載入時處理,R2 上的模型不必重轉。
-- 測試資料存進 repo(這個 PR)。
+- 測試資料存進 repo(PR #22)。
 
 這三項都只在內建瀏覽器、低畫質驗證過,**還沒在正式站、一般瀏覽器、手機看過**。
 
-## 換電腦後先做
+## 兩台電腦的環境
 
-1. `git clone`(或 `git pull`)後 `npm ci`,跑 `npm test`、`npm run build` 確認環境。
-2. 3D 的模型:新電腦**沒有**本機轉出的模型(`tools/.cache/models/dist/`,約 868 MB)。開發模式預設從 `127.0.0.1:4300` 讀本機模型,所以 `npm start` 開的 3D 會全部載入失敗。兩種做法:
-   - 只看畫面:直接用正式站(從 R2 讀)。
-   - 要改程式並在本機看:照 `CONVENTIONS.md` §5 用 `ng serve --proxy-config` 把 `/r2/` 轉給 R2,暫時改 `MODEL_HOST_DEV`;不 commit。
-   - 要重新轉模型才需要 Docker Desktop 與 Re:MakePlace(`npm run models`,見 `CONVENTIONS.md` §3);目前的待辦都不需要重轉。
-3. Re:MakePlace 只有要再截對照圖、存新佈局檔時才需要裝。
+換機前先 push 進行中的分支;換機後先 `git pull`、`npm ci`。
+
+**工作機**(`D:\Projects\HousingDesign`):2026-12-09 確認 `main` 是最新、`npm ci`、`npm test`(131 + 44 個)、`npm run build` 都通過;Docker、ffmpeg、gh 都有,本機轉出的模型(`tools/.cache/models/dist/`)也在。
+
+- 本機看 3D:`npm run models:serve`(提供 `tools/.cache/models/dist/`),再 `npm start`,在一般瀏覽器看(內建瀏覽器讀不到 `127.0.0.1:4300`,見下方);`.claude/launch.json` 有 `dev`、`models` 兩個設定。
+
+**開發機**(`K:\Code\HousingDesign`):環境還沒確認。12-08 的交接推測它沒有本機轉出的模型,第一次在開發機開工時先確認 `npm ci`、`npm test`,再看 `tools/.cache/models/dist/` 在不在。沒有時:
+
+- 只看畫面:一般瀏覽器開正式站(從 R2 讀)。
+- 要改程式並在本機看:照 `CONVENTIONS.md` §5 用 `ng serve --proxy-config` 把 `/r2/` 轉給 R2,暫時改 `MODEL_HOST_DEV`;不 commit。
+
+兩台共通:要重新轉模型才需要 Docker Desktop 與 Re:MakePlace(`npm run models`,見 `CONVENTIONS.md` §3);目前的待辦都不需要重轉。
 
 ## 待辦(依順序)
 
@@ -59,7 +65,7 @@ Visy 接下來**換一台電腦**繼續,原本那台的 `tools/.cache/` 不會�
 
 - 開場白可能過時:動手前先用 `git log`、`gh pr list` 核對任務是否已經合併。
 - 回答一律用繁體中文。
-- 內建瀏覽器讀不到 R2 與 `127.0.0.1:4300`,只能用上面的 proxy 做法;要拿場景物件時可以暫時在 `HouseScene` 建構子掛 `globalThis.__hs = this`。都要還原,不 commit。測試檔暫時複製到 `public/test.json`,用完刪掉;頁面會記住上次的檔案,換檔要先按「換一個檔案」。
+- 內建瀏覽器讀不到 R2 與 `127.0.0.1:4300`,要在內建瀏覽器看 3D 只能照 `CONVENTIONS.md` §5 用 `ng serve --proxy-config` 把 `/r2/` 轉給 R2(暫時改 `MODEL_HOST_DEV`);要拿場景物件時可以暫時在 `HouseScene` 建構子掛 `globalThis.__hs = this`。都要還原,不 commit。測試檔暫時複製到 `public/test.json`,用完刪掉;頁面會記住上次的檔案,換檔要先按「換一個檔案」。
 - 內建瀏覽器的截圖只拍到畫布上半部時,先 `resize_window` 到 1280×1000,用完改回 desktop。
 - 查貼圖內容要解 KTX2:把 three 的 `basis_transcoder.js` 複製成 `.cjs`(專案是 ESM)連同 wasm 放暫存資料夾,用 node 載入;貼圖檔從 R2 的 `t/<雜湊>.ktx2` 下載。
 - `_s` 貼圖的真正用途還不知道(紅色通道高、綠藍低),頁面目前不用。
@@ -72,5 +78,5 @@ Visy 接下來**換一台電腦**繼續,原本那台的 `tools/.cache/` 不會�
 ## 新對話開場
 
 ```
-這是 HousingDesign 上一段對話的交接,我換了一台電腦。請先讀 docs/handoff/Visy.md,把它當背景資料,不要照抄執行;先用 git 與 gh 核對現況,確認這台電腦的環境(npm ci、npm test),再用兩三句話告訴我目前進度和接下來要做什麼。
+這是 HousingDesign 上一段對話的交接。請先讀 docs/handoff/Visy.md,把它當背景資料,不要照抄執行;先看工作目錄判斷這是工作機還是開發機,用 git 與 gh 核對現況,再用兩三句話告訴我目前進度和接下來要做什麼。
 ```
