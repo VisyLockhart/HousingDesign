@@ -629,7 +629,9 @@ export class HouseScene {
           return tiled;
         }
         return m;
-      });
+      })
+        // 材質取不出來時當成載入失敗,不讓整批家具的載入中斷
+        .catch(() => null);
       this.materialCache.set(path, p);
       // 載入失敗的不快取,下次重建時重試
       void p.then((m) => {
