@@ -77,6 +77,8 @@ export interface FurniturePart extends Placement {
   /** 6 碼 RGB:佈局檔的染色,沒有時用 ItemData 的預設染色;都沒有為空字串 */
   dye: string;
   dyeSource: 'file' | 'default' | '';
+  /** 換貼的牆紙材質檔(`mat/…glb`):佈局檔 `properties.material` 是牆紙時才有,換掉 WALLPAPER_SLOT 那個材質;否則為空字串 */
+  wallpaper: string;
 }
 
 export interface LightPart {
@@ -226,6 +228,7 @@ export function planScene(layout: LayoutFile, models: ModelsFile, shells: Shells
       missing.set(item.itemId, m);
     }
     const dye = item.color || entry?.dye || '';
+    const swap = item.material ? models.items[String(item.material.itemId)]?.material : '';
     furniture.push({
       itemId: item.itemId,
       name: item.name,
@@ -233,6 +236,7 @@ export function planScene(layout: LayoutFile, models: ModelsFile, shells: Shells
       mesh,
       dye,
       dyeSource: item.color ? 'file' : dye ? 'default' : '',
+      wallpaper: swap && WALLPAPER_PATH.test(swap) ? swap : '',
       position: toThreePosition(t.location),
       quaternion: toThreeQuaternion(t.rotation),
       scale: toThreeScale(t.scale),
@@ -333,6 +337,13 @@ function toWindowLight(l: ShellLight): WindowLightPart {
     color: l.temperature ? kelvinToRgb(l.temperature) : [1, 1, 1],
   };
 }
+
+/**
+ * 可以換貼牆紙的家具(空白隔離牆等),模型裡那一面的材質名稱。2026-12-09 掃描轉出的 2,447 個模型:
+ * 家具裡用牆紙材質的只有這一種(9 個隔離牆、隔離門),是未裝修的牆面。佈局檔 `properties.material` 記換貼的牆紙物品。
+ */
+export const WALLPAPER_SLOT = 'UnfinishedInteriorWall';
+const WALLPAPER_PATH = /\/HouseAssets\/Wallpaper\//;
 
 /**
  * 材質怎麼染色:`all` 整個材質乘上染色;`mask` 只染底色貼圖 alpha 高的部分;null 不染。

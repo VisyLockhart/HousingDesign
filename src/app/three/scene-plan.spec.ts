@@ -25,6 +25,10 @@ const models: ModelsFile = {
     '33248': { material: 'mat/StormBlue.glb' },
     '16013': { mesh: 'm/Chandelier.glb' },
     '6401': { mesh: 'm/ArchedWindow.glb' },
+    '21106': { mesh: 'm/GameAssets/Fixture/BlankOasisPartition/BlankOasisPartition.glb' },
+    '37408': { material: 'mat/HouseAssets/Wallpaper/AmaurotineInteriorWall/AmaurotineInteriorWall.glb' },
+    '300': { mesh: 'm/Frame.glb' },
+    '400': { material: 'mat/HouseAssets/Flooring/Glade/Glade.glb' },
   },
   dyes: {},
 };
@@ -294,6 +298,37 @@ describe('planScene', () => {
     expect(p.lights).toEqual([]);
     expect(p.windowLights).toEqual([]);
     expect(p.furniture.length).toBe(5);
+  });
+});
+
+describe('隔離牆換貼的牆紙', () => {
+  const furniture = (properties: object, itemId = 21106) =>
+    planScene(
+      parseLayout(
+        layoutJson({
+          interiorFurniture: [
+            { itemId, name: 'Partition', transform: { location: [0, 0, 0] }, properties },
+          ],
+        }),
+        'a.json',
+      ),
+      models,
+      shells,
+    ).furniture[0];
+
+  it('properties.material 是牆紙時,帶出牆紙的材質檔', () => {
+    expect(furniture({ material: { name: 'Amaurotine Interior Wall', itemId: 37408 } }).wallpaper).toBe(
+      'mat/HouseAssets/Wallpaper/AmaurotineInteriorWall/AmaurotineInteriorWall.glb',
+    );
+  });
+
+  it.each([
+    ['沒有 material', {}],
+    ['material 不是牆紙(地板)', { material: { name: 'Glade', itemId: 400 } }],
+    ['material 是有模型的物品(畫框內容)', { material: { name: 'Frame', itemId: 300 } }],
+    ['material 查不到', { material: { name: '?', itemId: 98765 } }],
+  ])('%s:不換', (_, properties) => {
+    expect(furniture(properties).wallpaper).toBe('');
   });
 });
 

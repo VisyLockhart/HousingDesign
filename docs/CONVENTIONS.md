@@ -107,6 +107,13 @@
 - **之後:** 染色遮罩讀底色貼圖 alpha(`dyed`);載入 GLB 時拿掉所有材質的 `specularColorMap`(`prepareMaterials`)。改母材質的染色方式時改 `scene-plan.ts` 的 `dyeModeOf` 與 `catalog.mjs` 的 `dyeMode`,兩處一致並補測試。
 - **來源:** 2026-12-09 Visy 對照 Re:MakePlace 截圖發現,解碼貼圖統計確認
 
+### 只有材質的 GLB 沒有場景
+
+- **現象:**PR #19 之後,房屋本體的地板、牆紙、內裝風格的天花板都沒換上佈局檔的材質,沒有錯誤訊息。
+- **根因:**`mat/…glb` 只有材質,`gltf.scene` 是 `undefined`;載入時處理材質的 `prepareMaterials(g.scene)` 丟錯,`load` 吃掉錯誤回 `null`。
+- **之後:**載入 GLB 後處理材質的程式要容許沒有場景;材質檔在 `material()` 取出時另外處理(`prepareMaterial`)。改 `house-scene.ts` 的載入流程後,確認 `materialCache` 裡有地板與牆紙。
+- **來源:**2026-12-09 實作隔離牆牆紙時發現
+
 ### Re:MakePlace 的佈局檔是 UTF-16
 
 - **現象:** 用 Re:MakePlace 存的佈局檔,採購單顯示「這個檔案不是 JSON 格式」。

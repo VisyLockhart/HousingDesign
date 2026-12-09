@@ -14,7 +14,7 @@ MakePlace / Re:MakePlace / 遊戲內插件存出。解析在 `src/app/core/layou
 | 欄位 | 用途 |
 |---|---|
 | `houseSize` | 房型 |
-| `interiorFurniture[]`、`exteriorFurniture[]` | 家具:`itemId`、`name`(備用)、`properties.color`(RRGGBBAA,取前 6 碼)、`properties.material`(畫框內容) |
+| `interiorFurniture[]`、`exteriorFurniture[]` | 家具:`itemId`、`name`(備用)、`properties.color`(RRGGBBAA,取前 6 碼)、`properties.material`(畫框內容;隔離牆是換貼的牆紙,3D 檢視用) |
 | `interiorFixture[]`、`exteriorFixture[]` | 房屋部件:`itemId`、`level`、`type`;`Main` 視為 `Ground Floor`,以「樓層 + 類型 + itemId」去重(D-0005) |
 
 3D 檢視另外讀 `interiorFixture` 裡 `type: District` 的 `name`(內裝風格)與家具的 `transform`(`location`、`rotation` 四元數、`scale`;缺的欄位用預設值,數字不合法時整個略過)。
@@ -115,7 +115,8 @@ sizes: { Small | Medium | Large | Apartment: {
 - 頁面讀模型的根目錄在 `src/app/three/model-host.ts`:正式站是 R2 的網址,開發時是 `npm run models:serve`(`http://127.0.0.1:4300/`)。
 
 - 總大小與託管位置見 D-0008「實作補充」(2026-12-08:868 MB,Cloudflare R2)。`npm run models` 結束時印出各類大小,也寫在 `tools/.cache/models/size.json`。
-- `m/<資源路徑>.glb`:一個模型一個檔。`mat/<資源路徑>.glb`:只有一個材質的檔(地板、牆紙、內裝風格的天花板),用 GLTFLoader 的 `parser.getDependency('material', 0)` 取出。
+- `m/<資源路徑>.glb`:一個模型一個檔。`mat/<資源路徑>.glb`:只有一個材質的檔(地板、牆紙、內裝風格的天花板),沒有場景(`gltf.scene` 是 `undefined`),用 GLTFLoader 的 `parser.getDependency('material', 0)` 取出。
+- 可換貼牆紙的家具(空白隔離牆等)模型裡,未裝修的牆面材質名稱是 `UnfinishedInteriorWall`;佈局檔 `properties.material` 是牆紙時,頁面把它換成那張牆紙(`scene-plan.ts` 的 `WALLPAPER_SLOT`)。
 - 需要的擴充:`EXT_meshopt_compression`(頁面要設 `MeshoptDecoder`)、`KHR_texture_basisu`(要設 `KTX2Loader`)、`KHR_materials_specular`。
 - 貼圖:`t/<內容雜湊>.ktx2`,不內嵌在 GLB 裡;GLB 的 `images[].uri` 是相對於 GLB 的路徑(`../../t/…`),所以模型根目錄底下的 `m/`、`mat/`、`t/` 要放在一起。顏色貼圖 ETC1S(sRGB),法線與 `_s` 遮罩 UASTC(線性),保留原始解析度、含 mipmap。任何一張 KTX2 轉檔失敗時整個流程中斷;已轉好的保留,重跑會接著轉剩下的。
 - 頂點屬性只留 `POSITION`、`NORMAL`、`TANGENT`、`TEXCOORD_0`。
