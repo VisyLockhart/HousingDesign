@@ -47,7 +47,10 @@
 
 ## 4. 操作備忘
 
-- **本機:** `D:\Projects\HousingDesign`(主要開發電腦,2026-12-09 確認 `npm ci`、`npm test`、`npm run build` 都正常);`npm start` 開發、`npm test`、`npm run build`。
+- **兩台電腦**(用哪台依時間判斷;換機前先 push 進行中的分支,換機後先 `git pull`):
+  - 工作機 `D:\Projects\HousingDesign`:平日台灣時間 08:30~18:00。2026-12-09 確認 `npm ci`、`npm test`、`npm run build` 正常;有本機轉出的模型、Docker、ffmpeg、gh。
+  - 開發機 `K:\Code\HousingDesign`:平日台灣時間 18:00 以後。環境與本機模型尚未確認。
+- **指令:** `npm start` 開發、`npm test`、`npm run build`。
 - **正式站:** <https://visylockhart.github.io/HousingDesign/>
 - **3D 測試資料:** `docs/test-data/large-house/`(大型屋佈局檔與 Re:MakePlace 對照截圖)。
-- **本機模型:** 轉出的模型(`tools/.cache/models/dist/`)不在 git,這台電腦有;`npm run models:serve` 後 `npm start` 的 3D 讀本機模型。在沒有模型的電腦改用正式站或 `CONVENTIONS.md` §5 的 `/r2/` proxy。
+- **本機模型:** 轉出的模型(`tools/.cache/models/dist/`)不在 git,工作機有;`npm run models:serve` 後 `npm start` 的 3D 讀本機模型。沒有模型的電腦改用正式站或 `CONVENTIONS.md` §5 的 `/r2/` proxy。

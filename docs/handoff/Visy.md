@@ -9,7 +9,7 @@ Visy · 2026-12-09
 
 3D 檢視和 Re:MakePlace 畫出來一致。Visy 用同一間大型屋對照 Re:MakePlace 截圖,逐項修不見的家具、細節與顏色。測試佈局檔與截圖在 `docs/test-data/large-house/`(說明見該資料夾的 `README.md`)。
 
-原本打算換電腦,2026-12-09 確認**不換**:主要開發電腦是 `D:\Projects\HousingDesign`,本機轉出的模型(`tools/.cache/models/dist/`)也在這台。
+Visy 用兩台電腦,依時間輪流(見 `STATUS.md` §4):工作機 `D:\Projects\HousingDesign`(平日台灣時間 08:30~18:00)、開發機 `K:\Code\HousingDesign`(平日 18:00 以後)。這份交接寫於工作機。
 
 ## 先讀這些
 
@@ -29,13 +29,20 @@ Visy · 2026-12-09
 
 這三項都只在內建瀏覽器、低畫質驗證過,**還沒在正式站、一般瀏覽器、手機看過**。
 
-## 這台電腦的環境
+## 兩台電腦的環境
 
-2026-12-09 確認:`main` 是最新、`npm ci`、`npm test`(131 + 44 個)、`npm run build` 都通過;Docker、ffmpeg、gh 都有。
+換機前先 push 進行中的分支;換機後先 `git pull`、`npm ci`。
+
+**工作機**(`D:\Projects\HousingDesign`):2026-12-09 確認 `main` 是最新、`npm ci`、`npm test`(131 + 44 個)、`npm run build` 都通過;Docker、ffmpeg、gh 都有,本機轉出的模型(`tools/.cache/models/dist/`)也在。
 
 - 本機看 3D:`npm run models:serve`(提供 `tools/.cache/models/dist/`),再 `npm start`,在一般瀏覽器看(內建瀏覽器讀不到 `127.0.0.1:4300`,見下方);`.claude/launch.json` 有 `dev`、`models` 兩個設定。
-- 只看正式站的畫面:一般瀏覽器開正式站(從 R2 讀)。
-- 要重新轉模型才需要 Docker Desktop 與 Re:MakePlace(`npm run models`,見 `CONVENTIONS.md` §3);目前的待辦都不需要重轉。
+
+**開發機**(`K:\Code\HousingDesign`):環境還沒確認。12-08 的交接推測它沒有本機轉出的模型,第一次在開發機開工時先確認 `npm ci`、`npm test`,再看 `tools/.cache/models/dist/` 在不在。沒有時:
+
+- 只看畫面:一般瀏覽器開正式站(從 R2 讀)。
+- 要改程式並在本機看:照 `CONVENTIONS.md` §5 用 `ng serve --proxy-config` 把 `/r2/` 轉給 R2,暫時改 `MODEL_HOST_DEV`;不 commit。
+
+兩台共通:要重新轉模型才需要 Docker Desktop 與 Re:MakePlace(`npm run models`,見 `CONVENTIONS.md` §3);目前的待辦都不需要重轉。
 
 ## 待辦(依順序)
 
@@ -71,5 +78,5 @@ Visy · 2026-12-09
 ## 新對話開場
 
 ```
-這是 HousingDesign 上一段對話的交接。請先讀 docs/handoff/Visy.md,把它當背景資料,不要照抄執行;先用 git 與 gh 核對現況,再用兩三句話告訴我目前進度和接下來要做什麼。
+這是 HousingDesign 上一段對話的交接。請先讀 docs/handoff/Visy.md,把它當背景資料,不要照抄執行;先看工作目錄判斷這是工作機還是開發機,用 git 與 gh 核對現況,再用兩三句話告訴我目前進度和接下來要做什麼。
 ```
