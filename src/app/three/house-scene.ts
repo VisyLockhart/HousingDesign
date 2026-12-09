@@ -83,6 +83,7 @@ import {
   levelsSpanned,
   sunDirection,
   usesAlphaCutout,
+  WALLPAPER_SLOT,
   type FurniturePart,
   type Placement,
   type ScenePlan,
@@ -446,6 +447,8 @@ export class HouseScene {
             dyeSource: f.dyeSource,
           } satisfies Picked,
         };
+        if (f.wallpaper && loaded) await this.swapWallpaper(obj, f.wallpaper);
+        if (stale()) return;
         this.applyMaterials(obj, f.dye);
         shadows(obj);
         await this.reveal(obj);
@@ -591,6 +594,16 @@ export class HouseScene {
     });
   }
 
+  /** 隔離牆換貼的牆紙:換掉名稱是 WALLPAPER_SLOT 的材質(未裝修的牆面) */
+  private async swapWallpaper(obj: Object3D, path: string): Promise<void> {
+    const next = await this.material(path);
+    if (!next) return;
+    obj.traverse((o) => {
+      if (o instanceof Mesh && !Array.isArray(o.material) && o.material.name === WALLPAPER_SLOT)
+        o.material = next;
+    });
+  }
+
   private readonly materialCache = new Map<string, Promise<Material | null>>();
   private material(path: string): Promise<Material | null> {
     let p = this.materialCache.get(path);
@@ -598,6 +611,7 @@ export class HouseScene {
       p = this.load(path).then(async (g) => {
         if (!g) return null;
         const m = (await g.parser.getDependency('material', 0)) as Material;
+        prepareMaterial(m);
         // 地板的平鋪次數(M_MasterTile 的 Tiling);乘法方式未對照 MakePlace 驗證
         const tiling = (m.userData['scalars'] as Record<string, number> | undefined)?.['Tiling'];
         if (tiling && m instanceof MeshStandardMaterial) {
@@ -615,7 +629,9 @@ export class HouseScene {
           return tiled;
         }
         return m;
-      });
+      })
+        // 材質取不出來時當成載入失敗,不讓整批家具的載入中斷
+        .catch(() => null);
       this.materialCache.set(path, p);
       // 載入失敗的不快取,下次重建時重試
       void p.then((m) => {
@@ -1020,14 +1036,17 @@ function programKey(mesh: Mesh, m: Material): string {
  * - 拿掉 `_s`:轉檔放在 specularColorMap,但它不是高光顏色(紅色通道高、綠藍低),
  *   留著會讓高光偏紅,深色染色看起來像酒紅色
  */
-function prepareMaterials(root: Object3D): void {
-  root.traverse((o) => {
+function prepareMaterials(root: Object3D | undefined): void {
+  // 只有材質的 GLB(地板、牆紙)沒有場景,材質在 material() 取出時另外處理
+  root?.traverse((o) => {
     if (!(o instanceof Mesh)) return;
-    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-      if (m.alphaTest > 0 && !usesAlphaCutout(m.userData['master'])) m.alphaTest = 0;
-      if ('specularColorMap' in m) m.specularColorMap = null;
-    }
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) prepareMaterial(m);
   });
+}
+
+function prepareMaterial(m: Material): void {
+  if (m.alphaTest > 0 && !usesAlphaCutout(m.userData['master'])) m.alphaTest = 0;
+  if ('specularColorMap' in m) m.specularColorMap = null;
 }
 
 /** 投射與接收日光陰影;玻璃不擋光 */
