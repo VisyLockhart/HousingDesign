@@ -374,12 +374,20 @@ describe('sunDirection', () => {
 });
 
 describe('usesAlphaCutout', () => {
-  // 回歸:背景材質照貼圖 alpha 裁切,吧台的木邊、吧椅的木框整塊消失(2026-12-08)
-  it.each(['M_bg', 'M_bgColorChange'])('背景材質 %s 不裁切', (master) => {
-    expect(usesAlphaCutout(master)).toBe(false);
+  // 回歸:M_bgColorChange 照貼圖 alpha(染色遮罩)裁切,吧台的木邊、吧椅的木框整塊消失(2026-12-08)
+  it('M_bgColorChange 不裁切', () => {
+    expect(usesAlphaCutout('M_bgColorChange')).toBe(false);
   });
 
-  it.each(['M_MasterOpacityMask', 'M_MasterFoliage', 'M_MasterFoliageSpec', 'M_bgFoo', 'fun_b0_m0010_0b'])(
+  // 回歸:M_bg 一併取消裁切,極北造物院座椅的枝葉變成不透明的面(2026-12-10)
+  it.each([
+    'M_bg',
+    'M_MasterOpacityMask',
+    'M_MasterFoliage',
+    'M_MasterFoliageSpec',
+    'M_bgFoo',
+    'fun_b0_m0010_0b',
+  ])(
     '%s 照舊裁切',
     (master) => {
       expect(usesAlphaCutout(master)).toBe(true);

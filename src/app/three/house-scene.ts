@@ -1032,7 +1032,7 @@ function programKey(mesh: Mesh, m: Material): string {
 
 /**
  * 在材質第一次編譯前修正,同一份 GLB 只做一次:
- * - 背景材質不照貼圖 alpha 裁切(見 usesAlphaCutout)
+ * - `M_bgColorChange` 不照貼圖 alpha 裁切(alpha 是染色遮罩;見 usesAlphaCutout)
  * - 拿掉 `_s`:轉檔放在 specularColorMap,但它不是高光顏色(紅色通道高、綠藍低),
  *   留著會讓高光偏紅,深色染色看起來像酒紅色
  */
