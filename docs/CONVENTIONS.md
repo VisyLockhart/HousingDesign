@@ -96,9 +96,9 @@
 ### 背景材質照貼圖 alpha 裁切,家具缺一塊
 
 - **現象:** 吧台、吧椅在 3D 檢視少了木邊、木框,上面的東西像浮在半空。
-- **根因:** `M_bg`、`M_bgColorChange` 在 UE 是 Masked,但底色貼圖的 alpha 不是透明度。
-- **之後:** 這兩類材質在 `house-scene.ts` 載入 GLB 時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`);新增要裁切或不裁切的母材質時改那一處並補測試。
-- **來源:** 2026-12-08 Visy 對照 Re:MakePlace 截圖發現
+- **根因:** `M_bgColorChange` 在 UE 是 Masked,但底色貼圖的 alpha 是染色遮罩,不是透明度。`M_bg` 的 alpha 才是透明度:一併取消裁切時,極北造物院座椅的枝葉變成不透明的面(2026-12-10)。
+- **之後:** 只有 `M_bgColorChange` 在 `house-scene.ts` 載入 GLB 時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`);新增要裁切或不裁切的母材質時改那一處並補測試。改裁切規則時,枝葉(竹林造景)和吧台、吧椅兩邊都要看。
+- **來源:** 2026-12-08 Visy 對照 Re:MakePlace 截圖發現;2026-12-10 正式站對照修正
 
 ### `_s` 貼圖不是高光顏色,也不是染色遮罩
 
@@ -131,8 +131,8 @@
 ### 內建瀏覽器讀不到 R2 的模型
 
 - **現象:** 2026-12-08 起,Claude 桌面版的內建瀏覽器擋下模型網域與 `127.0.0.1:4300`,3D 檢視顯示「448 個載入失敗」(504)。
-- **之後:** 在內建瀏覽器看 3D 時,用 `ng serve --proxy-config <暫存的 proxy.json>` 把同來源的 `/r2/` 轉給 `model-host.ts` 的 `MODEL_HOST_PROD`,並暫時把 `MODEL_HOST_DEV` 改成 `new URL('r2/', document.baseURI).href`;驗證完還原,不 commit。
-- **來源:** 2026-12-08 實測
+- **之後:** 在內建瀏覽器看本機的 3D 時,用 `ng serve --proxy-config <暫存的 proxy.json>` 把同來源的 `/r2/` 轉給 `model-host.ts` 的 `MODEL_HOST_PROD`,並暫時把 `MODEL_HOST_DEV` 改成 `new URL('r2/', document.baseURI).href`;驗證完還原,不 commit。2026-12-10 起內建瀏覽器開**正式站**可以直接讀 R2(448 個模型載完)。經 proxy 載入時偶爾有 1–3 件停在載入中,重新整理就好,正式站沒有發生。
+- **來源:** 2026-12-08 實測;2026-12-10 再測
 
 ### 內建瀏覽器不能驗證 Service Worker
 
