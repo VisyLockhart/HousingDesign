@@ -15,6 +15,7 @@ import {
   toThreeQuaternion,
   toThreeScale,
   usesAlphaCutout,
+  waterLookOf,
 } from './scene-plan';
 
 const models: ModelsFile = {
@@ -439,5 +440,18 @@ describe('levelTop', () => {
     ['', Infinity],
   ])('%s 畫到 %s 公尺', (level, top) => {
     expect(levelTop(level)).toBe(top);
+  });
+});
+
+describe('waterLookOf', () => {
+  // 回歸:水幕隔離牆的 M_Rain 照一般材質畫,變成藍白斑點的靜態貼圖;底部水池 M_BrightWater 沒有顏色(2026-12-10)
+  it.each([
+    ['M_Rain', 'rain'],
+    ['M_BrightWater', 'pool'],
+    ['M_MasterMat', null],
+    ['M_Waterfall1', null],
+    [undefined, null],
+  ])('%s → %s', (master, look) => {
+    expect(waterLookOf(master)).toBe(look);
   });
 });

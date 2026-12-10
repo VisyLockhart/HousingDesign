@@ -366,6 +366,38 @@ export function usesAlphaCutout(master: unknown): boolean {
 }
 
 /**
+ * UE 特殊的水材質,GLB 的一般材質畫不出來,載入時換成另外的畫法(house-scene.ts 的 waterMaterial):
+ * - `rain`:`M_Rain`(水幕隔離牆的水幕)。UE 是 TranslucentGreyTransmittance,後面變暗再疊上深藍與雨絲。
+ * - `pool`:`M_BrightWater`(水幕隔離牆底部的水池、華麗噴泉)。UE 是 SingleLayerWater,轉成一般材質沒有顏色。
+ */
+export function waterLookOf(master: unknown): 'rain' | 'pool' | null {
+  if (master === 'M_Rain') return 'rain';
+  if (master === 'M_BrightWater') return 'pool';
+  return null;
+}
+
+/**
+ * 水幕的樣子。靜止,不捲動(2026-12-10 Visy:先做靜止,D-0008 實作補充)。對照 Re:MakePlace 正面截圖
+ * (2026-12-10 Visy 提供):深海軍藍底,一束束直向拉長的碎亮點,底部是往上竄的青色水花,最底下最亮。
+ * 顏色取自截圖各高度的平均色;亮點來自 GLB 的底色貼圖 `watr117ay1`(水花雜紋,`M_Rain` 引用的貼圖之一)。
+ * 數值是對著截圖調的,有異議可改。
+ */
+export const RAIN_LOOK = {
+  deep: '#0b1d47',
+  foam: '#14648a',
+  glow: '#8ff5ff',
+  sparkle: '#d8d4ff',
+  /** 水花從 UV v 多少開始(v 在頂端是 0、底部是 1) */
+  foamFrom: 0.68,
+  /** 亮點貼圖的重複次數:橫向多、直向少,把雜紋拉成直向的水痕 */
+  tile: [3, 0.45],
+  opacity: 0.95,
+} as const;
+
+/** 水池:`M_BrightWater` 的 WaterColor 是散射色(淺青),看起來的顏色要加上吸收,這裡取截圖裡水面的深青藍(有異議可改) */
+export const POOL_LOOK = { color: '#1b5a72', roughness: 0.08, opacity: 0.8 } as const;
+
+/**
  * 日光從哪個方向來(指向太陽的單位向量):窗戶平均位置的水平方向,仰角約 55 度。
  * 沒有窗戶時從左前方。
  */

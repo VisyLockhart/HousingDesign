@@ -15,6 +15,7 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import {
+  color,
   colorToDirection,
   directionToColor,
   emissive,
@@ -22,13 +23,17 @@ import {
   materialColor,
   mix,
   mrt,
+  mx_fractal_noise_float,
   normalView,
   output,
   pass,
   renderOutput,
   sample,
+  smoothstep,
   texture,
   uniform,
+  uv,
+  vec2,
   vec3,
   vec4,
   velocity,
@@ -44,6 +49,7 @@ import {
   Group,
   Material,
   Mesh,
+  MeshBasicNodeMaterial,
   MeshPhysicalNodeMaterial,
   MeshStandardMaterial,
   MeshStandardNodeMaterial,
@@ -81,9 +87,12 @@ import {
   FLOOR_Y,
   levelTop,
   levelsSpanned,
+  POOL_LOOK,
+  RAIN_LOOK,
   sunDirection,
   usesAlphaCutout,
   WALLPAPER_SLOT,
+  waterLookOf,
   type FurniturePart,
   type Placement,
   type ScenePlan,
@@ -1035,13 +1044,71 @@ function programKey(mesh: Mesh, m: Material): string {
  * - `M_bgColorChange` 不照貼圖 alpha 裁切(alpha 是染色遮罩;見 usesAlphaCutout)
  * - 拿掉 `_s`:轉檔放在 specularColorMap,但它不是高光顏色(紅色通道高、綠藍低),
  *   留著會讓高光偏紅,深色染色看起來像酒紅色
+ * - UE 特殊的水材質換成另外的畫法(waterMaterial)
  */
 function prepareMaterials(root: Object3D | undefined): void {
   // 只有材質的 GLB(地板、牆紙)沒有場景,材質在 material() 取出時另外處理
+  const water = new Map<Material, Material>();
   root?.traverse((o) => {
     if (!(o instanceof Mesh)) return;
-    for (const m of Array.isArray(o.material) ? o.material : [o.material]) prepareMaterial(m);
+    if (Array.isArray(o.material)) {
+      for (const m of o.material) prepareMaterial(m);
+      return;
+    }
+    const m = o.material as Material;
+    prepareMaterial(m);
+    if (!waterLookOf(m.userData['master'])) return;
+    // 同一份 GLB 裡同一個材質共用一份
+    let w = water.get(m);
+    if (!w) water.set(m, (w = waterMaterial(m)));
+    o.material = w;
   });
+}
+
+/**
+ * 水幕(`M_Rain`):深藍半透明,底色貼圖 `watr117ay1`(水花雜紋)直向拉長成碎亮點,
+ * 用直向拉長的雜訊分成一束束;底部是往上竄的青色水花。UE 裡會往下捲動,這裡靜止(D-0008 實作補充 2026-12-10)。
+ * 不受光照影響,和 UE 的發光材質一樣自己發亮。
+ * 水池(`M_BrightWater`):帶光澤的半透明深青藍水面。顏色見 scene-plan.ts 的 RAIN_LOOK、POOL_LOOK。
+ */
+function waterMaterial(m: Material): Material {
+  if (waterLookOf(m.userData['master']) === 'pool') {
+    const pool = new MeshStandardNodeMaterial({
+      color: POOL_LOOK.color,
+      roughness: POOL_LOOK.roughness,
+      metalness: 0,
+      transparent: true,
+      opacity: POOL_LOOK.opacity,
+    });
+    pool.name = m.name;
+    pool.userData = { ...m.userData };
+    return pool;
+  }
+  const map = (m as MeshStandardMaterial).map;
+  const v = uv();
+  // 碎亮點:雜紋只留最亮的部分
+  const grain = map ? texture(map, v.mul(vec2(...RAIN_LOOK.tile))).r : float(0);
+  const sparkle = grain.pow(4);
+  // 一束束的水痕:直向拉長的雜訊(0~1)
+  const bands = mx_fractal_noise_float(vec3(v.x.mul(9), v.y.mul(0.8), 0)).mul(0.5).add(0.5);
+  // 底部水花:火焰狀往上竄,邊緣用另一組雜訊打散
+  const flame = mx_fractal_noise_float(vec3(v.x.mul(16), v.y.mul(2), 3)).mul(0.5).add(0.5);
+  const foam = smoothstep(RAIN_LOOK.foamFrom, 1, v.y.add(flame.sub(0.5).mul(0.3)));
+  const base = mix(color(RAIN_LOOK.deep), color(RAIN_LOOK.foam), foam).add(
+    color(RAIN_LOOK.glow).mul(smoothstep(0.9, 1, v.y).mul(0.35)),
+  );
+  const lit = sparkle.mul(smoothstep(0.35, 0.7, bands).add(foam)).mul(1.5).min(1);
+  const tint = mix(color(RAIN_LOOK.sparkle), color(RAIN_LOOK.glow), foam);
+  const rain = new MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+  });
+  rain.colorNode = base.add(tint.mul(lit));
+  rain.opacity = RAIN_LOOK.opacity;
+  rain.name = m.name;
+  rain.userData = { ...m.userData };
+  return rain;
 }
 
 function prepareMaterial(m: Material): void {

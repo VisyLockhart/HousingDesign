@@ -100,6 +100,13 @@
 - **之後:** 只有 `M_bgColorChange` 在 `house-scene.ts` 載入 GLB 時取消裁切(`scene-plan.ts` 的 `usesAlphaCutout`);新增要裁切或不裁切的母材質時改那一處並補測試。改裁切規則時,枝葉(竹林造景)和吧台、吧椅兩邊都要看。
 - **來源:** 2026-12-08 Visy 對照 Re:MakePlace 截圖發現;2026-12-10 正式站對照修正
 
+### UE 特殊材質轉成 GLB 會失真
+
+- **現象:** 水幕隔離牆畫成藍白斑點,底部水池沒有顏色。
+- **根因:** cooked 的材質只留下參數與 `ReferencedTextures`;貼圖寫死在材質圖裡的(`M_Rain`)不知道哪張接到哪裡,CUE4Parse 匯出時隨便挑一張當底色。SingleLayerWater、TranslucentGreyTransmittance 這類 shading model 在 three.js 沒有對應。
+- **之後:** 看到奇怪的材質,先在 `tools/.cache/models/raw/materials.json` 查母材質的 `BlendMode`、`ShadingModel`、`ReferencedTextures`、`CachedExpressionData` 的參數值。要另外畫的母材質加進 `scene-plan.ts` 的 `waterLookOf`(或同類的對照),在 `house-scene.ts` 的 `prepareMaterials` 換材質並補測試;能用 GLB 已有的貼圖就不重轉、不重傳 R2。
+- **來源:** 2026-12-10 對照 Re:MakePlace 截圖修水幕
+
 ### `_s` 貼圖不是高光顏色,也不是染色遮罩
 
 - **現象:** 東洋書櫃染黑仍是灰白;地板墊、沙發染深藍時偏酒紅。
