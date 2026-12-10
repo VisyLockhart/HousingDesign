@@ -427,6 +427,15 @@ describe('levelsSpanned', () => {
     ['二樓的壁燈往下伸進一樓', 6.16, 7.4, 'Upper Floor', ['Ground Floor', 'Upper Floor']],
     ['從地下室穿到二樓', -3, 8, 'Basement', ['Basement', 'Ground Floor', 'Upper Floor']],
     ['原點樓層一定在內', -0.55, -0.2, 'Ground Floor', ['Basement', 'Ground Floor']],
+    // 回歸:二樓挑空處的地板墊鋪在一樓天花板的高度,看二樓時整片不見,百葉簾與沙發懸空(2026-12-10)
+    ['鋪在一樓天花板高度的地板墊', 6.46, 6.49, 'Ground Floor', ['Ground Floor', 'Upper Floor']],
+    ['立在那層地板墊上的檯燈', 6.45, 6.8, 'Ground Floor', ['Ground Floor', 'Upper Floor']],
+    ['樓板以下的天花板吊燈不算', 5.2, 6.45, 'Ground Floor', ['Ground Floor']],
+    ['頂到一樓天花板的隔離牆不算', 0, 6.5, 'Ground Floor', ['Ground Floor']],
+    ['地下室的家具底部在一樓地板下 0.6 公尺內也算', -0.5, -0.3, 'Basement', ['Basement', 'Ground Floor']],
+    ['底部正好在樓板下緣也算', 6.4, 6.45, 'Ground Floor', ['Ground Floor', 'Upper Floor']],
+    ['底部低於樓板下緣不算', 6.39, 6.43, 'Ground Floor', ['Ground Floor']],
+    ['一樓的家具不會因為樓板規則進地下室', 0.1, 1, 'Ground Floor', ['Ground Floor']],
   ] as const)('%s', (_label, min, max, home, expected) => {
     expect(levelsSpanned(min, max, home)).toEqual(expected);
   });
