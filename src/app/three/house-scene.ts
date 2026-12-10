@@ -85,6 +85,7 @@ import { CameraView, ease, focusView, isClick, lerpView } from './camera-focus';
 import {
   Look,
   WalkKey,
+  isLookSpike,
   lookOf,
   moveDelta,
   orbitCenter,
@@ -203,6 +204,10 @@ export class HouseScene {
   private walkSpeed = 1;
   private walkFrame = 0;
   private walkLast = 0;
+  /** 鎖定游標的時間(performance.now);剛鎖定時的滑鼠移動不算 */
+  private lockedAt = 0;
+  /** 正在請求鎖定游標(防止連點重複請求;請求中的 pointerlockerror 由 requestLock 自己處理) */
+  private lockPending = false;
   /** 視窗、文件上的監聽器;dispose 時一起移除 */
   private readonly listeners = new AbortController();
   /** 漫遊速度倍率改變時通知頁面 */
@@ -597,11 +602,32 @@ export class HouseScene {
 
   /** 漫遊模式下鎖定游標(要在使用者點擊的事件裡呼叫) */
   lockPointer(): void {
-    if (this.mode !== 'walk' || this.pointerLocked) return;
-    // 新的瀏覽器回傳 Promise,舊的改發 pointerlockerror 事件;兩種失敗都通知頁面
-    void Promise.resolve(this.renderer.domElement.requestPointerLock()).catch(() =>
-      this.onPointerLockError?.(),
-    );
+    if (this.mode !== 'walk' || this.pointerLocked || this.lockPending) return;
+    this.lockPending = true;
+    void this.requestLock().finally(() => (this.lockPending = false));
+  }
+
+  /**
+   * 先要原始的滑鼠移動(unadjustedMovement:不套系統加速度,也避開 Chrome 的假值),
+   * 不支援時改用一般鎖定。新的瀏覽器回傳 Promise,舊的回傳 undefined、失敗時發 pointerlockerror 事件。
+   */
+  private async requestLock(): Promise<void> {
+    const el = this.renderer.domElement;
+    try {
+      await el.requestPointerLock({ unadjustedMovement: true });
+      return;
+    } catch (e) {
+      // 使用者剛按 Esc 放開等不是「不支援」的失敗,直接通知
+      if (!(e instanceof DOMException && e.name === 'NotSupportedError')) {
+        this.onPointerLockError?.();
+        return;
+      }
+    }
+    try {
+      await el.requestPointerLock();
+    } catch {
+      this.onPointerLockError?.();
+    }
   }
 
   get pointerLocked(): boolean {
@@ -614,17 +640,26 @@ export class HouseScene {
       'pointerlockchange',
       () => {
         const locked = this.pointerLocked;
-        if (!locked) this.held.clear();
+        if (locked) this.lockedAt = performance.now();
+        else this.held.clear();
         this.onPointerLock?.(locked);
       },
       { signal },
     );
-    document.addEventListener('pointerlockerror', () => this.onPointerLockError?.(), { signal });
+    // 回傳 undefined 的舊瀏覽器只會發事件;請求中的失敗(含 unadjustedMovement 不支援後退回)由 requestLock 通知
+    document.addEventListener(
+      'pointerlockerror',
+      () => {
+        if (!this.lockPending) this.onPointerLockError?.();
+      },
+      { signal },
+    );
     el.addEventListener(
       'mousemove',
       (e) => {
         if (this.mode !== 'walk' || !this.pointerLocked) return;
         if (!e.movementX && !e.movementY) return;
+        if (isLookSpike(e.movementX, e.movementY, performance.now() - this.lockedAt)) return;
         this.look(turn(lookOf(this.view()), e.movementX, e.movementY));
       },
       { signal },

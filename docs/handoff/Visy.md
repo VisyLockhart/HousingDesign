@@ -22,6 +22,7 @@ Visy 用兩台電腦,依時間輪流(見 `STATUS.md` §4):工作機 `D:\Projects
 都已合併:
 
 - 漫遊(`feat/3d-walk-mode`):3D 工具列加「漫遊 / 環繞」切換,有滑鼠時預設漫遊。點畫面鎖定游標,WASD / 方向鍵移動、E / Q(或空白鍵 / Shift)上下、滑鼠轉視角、滾輪調速度倍率、準星點家具看名稱、Esc 放開;自由飛行可穿牆。純數學在 `src/app/three/walk.ts`(有測試),接線在 `house-scene.ts`(`setCameraMode`、`listenWalk`、`startWalk`)與 `ui/house-viewer.ts`。手機、平板只有環繞。
+- 漫遊全黑的修正(`fix/3d-walk-look-spike`):Visy 在正式站點進漫遊後畫面全黑、滑鼠轉不回來。內建瀏覽器重現不了,推測是 Chrome 剛鎖定游標時的假移動量;已過濾並改用原始輸入(`walk.ts` 的 `isLookSpike`、`house-scene.ts` 的 `requestLock`)。
 - 同一段對話討論過:水幕的盆、二樓的水幕、海濱空白隔離墙的框都是個別道具的細節,優先度放在第一期的其他房型與一般瀏覽器 / 手機驗證之後。
 
 ## 兩台電腦的環境
@@ -34,6 +35,7 @@ Visy 用兩台電腦,依時間輪流(見 `STATUS.md` §4):工作機 `D:\Projects
 
 ## 待辦(依順序)
 
+- [ ] Visy 在一般瀏覽器開正式站確認漫遊不再全黑(`fix/3d-walk-look-spike` 過濾 Chrome 鎖定游標時的假移動量;原因是推測)。還是全黑時,請 Visy 按 Esc 看畫面是否回來、按「看整層」能否恢復,並在主控台記下鎖定後前幾個 `mousemove` 的 `movementX/Y`。
 - [ ] Visy 在一般瀏覽器開正式站試漫遊:鎖定游標、移動速度與滑鼠靈敏度的手感(`walk.ts` 的 `WALK_SPEED`、`LOOK_SENSITIVITY`)、切回環繞。手感要調時改那兩個常數。
 - [ ] 其他房型(小型屋、中型屋、公寓)與內裝風格:要 Visy 提供佈局檔,最好附 Re:MakePlace 截圖,放進 `docs/test-data/`。
 - [ ] 一般瀏覽器(含 Service Worker 快取模型)、手機實機:畫質、效能、觸控、清空快取後第一次開啟的時間。

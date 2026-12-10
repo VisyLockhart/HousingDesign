@@ -147,6 +147,13 @@
 - **之後:** 在內建瀏覽器測漫遊時,用 `Object.defineProperty(document, 'pointerLockElement', { get: () => 畫布 })` 加上 `pointerlockchange` 事件模擬鎖定,再用程式送出鍵盤與滑鼠事件(`movementX` / `movementY`);真實的鎖定游標在一般瀏覽器驗證。
 - **來源:** 2026-12-10 實作漫遊時實測
 
+### 鎖定游標後的滑鼠移動有假值
+
+- **現象:** 正式站點進漫遊後畫面全黑,滑鼠轉不回來(Visy 在一般瀏覽器遇到;內建瀏覽器無法重現)。
+- **根因(推測,未在真實瀏覽器確認):** Chrome 在 Windows 剛鎖定游標時,`movementX/Y` 會有幾百到上千像素的假值,一下轉到朝天。
+- **之後:** 漫遊的轉視角一律經 `walk.ts` 的 `isLookSpike` 過濾;鎖定時先要 `unadjustedMovement`。
+- **來源:** 2026-12-10 Visy 實測
+
 ### 內建瀏覽器不能驗證 Service Worker
 
 - **現象:** 在 Claude 桌面版的內建瀏覽器開正式建置,Service Worker 註冊失敗。
