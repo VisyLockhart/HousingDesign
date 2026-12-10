@@ -141,6 +141,12 @@
 - **之後:** 在內建瀏覽器看本機的 3D 時,用 `ng serve --proxy-config <暫存的 proxy.json>` 把同來源的 `/r2/` 轉給 `model-host.ts` 的 `MODEL_HOST_PROD`,並暫時把 `MODEL_HOST_DEV` 改成 `new URL('r2/', document.baseURI).href`;驗證完還原,不 commit。2026-12-10 起內建瀏覽器開**正式站**可以直接讀 R2(448 個模型載完)。經 proxy 載入時偶爾有 1–3 件停在載入中,重新整理就好,正式站沒有發生。
 - **來源:** 2026-12-08 實測;2026-12-10 再測
 
+### 內建瀏覽器不能鎖定游標
+
+- **現象:** 在 Claude 桌面版的內建瀏覽器點 3D 畫面,`requestPointerLock` 丟 `WrongDocumentError`,漫遊進不去。
+- **之後:** 在內建瀏覽器測漫遊時,用 `Object.defineProperty(document, 'pointerLockElement', { get: () => 畫布 })` 加上 `pointerlockchange` 事件模擬鎖定,再用程式送出鍵盤與滑鼠事件(`movementX` / `movementY`);真實的鎖定游標在一般瀏覽器驗證。
+- **來源:** 2026-12-10 實作漫遊時實測
+
 ### 內建瀏覽器不能驗證 Service Worker
 
 - **現象:** 在 Claude 桌面版的內建瀏覽器開正式建置,Service Worker 註冊失敗。

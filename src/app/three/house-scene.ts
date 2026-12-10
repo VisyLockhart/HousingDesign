@@ -83,6 +83,17 @@ import {
 } from './quality';
 import { CameraView, ease, focusView, isClick, lerpView } from './camera-focus';
 import {
+  Look,
+  WalkKey,
+  lookOf,
+  moveDelta,
+  orbitCenter,
+  stepSpeed,
+  turn,
+  walkKey,
+  walkView,
+} from './walk';
+import {
   dyeModeOf,
   FLOOR_Y,
   levelTop,
@@ -147,6 +158,8 @@ const MAX_BATCH_MATERIALS = 24;
 /** TRAA 停下來後再畫幾格讓畫面收斂(之後就不再繪製) */
 const SETTLE_FRAMES = 24;
 
+export type CameraMode = 'orbit' | 'walk';
+
 export class HouseScene {
   private readonly renderer: WebGPURenderer;
   private readonly scene = new Scene();
@@ -182,7 +195,25 @@ export class HouseScene {
   /** 減少動態效果:樓層切換、聚焦家具時鏡頭直接跳過去 */
   reducedMotion = false;
   private cameraAnim = 0;
+  /** 鏡頭操作:環繞(OrbitControls)或漫遊(鎖定游標的第一人稱自由飛行) */
+  private mode: CameraMode = 'orbit';
+  /** 漫遊時按住的移動鍵 */
+  private readonly held = new Set<WalkKey>();
+  /** 漫遊的速度倍率(滾輪調整) */
+  private walkSpeed = 1;
+  private walkFrame = 0;
+  private walkLast = 0;
+  /** 視窗、文件上的監聽器;dispose 時一起移除 */
+  private readonly listeners = new AbortController();
+  /** 漫遊速度倍率改變時通知頁面 */
+  onWalkSpeed: ((speed: number) => void) | null = null;
+  /** 游標鎖定或放開時通知頁面 */
+  onPointerLock: ((locked: boolean) => void) | null = null;
+  /** 無法鎖定游標(瀏覽器不允許,或剛按 Esc 放開後馬上再鎖)時通知頁面 */
+  onPointerLockError: (() => void) | null = null;
   private level = '';
+  /** 鏡頭目前對應的樓層(漫遊換樓層時算高度差) */
+  private cameraLevel = '';
   private showCeiling = false;
   /** build 的世代;換佈局檔時遞增,舊一輪 build 的非同步結果就不再加進場景 */
   private generation = 0;
@@ -214,6 +245,7 @@ export class HouseScene {
         cancelAnimationFrame(this.cameraAnim);
     });
     el.addEventListener('wheel', () => cancelAnimationFrame(this.cameraAnim), { passive: true });
+    this.listenWalk(el);
     this.scene.background = new Color(0x0c121a);
     this.root.clippingPlanes = [this.section];
     this.scene.add(this.root);
@@ -524,6 +556,150 @@ export class HouseScene {
     return { item: o.userData['picked'] as Picked, center: center.toArray(), radius };
   }
 
+  /** 畫面中央(漫遊的準星)點到的家具 */
+  pickCenter(): PickHit | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    return this.pick(rect.width / 2, rect.height / 2);
+  }
+
+  /**
+   * 切換鏡頭操作。漫遊時停用環繞控制器、不移動鏡頭位置;
+   * 控制器的目標一直放在視線前方,切回環繞時就繞著前方那一點轉。
+   */
+  setCameraMode(mode: CameraMode): void {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.held.clear();
+    cancelAnimationFrame(this.walkFrame);
+    this.walkFrame = 0;
+    cancelAnimationFrame(this.cameraAnim);
+    this.controls.enabled = mode === 'orbit';
+    if (mode === 'orbit' && this.pointerLocked) document.exitPointerLock();
+    const position = this.camera.position.toArray();
+    const look = lookOf(this.view());
+    if (mode === 'walk') {
+      this.setView(walkView(position, look));
+      return;
+    }
+    // 環繞中心:準星對到的東西,或視線和目前樓層地板的交點
+    this.setView({ position, target: orbitCenter(position, look, levelY(this.level), this.centerHit()) });
+  }
+
+  /** 畫面中央的視線碰到的第一個看得到的東西(房屋本體或家具)離鏡頭多遠;沒碰到回 null */
+  private centerHit(): number | null {
+    this.ray.setFromCamera(new Vector2(0, 0), this.camera);
+    const cut = this.section.constant;
+    const hit = this.ray
+      .intersectObjects(this.root.children.filter((o) => o.visible), true)
+      .find((h) => h.point.y <= cut && h.object.visible);
+    return hit?.distance ?? null;
+  }
+
+  /** 漫遊模式下鎖定游標(要在使用者點擊的事件裡呼叫) */
+  lockPointer(): void {
+    if (this.mode !== 'walk' || this.pointerLocked) return;
+    // 新的瀏覽器回傳 Promise,舊的改發 pointerlockerror 事件;兩種失敗都通知頁面
+    void Promise.resolve(this.renderer.domElement.requestPointerLock()).catch(() =>
+      this.onPointerLockError?.(),
+    );
+  }
+
+  get pointerLocked(): boolean {
+    return document.pointerLockElement === this.renderer.domElement;
+  }
+
+  private listenWalk(el: HTMLCanvasElement): void {
+    const signal = this.listeners.signal;
+    document.addEventListener(
+      'pointerlockchange',
+      () => {
+        const locked = this.pointerLocked;
+        if (!locked) this.held.clear();
+        this.onPointerLock?.(locked);
+      },
+      { signal },
+    );
+    document.addEventListener('pointerlockerror', () => this.onPointerLockError?.(), { signal });
+    el.addEventListener(
+      'mousemove',
+      (e) => {
+        if (this.mode !== 'walk' || !this.pointerLocked) return;
+        if (!e.movementX && !e.movementY) return;
+        this.look(turn(lookOf(this.view()), e.movementX, e.movementY));
+      },
+      { signal },
+    );
+    // 漫遊時滾輪調整移動速度,不捲動頁面
+    el.addEventListener(
+      'wheel',
+      (e) => {
+        if (this.mode !== 'walk') return;
+        e.preventDefault();
+        const next = stepSpeed(this.walkSpeed, e.deltaY);
+        if (next === this.walkSpeed) return;
+        this.walkSpeed = next;
+        this.onWalkSpeed?.(next);
+      },
+      { passive: false, signal },
+    );
+    // 只在鎖定游標時接管鍵盤,不影響頁面其他地方的方向鍵與空白鍵
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (this.mode !== 'walk' || !this.pointerLocked) return;
+        const k = walkKey(e.code);
+        if (!k || e.ctrlKey || e.altKey || e.metaKey) return;
+        e.preventDefault();
+        if (this.held.has(k)) return;
+        this.held.add(k);
+        this.startWalk();
+      },
+      { signal },
+    );
+    window.addEventListener(
+      'keyup',
+      (e) => {
+        const k = walkKey(e.code);
+        if (k) this.held.delete(k);
+      },
+      { signal },
+    );
+    // 切到別的視窗時放開所有鍵,避免一直往前飛
+    window.addEventListener('blur', () => this.held.clear(), { signal });
+  }
+
+  /** 按住移動鍵時每格移動;放開全部鍵就停,不常駐繪製(D-0007) */
+  private startWalk(): void {
+    if (this.walkFrame) return;
+    cancelAnimationFrame(this.cameraAnim);
+    this.walkLast = performance.now();
+    const step = (now: number) => {
+      this.walkFrame = 0;
+      if (this.disposed || this.mode !== 'walk' || !this.held.size) return;
+      // 畫面卡頓時照實際經過的時間移動;但一格最多算 0.25 秒,分頁切走後回來不會一次飛很遠
+      const dt = Math.min(0.25, (now - this.walkLast) / 1000);
+      this.walkLast = now;
+      const look = lookOf(this.view());
+      const d = moveDelta(this.held, look, this.walkSpeed, dt);
+      const p = this.camera.position;
+      this.setView(walkView([p.x + d[0], p.y + d[1], p.z + d[2]], look));
+      this.walkFrame = requestAnimationFrame(step);
+    };
+    this.walkFrame = requestAnimationFrame(step);
+  }
+
+  private look(look: Look): void {
+    cancelAnimationFrame(this.cameraAnim);
+    this.setView(walkView(this.camera.position.toArray(), look));
+  }
+
+  /** 直接設定鏡頭(控制器的 change 事件會要求重畫) */
+  private setView(v: CameraView): void {
+    this.camera.position.set(...v.position);
+    this.controls.target.set(...v.target);
+    this.controls.update();
+  }
+
   /** 鏡頭聚焦到點到的家具(保持觀看方向,拉近到放得下整件) */
   focus(hit: PickHit): void {
     const to = focusView(this.view(), hit.center, hit.radius, this.camera.fov, this.camera.aspect);
@@ -544,6 +720,9 @@ export class HouseScene {
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.cameraAnim);
+    cancelAnimationFrame(this.walkFrame);
+    if (this.pointerLocked) document.exitPointerLock();
+    this.listeners.abort();
     for (const r of this.afterDraw.splice(0)) r();
     this.resizeObserver?.disconnect();
     this.controls.dispose();
@@ -730,6 +909,7 @@ export class HouseScene {
     const size = box.getSize(new Vector3()).length();
     // 樓層在 build 開始時已設好;載入中使用者換過樓層就沿用他的選擇
     center.y = levelY(this.level);
+    this.cameraLevel = this.level;
     this.controls.target.copy(center);
     // 直向畫面(手機)水平視角較窄,拉遠一點才放得下
     const fit = (size * 0.75) / Math.min(1, this.camera.aspect);
@@ -939,7 +1119,13 @@ export class HouseScene {
   /** 鏡頭與目標一起上下移到目前樓層的高度 */
   private moveToLevel(animate: boolean): void {
     const from = this.view();
-    const dy = levelY(this.level) - from.target[1];
+    // 環繞:環繞中心對齊樓層地板。漫遊:只加上兩層地板的高度差,眼睛高度不變;
+    // 開關天花板等不換樓層的呼叫不移動
+    const dy =
+      this.mode === 'walk'
+        ? levelY(this.level) - levelY(this.cameraLevel)
+        : levelY(this.level) - from.target[1];
+    this.cameraLevel = this.level;
     if (Math.abs(dy) < 1e-3) {
       cancelAnimationFrame(this.cameraAnim);
       return;
@@ -951,11 +1137,7 @@ export class HouseScene {
   /** 鏡頭移到指定視角;animate 時 450 ms 緩動,否則直接跳過去 */
   private moveCamera(to: CameraView, animate: boolean): void {
     cancelAnimationFrame(this.cameraAnim);
-    const set = (v: CameraView) => {
-      this.camera.position.set(...v.position);
-      this.controls.target.set(...v.target);
-      this.controls.update();
-    };
+    const set = (v: CameraView) => this.setView(v);
     if (!animate) {
       set(to);
       return;

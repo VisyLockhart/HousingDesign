@@ -16,7 +16,7 @@ import { Settings } from '../core/settings';
 import { Toast } from '../core/toast';
 import { ViewNav } from '../core/view-nav';
 import { isClick } from '../three/camera-focus';
-import { HouseScene, LoadProgress, Picked } from '../three/house-scene';
+import { CameraMode, HouseScene, LoadProgress, Picked } from '../three/house-scene';
 import { modelHost } from '../three/model-host';
 import { QUALITY_NAME, pickQuality } from '../three/quality';
 import { QualitySettings } from '../three/quality-settings';
@@ -43,6 +43,19 @@ const LEVEL_NAME: Record<string, string> = {
               </button>
             }
           </div>
+        }
+      }
+      @if (canWalk) {
+        <div class="seg" role="group" aria-label="鏡頭操作">
+          <button type="button" [attr.aria-pressed]="mode() === 'walk'" (click)="setMode('walk')">
+            漫遊
+          </button>
+          <button type="button" [attr.aria-pressed]="mode() === 'orbit'" (click)="setMode('orbit')">
+            環繞
+          </button>
+        </div>
+        @if (mode() === 'walk') {
+          <span class="opt speed" title="漫遊時用滑鼠滾輪調整">速度 ×{{ speedText() }}</span>
         }
       }
       <label class="opt"
@@ -85,6 +98,17 @@ const LEVEL_NAME: Record<string, string> = {
       (pointerdown)="onPointerDown($event)"
       (click)="onClick($event)"
     >
+      @if (mode() === 'walk') {
+        @if (locked()) {
+          <i class="crosshair" aria-hidden="true"></i>
+        } @else if (ready()) {
+          <div class="walk-hint">
+            <b>點畫面開始漫遊</b>
+            <span>WASD 或方向鍵移動 · E / 空白鍵上升 · Q / Shift 下降</span>
+            <span>移動滑鼠轉視角 · 滾輪調整速度 · 點準星對到的家具看名稱 · Esc 放開滑鼠</span>
+          </div>
+        }
+      }
       @if (picked(); as pk) {
         <div class="pick">
           <b>{{ itemName(pk) }}</b>
@@ -95,7 +119,11 @@ const LEVEL_NAME: Record<string, string> = {
             >
           }
           @if (inList(pk)) {
-            <button type="button" class="btn" (click)="showInList(pk)">在清單中查看</button>
+            @if (locked()) {
+              <span class="dim">按 Esc 放開滑鼠後可「在清單中查看」</span>
+            } @else {
+              <button type="button" class="btn" (click)="showInList(pk)">在清單中查看</button>
+            }
           }
         </div>
       }
@@ -112,7 +140,8 @@ const LEVEL_NAME: Record<string, string> = {
       </details>
     }
     <p class="foot">
-      拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱並拉近，「看整層」回到全景；「剖面」切掉這層地板以上某個高度的房屋與家具，適合用家具當天花板的「封層」蓋法。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
+      漫遊:點畫面鎖定滑鼠,WASD 或方向鍵前後左右、E / Q 上下,滑鼠轉視角,滾輪調整速度,可以穿牆,Esc 放開滑鼠。
+      環繞:拖曳旋轉、滾輪或雙指縮放、右鍵或雙指拖曳平移；點家具顯示名稱並拉近。「看整層」回到全景；「剖面」切掉這層地板以上某個高度的房屋與家具，適合用家具當天花板的「封層」蓋法。只顯示室內;光照與陰影是近似，和遊戲內不完全相同。
       畫質可以在設定裡調整。
       模型取自 Re:MakePlace。FINAL FANTASY XIV © SQUARE ENIX CO., LTD.
     </p>
@@ -132,6 +161,19 @@ export class HouseViewer {
   protected readonly ceiling = signal(false);
   protected readonly dye = signal(true);
   protected readonly picked = signal<Picked | null>(null);
+  /** 有滑鼠、能鎖定游標時才提供漫遊;手機、平板只有環繞 */
+  protected readonly canWalk =
+    typeof matchMedia === 'function' &&
+    matchMedia('(pointer: fine)').matches &&
+    'requestPointerLock' in HTMLElement.prototype;
+  /** 鏡頭操作:有滑鼠時預設漫遊 */
+  protected readonly mode = signal<CameraMode>(this.canWalk ? 'walk' : 'orbit');
+  protected readonly locked = signal(false);
+  private readonly speed = signal(1);
+  protected readonly speedText = computed(() => {
+    const s = this.speed();
+    return s < 1 ? s.toFixed(2) : s.toFixed(1);
+  });
   /**
    * 剖面高度(離樓層地板的公尺數);null 是「不切」。一層樓高 7 公尺,拉到最右邊就是不切。
    * 「不切」仍畫到上一層的地板面為止(house-scene 的 applySection),最上層才完全不切。
@@ -199,6 +241,11 @@ export class HouseViewer {
     this.picked.set(null);
     this.scene?.setLevel(l);
   }
+  protected setMode(m: CameraMode): void {
+    this.mode.set(m);
+    this.picked.set(null);
+    this.scene?.setCameraMode(m);
+  }
   protected setCeiling(on: boolean): void {
     this.ceiling.set(on);
     this.scene?.setCeiling(on);
@@ -218,7 +265,17 @@ export class HouseViewer {
   }
 
   protected onClick(e: MouseEvent): void {
-    if (!this.scene || (e.target as HTMLElement).tagName !== 'CANVAS') return;
+    if (!this.scene) return;
+    // 漫遊:第一次點擊鎖定游標(提示框上點也算);鎖定後點擊選準星對到的家具,只顯示名稱不移動鏡頭
+    if (this.mode() === 'walk') {
+      if (!this.scene.pointerLocked) {
+        if (!(e.target as HTMLElement).closest('.pick')) this.scene.lockPointer();
+        return;
+      }
+      this.picked.set(this.scene.pickCenter()?.item ?? null);
+      return;
+    }
+    if ((e.target as HTMLElement).tagName !== 'CANVAS') return;
     const down = this.down;
     this.down = null;
     if (down && !isClick(down, { x: e.clientX, y: e.clientY })) return;
@@ -281,6 +338,11 @@ export class HouseViewer {
       if (this.quality.downgrade())
         this.toast.show(`畫面太慢，畫質自動降為「${QUALITY_NAME[this.quality.effective()]}」`);
     };
+    scene.onWalkSpeed = (s) => this.speed.set(s);
+    scene.onPointerLock = (l) => this.locked.set(l);
+    scene.onPointerLockError = () =>
+      this.toast.show('無法鎖定滑鼠。剛按過 Esc 時請稍等一下再點;仍不行時請改用「環繞」');
+    scene.setCameraMode(this.mode());
     this.scene = scene;
     this.ready.set(true);
     this.backend.set(scene.backend);
