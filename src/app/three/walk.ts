@@ -95,6 +95,21 @@ export function moveDelta(keys: ReadonlySet<WalkKey>, look: Look, speed: number,
   return scale(v, (WALK_SPEED * speed * dt) / len);
 }
 
+/** 鎖定游標後這段時間(毫秒)內的滑鼠移動不算 */
+export const LOCK_SETTLE_MS = 120;
+/** 單一事件移動超過這個距離(像素)當成假值 */
+export const MAX_LOOK_STEP = 300;
+
+/**
+ * 這次滑鼠移動是否該丟掉。Chrome(Windows)剛鎖定游標時,前一兩個事件的 movementX/Y
+ * 常是幾百到上千像素的假值(游標跳到中央的距離),照算會一下轉到朝天、看不到房子。
+ * msSinceLock 是距離鎖定的毫秒數。
+ */
+export function isLookSpike(dx: number, dy: number, msSinceLock: number): boolean {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return true;
+  return msSinceLock < LOCK_SETTLE_MS || Math.abs(dx) > MAX_LOOK_STEP || Math.abs(dy) > MAX_LOOK_STEP;
+}
+
 /** 滾輪調整速度倍率:往前滾(deltaY < 0)加快,一格 1.25 倍 */
 export function stepSpeed(speed: number, deltaY: number): number {
   if (!deltaY) return speed;

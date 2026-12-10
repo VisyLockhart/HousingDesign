@@ -6,6 +6,9 @@ import {
   WALK_SPEED,
   WalkKey,
   direction,
+  isLookSpike,
+  LOCK_SETTLE_MS,
+  MAX_LOOK_STEP,
   lookOf,
   moveDelta,
   orbitCenter,
@@ -166,5 +169,26 @@ describe('orbitCenter', () => {
   it('地板交點太遠時放在前方固定距離', () => {
     const c = orbitCenter([0, 10, 0], { yaw: 0, pitch: -0.01 }, 0, null);
     expect(Math.hypot(c[0], c[1] - 10, c[2])).toBeCloseTo(ORBIT_AHEAD);
+  });
+});
+
+describe('isLookSpike', () => {
+  it('一般的滑鼠移動照算', () => {
+    expect(isLookSpike(12, -5, 1000)).toBe(false);
+    expect(isLookSpike(-MAX_LOOK_STEP, MAX_LOOK_STEP, 1000)).toBe(false);
+  });
+
+  it('剛鎖定時的移動丟掉', () => {
+    expect(isLookSpike(3, 3, LOCK_SETTLE_MS - 1)).toBe(true);
+  });
+
+  it('單一事件跳太遠(Chrome 鎖定時的假值)丟掉', () => {
+    expect(isLookSpike(-1200, 0, 5000)).toBe(true);
+    expect(isLookSpike(0, 900, 5000)).toBe(true);
+  });
+
+  it('不是數字的移動丟掉', () => {
+    expect(isLookSpike(NaN, 0, 5000)).toBe(true);
+    expect(isLookSpike(0, Infinity, 5000)).toBe(true);
   });
 });
