@@ -155,6 +155,13 @@ export const FLOOR_Y: Record<string, number> = { Basement: -7, 'Ground Floor': 0
 export const SPAN_MIN = 0.05;
 
 /**
+ * 兩層之間的樓板厚度(公尺):上一層地板面往下這麼深都算樓板。大型屋一樓天花板 6.5、二樓地板 7.0。
+ * 大型屋二樓中間挑空,房屋本體在那裡沒有地板;「封層」蓋法把地板墊鋪在一樓天花板的高度(6.46–6.49)
+ * 當二樓的地板,上面再擺二樓的家具。底部在樓板裡的家具屬於上一層的地面,也在上一層顯示。
+ */
+export const SLAB_DEPTH = 0.6;
+
+/**
  * 看這一層時畫到多高(公尺):上一層的地板面;最上層不設限。
  * 跨樓層的家具(見 levelsSpanned)在別層的部分會被切掉,不會浮在這一層上方。
  */
@@ -165,7 +172,8 @@ export function levelTop(level: string): number {
 }
 
 /**
- * 家具在哪些樓層顯示:原點所在的樓層(`home`),加上外接框伸進去至少 SPAN_MIN 的樓層。
+ * 家具在哪些樓層顯示:原點所在的樓層(`home`),加上外接框伸進去至少 SPAN_MIN 的樓層,
+ * 以及底部在該層樓板裡(地板面往下 SLAB_DEPTH 以內)的樓層。
  * FFXIV 裝修常把家具沉到地板下、抬到天花板上,只露出一部分和其他家具組合;例如把書櫃沉到一樓地板下,
  * 只露出頂端當平台,原點在地下室,但要在一樓看得到。
  * 每層的範圍從該層地板面到上一層地板面(最下層往下、最上層往上不設限),含天花板與樓板。
@@ -177,6 +185,7 @@ export function levelsSpanned(minY: number, maxY: number, home: string): string[
     const lo = i === 0 ? -Infinity : FLOOR_Y[level];
     const next = LEVELS[i + 1];
     const hi = next ? FLOOR_Y[next] : Infinity;
+    if (i > 0 && minY >= lo - SLAB_DEPTH && minY < hi) return true;
     return Math.min(maxY, hi) - Math.max(minY, lo) >= SPAN_MIN;
   });
 }
