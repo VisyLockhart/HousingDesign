@@ -1,4 +1,4 @@
-# 交接:小型屋、中型屋對照完成(燈光過曝、缺材質、大小寫不同的模型);等 R2 上傳與一般瀏覽器驗證
+# 交接:小型屋、中型屋對照完成(燈光過曝、缺材質、大小寫不同的模型);剩一般瀏覽器驗證與逐張對照
 
 Visy · 2026-12-21
 
@@ -24,19 +24,18 @@ Visy 用兩台電腦,依時間輪流(見 `STATUS.md` §4)。這份交接寫於�
 - 小型、中型屋的點光源是 Lumens,照 UE 換算比大型屋亮 50 倍,整間過曝、深色染色變淺灰。改成 Lumens 除以 500(`scene-plan.ts` 的 `pointLightCandela`)。
 - DarkMinimalist 沒有 `MI_Ceiling`:轉檔記在 `shells.json` 的 `materialMissingStyles`,頁面改用模型自帶材質,不再 404。
 - 沒有模型的家具不再重複算成「載入失敗」。
-- 資料夾與模型檔名大小寫不同時找不到模型(Lattice-windowed Cabinet 等 28 件),轉檔改成不分大小寫,重跑了 `npm run models`。**新模型要上傳 R2**,正式站才讀得到。
+- 資料夾與模型檔名大小寫不同時找不到模型(Lattice-windowed Cabinet 等 28 件),轉檔改成不分大小寫,重跑了 `npm run models`。新模型 2026-12-21 已上傳 R2(只傳內容不同的 289 個檔,R2 現在和本機一致)。
 
 ## 兩台電腦的環境
 
 換機前先 push 進行中的分支;換機後先 `git pull`、`npm ci`。
 
-**工作機**(`D:\Projects\HousingDesign`):`npm test`、`npm run build` 通過;Docker、ffmpeg、gh、本機轉出的模型(`tools/.cache/models/dist/`)都有。`dist/` 比 R2 新:2026-12-21 重轉多 23 個模型、102 張貼圖,另有 159 個 GLB 只差染色標記,見 `STATUS.md` §2。Re:MakePlace 在 `D:\Projects\ReMakeplace`(`npm run models -- --remake D:/Projects/ReMakeplace`)。
+**工作機**(`D:\Projects\HousingDesign`):`npm test`、`npm run build` 通過;Docker、ffmpeg、gh、本機轉出的模型(`tools/.cache/models/dist/`)都有。`dist/` 和 R2 一致(2026-12-21 上傳)。上傳用 `rclone sync --checksum`:重轉後檔案的修改時間全變了,不加會多出兩千多次只改時間的寫入。Re:MakePlace 在 `D:\Projects\ReMakeplace`(`npm run models -- --remake D:/Projects/ReMakeplace`)。
 
 **開發機**(`K:\Code\HousingDesign`):環境還沒確認。第一次開工時先確認 `npm ci`、`npm test`,再看 `tools/.cache/models/dist/` 在不在;沒有時看正式站,或照 `CONVENTIONS.md` §5 用 proxy。
 
 ## 待辦(依順序)
 
-- [ ] Visy 同意後把 `tools/.cache/models/dist/` 上傳 R2(rclone sync,設定見 D-0008 第 6 節),再到正式站確認小型屋沒有「沒有 3D 模型」。
 - [ ] Visy 在一般瀏覽器開正式站確認漫遊不再全黑、試漫遊手感(`walk.ts` 的 `WALK_SPEED`、`LOOK_SENSITIVITY`)。
 - [ ] 中型屋二樓(截圖 03、04)與小型屋一樓逐張對照截圖;燈光亮度(`LUMENS_PER_CANDELA`)要調時一起看三種房型。
 - [ ] 公寓:要 Visy 提供佈局檔與截圖。
@@ -47,7 +46,6 @@ Visy 用兩台電腦,依時間輪流(見 `STATUS.md` §4)。這份交接寫於�
 
 | 做什麼 |
 |---|
-| 同意上傳 R2(合併前) |
 | 一般瀏覽器試漫遊的手感 |
 | 提供公寓的佈局檔與截圖 |
 | 確認海濱空白隔離墙在遊戲內換牆紙後,框是木頭還是米白 |

@@ -43,6 +43,7 @@
 | KTX-Software 在 Dockerfile 釘版本並驗 SHA-256;升版時兩個值一起改 | 下載的執行檔要能確認沒被換掉 | D-0008 |
 | 欄位對照檔放 `tools/models/MakePlace-<引擎版本>.usmap`(進 git),只在 Re:MakePlace 換引擎版本時重做;`tools/models/` 底下只能有一個 `.usmap` | 資源檔沒有欄位資訊,沒有對照檔什麼都讀不出來;重做要裝 UE4SS | D-0008 |
 | 轉出的模型在 `tools/.cache/models/dist/`,不進 git;對照資料 `public/data/3d/*.json` 進 git | 模型約數百 MB,另外託管(D-0008 第 6 節) | D-0008 |
+| 重轉後上傳 R2 用 `rclone sync --checksum`(`t/`、`m/`、`mat/` 分開,快取標頭照 D-0008 第 6 節),先 `--dry-run` 看筆數 | `npm run models` 會重寫所有 GLB,修改時間全變;不加 `--checksum` 會多出兩千多次只改時間的寫入(R2 的 Class A 操作) | 2026-12-21 上傳 |
 
 ## 4. 介面
 
