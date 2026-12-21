@@ -24,6 +24,8 @@ export interface ShellComponent {
   slot?: 'floor' | 'wall' | 'light' | 'window' | 'door' | 'simpleFrame';
   materials?: (string | null)[];
   missingStyles?: string[];
+  /** 沒有這個元件 `{style}` 材質的風格(DarkMinimalist 沒有 MI_Ceiling):改用模型自帶的材質 */
+  materialMissingStyles?: string[];
   missing?: boolean;
 }
 
@@ -35,7 +37,7 @@ export interface ShellLight {
   quaternion?: Quat;
   size?: [number, number];
   intensity: number;
-  units: string;
+  units: string | null;
   range: number;
   temperature: number | null;
   castShadows: boolean;
@@ -289,6 +291,7 @@ function planShell(
     const materials = (c.materials ?? []).map((m) => {
       if (m === '{floor}') return modelOf(fixture(c.level, 'Floor'), 'material') || null;
       if (m === '{wall}') return modelOf(fixture(c.level, 'Wall'), 'material') || null;
+      if (m?.includes('{style}') && c.materialMissingStyles?.includes(s)) return null;
       return m ? m.replaceAll('{style}', s) : null;
     });
     out.push({
@@ -305,9 +308,21 @@ function planShell(
   return out;
 }
 
+/**
+ * 房屋照明(點光源)的亮度 → three.js 的燭光。
+ * 大型屋、公寓的地圖不標單位,值 35~50,直接當燭光,畫面和 Re:MakePlace 一致。
+ * 小型、中型屋標 Lumens、值 30000~35000:照 UE 除以 4π 是約 2,400 燭光,比大型屋亮 50 倍。
+ * Re:MakePlace 有自動曝光看不出來,這裡曝光固定,整間過曝、深色染色變成淺灰
+ * (2026-12-21 對照小型屋截圖)。所以 Lumens 除以 `LUMENS_PER_CANDELA`,換成和大型屋相當的亮度。
+ */
+export const LUMENS_PER_CANDELA = 500;
+
+export function pointLightCandela(l: Pick<ShellLight, 'intensity' | 'units'>): number {
+  return l.units === 'Lumens' ? l.intensity / LUMENS_PER_CANDELA : l.intensity;
+}
+
 function toLightPart(l: ShellLight): LightPart {
-  // 點光源:UE 的 Lumens 換成燭光要除以 4π(全向);Candelas 直接用
-  const candela = l.units === 'Lumens' ? l.intensity / (4 * Math.PI) : l.intensity;
+  const candela = pointLightCandela(l);
   return {
     level: l.level,
     position: l.position,

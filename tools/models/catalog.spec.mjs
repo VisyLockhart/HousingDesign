@@ -3,10 +3,12 @@ import {
   buildShell,
   dyeTable,
   levelOf,
+  isFolderNamesake,
   mapItems,
   normalizeName,
   resolveMaterial,
   rotatorToQuat,
+  stylesMissing,
   toThree,
   ueToPkg,
 } from './catalog.mjs';
@@ -56,6 +58,22 @@ describe('mapItems(物品 → 模型,D-0008 第 2 節第 3 點的順序)', () =>
     );
     expect(r[1].mesh).toBe('MakePlace/Content/GameAssets/Bed/GladeBed/GladeBed.uasset');
   });
+
+  // 回歸:Lattice-windowed Cabinet 沒有模型(2026-12-21 小型屋)
+  it('資料夾同名模型的大小寫和資料夾不同也找得到', () => {
+    const t = { 'MakePlace/Content/GameAssets/Cabinet/Lattice-windowedCabinet/Lattice-WindowedCabinet.uasset': MESH };
+    const r = mapItems(
+      { 1: row('Lattice-windowed Cabinet', { CollisionMesh: { AssetPathName: '/Game/GameAssets/Cabinet/Lattice-windowedCabinet/col_x.col_x' } }) },
+      t,
+    );
+    expect(r[1]).toMatchObject({ mesh: Object.keys(t)[0], how: 'collision' });
+  });
+
+  it.each([
+    ['A/GladeBed/GladeBed.uasset', true],
+    ['A/Lattice-windowedCabinet/Lattice-WindowedCabinet.uasset', true],
+    ['A/GladeBed/OtherMesh.uasset', false],
+  ])('isFolderNamesake(%s) = %s', (p, ok) => expect(isFolderNamesake(p)).toBe(ok));
 
   it('Mesh 空白時用 CollisionMesh 所在資料夾的同名模型', () => {
     const r = mapItems(
@@ -213,5 +231,21 @@ describe('buildShell(房屋本體)', () => {
     expect(l).toMatchObject({ type: 'rect', attachedTo: 'Win', size: [0.65, 0.83], level: 'Ground Floor' });
     // 窗戶在 (-600, 0, 100) 轉 -90°:相對的 (0, 10, 0) 變成 (10, 0, 0)
     expect(l.position).toEqual([-5.9, 1, 0]);
+  });
+});
+
+describe('stylesMissing', () => {
+  const have = new Set(['S/Mist/MI_Ceiling', 'S/Goblet/MI_Ceiling', 'S/Mist/Frame', 'S/DarkMinimalist/Frame']);
+  const exists = (p) => have.has(p);
+  const styles = ['DarkMinimalist', 'Goblet', 'Mist'];
+
+  // 回歸:DarkMinimalist 沒有 MI_Ceiling,頁面原本照樣去讀(2026-12-21)
+  it('列出缺少 {style} 檔案的風格', () => {
+    expect(stylesMissing(['S/{style}/MI_Ceiling'], styles, exists)).toEqual(['DarkMinimalist']);
+    expect(stylesMissing(['S/{style}/Frame'], styles, exists)).toEqual(['Goblet']);
+  });
+
+  it('不帶 {style} 的路徑與空的材質槽不算', () => {
+    expect(stylesMissing(['S/Common/Wall', null, '{floor}'], styles, exists)).toEqual([]);
   });
 });

@@ -99,16 +99,16 @@ styles:       ["DarkMinimalist", "Empyreum", "Goblet", …]      內裝風格的
 styleAliases: { "<佈局檔 District 名稱>": "<資料夾名>" }       Mist(Re:MakePlace)與 Minimalist(插件)用真實佈局檔確認過;插件的名稱另由 `resolveStyle` 比對資料夾名
 sizes: { Small | Medium | Large | Apartment: {
   defaultStyle,                   地圖原本用的風格;某風格缺模型時用它
-  components: [{ actor, level, mesh, position, quaternion, scale, slot?, materials?, missingStyles?, missing? }],
+  components: [{ actor, level, mesh, position, quaternion, scale, slot?, materials?, missingStyles?, materialMissingStyles?, missing? }],
   lights:     [{ type: point|rect, level, attachedTo?, position, quaternion?, size?, intensity, units, range, temperature, castShadows }]
 } }
 ```
 
 - `level`:`Basement` / `Ground Floor` / `Upper Floor`,和佈局檔 `interiorFixture[].level` 相同;依 UE 的 Z 每 700 公分一層,天花板燈算下面那層。
-- `mesh`、`materials` 裡的 `{style}` 換成內裝風格的資料夾名。`missingStyles` 列出沒有這個模型的風格(改用 `defaultStyle`);`missing: true` 是模型沒轉出來。
+- `mesh`、`materials` 裡的 `{style}` 換成內裝風格的資料夾名。`missingStyles` 列出沒有這個模型的風格(改用 `defaultStyle`);`materialMissingStyles` 列出沒有這個元件 `{style}` 材質的風格(例如 DarkMinimalist 沒有 `MI_Ceiling`),頁面改用模型自帶的材質;`missing: true` 是模型沒轉出來。
 - `materials[i]` 對應模型的第 `i` 個材質槽(GLB 材質的 `extras.slot`):`mat/…glb` 換成那個材質;`"{floor}"` / `"{wall}"` 換成佈局檔同一層 Floor / Wall 部件的 `models.json` `material`;`null` 不換。
 - `slot`:會被佈局檔換掉的元件。`floor`、`wall`(換材質)、`light`(Light 部件)、`window`、`door`(室外部件,換模型)、`simpleFrame`(地圖裡用占位材質的簡易框架,預設不顯示,用途未查證)。
-- `lights`:地圖裡的房屋照明(點光源)與窗戶的面光源。`intensity` 照 UE 原值,`units` 是它的單位(`Lumens`、`Candelas`),換算成 three.js 的亮度由頁面決定;`range` 公尺、`temperature` 色溫(K,`null` 表示不用色溫)。
+- `lights`:地圖裡的房屋照明(點光源)與窗戶的面光源。`intensity` 照 UE 原值,`units` 是它的單位(`Lumens`、`Candelas`;大型屋與公寓的點光源是 `null`),換算成 three.js 的亮度由頁面決定(`scene-plan.ts` 的 `pointLightCandela`);`range` 公尺、`temperature` 色溫(K,`null` 表示不用色溫)。
 
 ### 模型檔(`tools/.cache/models/dist/`,不進 git)
 
