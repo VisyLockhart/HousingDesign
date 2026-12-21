@@ -23,6 +23,14 @@ export function normalizeName(s) {
     .replace(/[^a-z0-9]/g, '');
 }
 
+/**
+ * 資料夾同名的資源(`…/X/X.uasset`)。大小寫不同也算:Re:MakePlace 有 `Lattice-windowedCabinet/Lattice-WindowedCabinet`。
+ */
+export function isFolderNamesake(pkg) {
+  const s = pkg.split('/');
+  return s.at(-1).replace(/\.uasset$/, '').toLowerCase() === s.at(-2)?.toLowerCase();
+}
+
 const folderOf = (pkg) => pkg.split('/').slice(0, -1).join('/');
 const baseName = (pkg) => pkg.split('/').at(-1).replace(/\.u(asset|map)$/, '');
 
@@ -47,10 +55,10 @@ export function mapItems(rows, types) {
     const key = normalizeName(baseName(pkg));
     if (!byName.has(key)) byName.set(key, pkg);
   }
-  const sameNameIn = (folder) => {
-    const pkg = `${folder}/${folder.split('/').at(-1)}.uasset`;
-    return meshes.has(pkg) ? pkg : '';
-  };
+  // 資料夾與檔名的大小寫可能不同(Lattice-windowedCabinet/Lattice-WindowedCabinet)
+  const meshByLower = new Map([...meshes].map((m) => [m.toLowerCase(), m]));
+  const sameNameIn = (folder) =>
+    meshByLower.get(`${folder}/${folder.split('/').at(-1)}.uasset`.toLowerCase()) ?? '';
 
   const out = {};
   for (const [id, row] of Object.entries(rows)) {
@@ -369,4 +377,16 @@ export function listStyles(files) {
     if (m && m[1] !== 'SizeCommon') s.add(m[1]);
   }
   return [...s].sort();
+}
+
+/**
+ * 哪些內裝風格缺少路徑裡帶 `{style}` 的檔案(任一個缺就算缺)。沒有帶 `{style}` 的路徑不算。
+ *
+ * @param {(string | null)[]} paths 資源路徑,例如 `HouseAssets/InteriorStyles/{style}/Material/MI_Ceiling`
+ * @param {string[]} styles 內裝風格的資料夾名
+ * @param {(path: string) => boolean} exists 檔案是否有轉出來
+ */
+export function stylesMissing(paths, styles, exists) {
+  const styled = paths.filter((p) => p && p.includes('{style}'));
+  return styles.filter((st) => styled.some((p) => !exists(p.replace('{style}', st))));
 }

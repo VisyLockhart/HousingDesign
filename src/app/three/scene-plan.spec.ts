@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseLayout } from '../core/layout-file';
 import {
+  LUMENS_PER_CANDELA,
   ModelsFile,
   ShellsFile,
   dyeModeOf,
@@ -9,6 +10,7 @@ import {
   levelTop,
   levelsSpanned,
   planScene,
+  pointLightCandela,
   resolveStyle,
   sunDirection,
   toThreePosition,
@@ -229,6 +231,15 @@ describe('planScene', () => {
     expect(part('GroundFloorCeiling')?.materials).toEqual(['mat/Goblet/MI_Ceiling.glb']);
   });
 
+  // 回歸:DarkMinimalist 沒有 MI_Ceiling,原本照樣去讀,回 404(2026-12-21 小型屋)
+  it('該風格沒有的材質不換,用模型自帶的材質', () => {
+    const s: ShellsFile = structuredClone(shells);
+    for (const c of Object.values(s.sizes).flatMap((d) => d.components))
+      if (c.actor === 'GroundFloorCeiling') c.materialMissingStyles = ['Goblet'];
+    const p = planScene(parseLayout(layoutJson(), 'a.json'), models, s);
+    expect(p.shell.find((x) => x.actor === 'GroundFloorCeiling')?.materials).toEqual([null]);
+  });
+
   it('地板、牆紙換成佈局檔同一層的部件材質;那層沒有部件時不換', () => {
     expect(part('Floor')?.materials).toEqual(['mat/Glade.glb']);
     expect(part('BasementWall')?.materials).toEqual(['mat/StormBlue.glb']);
@@ -271,9 +282,19 @@ describe('planScene', () => {
     expect(plan.missing).toEqual([{ itemId: 999, name: 'Unknown', count: 2 }]);
   });
 
-  it('只用點光源;Lumens 換成燭光', () => {
+  it('只用點光源;Lumens 換成和大型屋相當的燭光', () => {
     expect(plan.lights.length).toBe(1);
-    expect(plan.lights[0].candela).toBeCloseTo(30000 / (4 * Math.PI));
+    expect(plan.lights[0].candela).toBeCloseTo(30000 / LUMENS_PER_CANDELA);
+  });
+
+  // 回歸:小型、中型屋的 Lumens 照 UE 換算比大型屋亮 50 倍,深色染色被照成淺灰(2026-12-21)
+  it.each([
+    [{ intensity: 30000, units: 'Lumens' }, 60], // 小型屋
+    [{ intensity: 35000, units: 'Lumens' }, 70], // 中型屋
+    [{ intensity: 45, units: null }, 45], // 大型屋:不標單位,直接當燭光
+    [{ intensity: 40, units: 'Candelas' }, 40],
+  ])('點光源 %o → %d 燭光', (light, candela) => {
+    expect(pointLightCandela(light)).toBeCloseTo(candela);
   });
 
   it('窗戶面光源:朝屋內,亮度是燭光除以面積', () => {

@@ -1,0 +1,4139 @@
+{
+	"lightLevel": 1,
+	"houseSize": "Small",
+	"interiorFixture": [
+		{
+			"level": "",
+			"type": "District",
+			"name": "Dark Minimalist",
+			"itemId": 0,
+			"color": ""
+		},
+		{
+			"level": "Basement",
+			"type": "Wall",
+			"name": "Charcoal Interior Wall",
+			"itemId": 51248,
+			"color": ""
+		},
+		{
+			"level": "Basement",
+			"type": "Floor",
+			"name": "Dark Wood Flooring",
+			"itemId": 51249,
+			"color": ""
+		},
+		{
+			"level": "Ground Floor",
+			"type": "Light",
+			"name": "Square Ceiling Lamp",
+			"itemId": 51250,
+			"color": ""
+		},
+		{
+			"level": "Ground Floor",
+			"type": "Floor",
+			"name": "Dark Wood Flooring",
+			"itemId": 51249,
+			"color": ""
+		},
+		{
+			"level": "Ground Floor",
+			"type": "Wall",
+			"name": "Charcoal Interior Wall",
+			"itemId": 51248,
+			"color": ""
+		},
+		{
+			"level": "Basement",
+			"type": "Light",
+			"name": "Square Ceiling Lamp",
+			"itemId": 51250,
+			"color": ""
+		}
+	],
+	"exteriorScale": 100,
+	"exteriorFixture": [
+		{
+			"level": "",
+			"type": "Exterior Wall",
+			"name": "Small Cafe Walls",
+			"itemId": 35812,
+			"color": ""
+		}
+	],
+	"exteriorFurniture": [],
+	"metaData":
+	{
+		"version": 144
+	},
+	"interiorScale": 100,
+	"interiorFurniture": [
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, 561.63334999999995, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, -68.025639999999996, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, -75.926924, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 327.04719999999998, 1385.2332999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 813.77710000000002, -599.18459999999993, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, 53.182850000000002, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, 553.56793000000005, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -198.85386, 374.02213, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 66.259429999999995, 264.22591, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -199.25674000000001, 184.70013, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -55.626279999999994, 264.22591, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 55.914915000000001, 264.22591, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -254.87913999999998, 120.29374, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 336.89299, 1385.2332999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, 45.980236000000005, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, 438.81220000000002, -700.00004999999999 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 620.56820000000005, 431.30936999999994, -700.00004999999999 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 253.88202999999999, 120.29374, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 253.88202999999999, 249.28764999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ 201.69852, 184.70013, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -198.85386, 383.94015000000002, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 22557,
+			"name": "Wine Glass",
+			"transform":
+			{
+				"location": [ -75.430319999999995, 769.46925999999996, -640 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ -323.84708000000001, 1576.9588000000001, -651.06353999999999 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ 0, 1379.0706, -655.60273999999993 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "23417200"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ -323.84708000000001, 1576.9588000000001, -351.35257000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ 81.478899999999996, -743.80226000000005, 0 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ 0, 107.12725999999999, -301.4778 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ 404.52209999999997, 1546.4395500000001, -651.06353999999999 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 7979,
+			"name": "Planter Partition",
+			"transform":
+			{
+				"location": [ 706.20974999999999, -25.161293000000001, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 7979,
+			"name": "Planter Partition",
+			"transform":
+			{
+				"location": [ 706.20974999999999, 185.51092, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 7979,
+			"name": "Planter Partition",
+			"transform":
+			{
+				"location": [ 706.20974999999999, 401.85380000000004, -700.00004999999999 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 9717,
+			"name": "Pine Bonsai",
+			"transform":
+			{
+				"location": [ -556.61680000000001, 758.89610000000005, -583.93145000000004 ],
+				"rotation": [ -0, 0, -0.73727732380250854, 0.67559022181098138 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ 606.90784000000008, -8.4412485000000004, -214.011 ],
+				"rotation": [ 0, -0, 0.7069848906842704, 0.70722865068105834 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ -139.53998999999999, 70.030546000000001, -58.012770000000003 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ -19.159678, 1421.4242999999999, -12.213857000000001 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ -434.31990000000002, 1390.8676, -163.51848000000001 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ 813.17039999999997, -585.54305999999997, 517.4307 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -198.85386, 252.26862, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ 139.53998999999999, 70.030546000000001, -58.012770000000003 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ -205.83100000000002, 1421.4242999999999, -12.213857000000001 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ 179.28218000000001, 1421.4242999999999, -12.213857000000001 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35577,
+			"name": "Pendant Wall Light",
+			"transform":
+			{
+				"location": [ 606.90639999999996, 494.99845999999997, -213.98983000000001 ],
+				"rotation": [ 0, -0, 0.7069848906842704, 0.70722865068105834 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 37351,
+			"name": "Ornamental Crystal Array",
+			"transform":
+			{
+				"location": [ 153.06310999999999, -192.47227000000001, -741.41030000000001 ],
+				"rotation": [ -0, 0, -0.70722884065000158, 0.70698470064977703 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 37351,
+			"name": "Ornamental Crystal Array",
+			"transform":
+			{
+				"location": [ 2.4551630000000002, -278.73450000000003, -729.15300000000002 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 37351,
+			"name": "Ornamental Crystal Array",
+			"transform":
+			{
+				"location": [ -140.98687999999999, -195.39894000000001, -756.57845000000009 ],
+				"rotation": [ 0, -0, 0.70698470064977725, 0.70722884065000136 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 37351,
+			"name": "Ornamental Crystal Array",
+			"transform":
+			{
+				"location": [ 999.98299999999995, 128.54008999999999, -623.82826999999997 ],
+				"rotation": [ 0, -0, 0.70722884065000158, 0.70698470064977703 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 9731,
+			"name": "Oriental Wall Scroll",
+			"transform":
+			{
+				"location": [ 514.13535999999999, -132.37467999999998, -433.80710000000005 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 12091,
+			"name": "Oriental Supper",
+			"transform":
+			{
+				"location": [ -179.01855, -247.36063000000001, 74.813280000000006 ],
+				"rotation": [ 0, -0, 0.70710665618653545, 0.7071069061865376 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 9719,
+			"name": "Oriental Bathtub",
+			"transform":
+			{
+				"location": [ 852.2174, -394.80534, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -66.100309999999993, 264.22591, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 35555,
+			"name": "Orchestrion Phonograph",
+			"transform":
+			{
+				"location": [ 642.36845999999991, 1210.4131, -516.31317000000001 ],
+				"rotation": [ 0, -0, 0.9396926162093302, 0.34202015589971402 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 28987,
+			"name": "Open Book",
+			"transform":
+			{
+				"location": [ -247.87273000000002, 1075.6125999999999, -659.98230000000001 ],
+				"rotation": [ 0, -0, 0.3826833950210301, 0.92387954797970173 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20759,
+			"name": "Onion Prince Flower Vase",
+			"transform":
+			{
+				"location": [ 166.13513, 71.37012, -669.09649999999999 ],
+				"rotation": [ -0, 0, -0.75601123128586523, 0.6545586437972003 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 38584,
+			"name": "Mummer's Shelf",
+			"transform":
+			{
+				"location": [ 824.54389999999989, 983.28790000000004, -700.00004999999999 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 15974,
+			"name": "Mounted Bookshelf",
+			"transform":
+			{
+				"location": [ 322.24698000000001, -597.59617000000003, -105.5827 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 15974,
+			"name": "Mounted Bookshelf",
+			"transform":
+			{
+				"location": [ 607.49297000000001, 1404.0539000000001, -560.98824000000002 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 660.48799999999994, 828.12929999999994, -1260.5487000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 629.51827000000003, 1499.6233999999999, -667.25683000000004 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 660.48799999999994, 33.894634000000003, -1260.5487000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 140.57702999999998, 288.10525000000001, -1296.2934 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 364.2439, 626.96529999999996, -1296.1632 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -303.27456000000001, -199.03702000000001, -1326.1487999999999 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 338.23926, 671.08616999999992, -1320.8796500000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 803.71360000000004, 1033.51755, -700.00004999999999 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 973.44439999999997, -431.85950000000003, -1252.5510000000002 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -132.68975999999998, -381.58197000000001, -1326.1013 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 140.34771000000001, -381.58197000000001, -1326.0913 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 364.31396000000001, 1419.7453499999999, -1296.2934 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 364.31396000000001, 1023.4347, -1296.2934 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 627.44904000000008, 867.28539999999987, -1296.2934 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 805.41190000000006, -208.41660000000002, -1252.521 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 1146.1626000000001, -574.87009999999998, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 627.44904000000008, 67.030409999999989, -1296.2934 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 606.28320000000008, -157.37619000000001, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 627.44904000000008, 467.18143999999995, -1296.2934 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -364.31, 1423.08035, -1296.2934 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -364.31, 1023.4347, -1296.2934 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -364.38006999999999, 627.04539999999997, -1296.2733000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -303.27456000000001, 164.76102, -1326.1487999999999 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -147.66999999999999, 456.33593000000002, -1296.3034 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 147.66290000000001, 456.33593000000002, -1296.2733000000001 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -135.34046000000001, 288.10525000000001, -1296.2733000000001 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -565.71136000000001, 1399.9445000000001, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 7974,
+			"name": "Potted Umbrella Fig",
+			"transform":
+			{
+				"location": [ 543.53420000000006, -259.68703999999997, 0 ],
+				"rotation": [ 0, -0, 0.88701085284616266, 0.46174857545326869 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 0, 237.00869999999998, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Rough Stone Interior Wall",
+					"itemId": 28960
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 0, 163.06290999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Rough Stone Interior Wall",
+					"itemId": 28960
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -224.68262000000001, 355.93020000000001, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 794.92759999999998, -579.48170000000005, -1252.521 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -549.98500000000001, -433.46499999999997, 0 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -752.30160000000001, -574.87009999999998, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -365.19604000000004, 133.00872999999999, 0 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 223.01025000000001, 360.80899999999997, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 660.48799999999994, 432.11912999999998, -1260.5487000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 398.98126000000002, -177.56643, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -327.96185000000003, -602.23000000000002, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 311.03076999999996, -199.03702000000001, -1326.1487999999999 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 835.18510000000003, -157.38618, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 634.74940000000004, -431.85950000000003, -1252.5410000000002 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 667.64520000000005, -431.85950000000003, -1252.5510000000002 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ -480.34715999999997, -457.88144999999997, 0 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 410.22319999999996, -574.87009999999998, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 0, 189.76107999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35571,
+			"name": "Wooden Blinds",
+			"transform":
+			{
+				"location": [ -439.0188, -121.66774000000001, 408.26173 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "89878400"
+			}
+		},
+		{
+			"itemId": 51253,
+			"name": "Minimalist Poplar Partition",
+			"transform":
+			{
+				"location": [ 311.03076999999996, 164.76102, -1326.1487999999999 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6541,
+			"name": "Message Book Stand",
+			"transform":
+			{
+				"location": [ 1.6851247999999999, -597.15204000000006, 99.999030000000005 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35559,
+			"name": "Matching Cushions",
+			"transform":
+			{
+				"location": [ -297.63779999999997, 798.47239999999999, -659.98230000000001 ],
+				"rotation": [ -0, 0, -0.67559022181098138, 0.73727732380250866 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "ACA8A200"
+			}
+		},
+		{
+			"itemId": 35559,
+			"name": "Matching Cushions",
+			"transform":
+			{
+				"location": [ -297.63779999999997, 962.50170000000003, -659.98230000000001 ],
+				"rotation": [ -0, 0, -0.67559022181098138, 0.73727732380250866 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "ACA8A200"
+			}
+		},
+		{
+			"itemId": 35559,
+			"name": "Matching Cushions",
+			"transform":
+			{
+				"location": [ -50.741946999999996, 90.930530000000005, -656.75310000000002 ],
+				"rotation": [ -0, 0, -0.99904822910917424, 0.043619214961105914 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35559,
+			"name": "Matching Cushions",
+			"transform":
+			{
+				"location": [ -242.02282, 537.58000000000004, -651.4529 ],
+				"rotation": [ -0, 0, -0.21643964981514752, 0.97629599916618348 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "ACA8A200"
+			}
+		},
+		{
+			"itemId": 35559,
+			"name": "Matching Cushions",
+			"transform":
+			{
+				"location": [ -296.25251000000003, 620.69463999999994, -659.98230000000001 ],
+				"rotation": [ -0, 0, -0.70710665618653545, 0.7071069061865376 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "ACA8A200"
+			}
+		},
+		{
+			"itemId": 35559,
+			"name": "Matching Cushions",
+			"transform":
+			{
+				"location": [ 52.274259999999998, 516.52530000000002, -659.96226999999999 ],
+				"rotation": [ 0, -0, 0.043619263867876491, 0.99904822697386575 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "ACA8A200"
+			}
+		},
+		{
+			"itemId": 35559,
+			"name": "Matching Cushions",
+			"transform":
+			{
+				"location": [ 45.12397, 96.958153999999993, -656.75310000000002 ],
+				"rotation": [ 0, -0, 0.9961947134521798, 0.087155567176910809 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 37360,
+			"name": "Luminous Wooden Loft",
+			"transform":
+			{
+				"location": [ -146.18819000000002, -390.91116999999997, 482.80763999999994 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48116,
+			"name": "Lattice-windowed Cabinet",
+			"transform":
+			{
+				"location": [ 658.36376999999993, 1178.2750000000001, -650.95634000000007 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 49856,
+			"name": "Lakeland Planter",
+			"transform":
+			{
+				"location": [ -496.79680000000002, -501.18736999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20747,
+			"name": "Kotetsu Replica",
+			"transform":
+			{
+				"location": [ 808.68880000000001, -569.44979999999998, 83.532200000000003 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 37359,
+			"name": "Ivy Curtain",
+			"transform":
+			{
+				"location": [ 797.46493999999996, -132.37429999999998, -271.84840000000003 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35561,
+			"name": "Indoor Oriental Waterfall",
+			"transform":
+			{
+				"location": [ 826.10969999999998, -180.15118999999999, -827.60500000000002 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35561,
+			"name": "Indoor Oriental Waterfall",
+			"transform":
+			{
+				"location": [ 846.06939999999997, -95.728414999999998, -700 ],
+				"rotation": [ 0, -0, 0.17364818899527151, 0.98480775101471574 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 16779,
+			"name": "Indirect Wall Lighting",
+			"transform":
+			{
+				"location": [ -185.59791999999999, 134.68057999999999, -205.24816999999999 ],
+				"rotation": [ -0, 0, -0.70710678118654757, 0.70710678118654768 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35575,
+			"name": "Imitation Wooden Skylight",
+			"transform":
+			{
+				"location": [ 840.74829999999997, 506.18379999999996, -763.15565000000004 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 49858,
+			"name": "Il Mheg Planter",
+			"transform":
+			{
+				"location": [ -163.27536000000001, 317.10205000000002, 96.712980000000002 ],
+				"rotation": [ -0, 0, -0.84339139105412642, 0.53729969430084878 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 41099,
+			"name": "Hyperboreia Bench",
+			"transform":
+			{
+				"location": [ 947.75009999999997, 304.9468, -951.15250000000003 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 41099,
+			"name": "Hyperboreia Bench",
+			"transform":
+			{
+				"location": [ 830.91790000000003, 391.96672000000001, -1052.9541999999999 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ -185.19197, 315.07409999999999, 424.72219999999999 ],
+				"rotation": [ -0, 0, -0.70710665618653545, 0.7071069061865376 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ 199.42261999999999, 76.209530000000001, 307.80699999999996 ],
+				"rotation": [ 0, -0, 0.70710665618653545, 0.7071069061865376 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ 193.28711999999999, 1403.7883999999999, -140.61587 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ 53.516460000000002, 1403.7883999999999, -140.96782999999999 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ 199.47201000000001, -66.821664999999996, 307.80763999999999 ],
+				"rotation": [ 0, -0, 0.70710660618652432, 0.70710695618652752 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ 672.60103000000004, 1183.0792000000001, -411.88240000000002 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "FEF86400"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ 405.65100000000001, -361.16296999999997, -322.32664 ],
+				"rotation": [ 0, -0, 0.70710665618653545, 0.7071069061865376 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ -64.301276000000001, 138.06027999999998, -574.29566 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "DBB45700"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ -233.89045999999999, 1403.7883999999999, -140.32519000000002 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ -90.647500000000008, 1403.7883999999999, -140.65824000000001 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "F2D77000"
+			}
+		},
+		{
+			"itemId": 44119,
+			"name": "Horizontal Neon Wall Light",
+			"transform":
+			{
+				"location": [ 65.747862999999995, 138.06027999999998, -574.29566 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "DBB45700"
+			}
+		},
+		{
+			"itemId": 44874,
+			"name": "Holodisplay",
+			"transform":
+			{
+				"location": [ 242.59154999999998, -549.86887000000002, -539.95769999999993 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48112,
+			"name": "Hingan Wall Cabinet",
+			"transform":
+			{
+				"location": [ 106.67135999999999, 97.705674000000002, -692.94405000000006 ],
+				"rotation": [ -0, 0, -0.99999999999998102, 1.9470717999587004e-07 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 48112,
+			"name": "Hingan Wall Cabinet",
+			"transform":
+			{
+				"location": [ -531.05539999999996, 753.39994000000002, -621.63043000000005 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 48112,
+			"name": "Hingan Wall Cabinet",
+			"transform":
+			{
+				"location": [ -99.867080000000001, 97.705674000000002, -692.94405000000006 ],
+				"rotation": [ -0, 0, -0.99999999999998102, 1.9470717999587004e-07 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20732,
+			"name": "Hingan Sideboard",
+			"transform":
+			{
+				"location": [ 275.10210999999998, -77.331190000000007, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20732,
+			"name": "Hingan Sideboard",
+			"transform":
+			{
+				"location": [ 814.40739999999994, -614.18977000000007, 0 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 20732,
+			"name": "Hingan Sideboard",
+			"transform":
+			{
+				"location": [ 275.10210999999998, 129.53246000000001, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ -250.40127999999999, 739.76850000000002, -964.97759999999994 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ -250.40127999999999, 989.74459999999999, -964.97759999999994 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ -204.48432, 371.76159999999999, -951.56799999999998 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ 170.83703, 566.72892999999999, -964.95759999999996 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ 7.6423876000000002, 371.76159999999999, -951.52800000000002 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ -79.303520000000006, 566.72892999999999, -964.95759999999996 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ -348.49899999999997, 989.74459999999999, -964.97759999999994 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ -159.74109999999999, 93.962500000000006, -1000.2323 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ 210.26760000000002, 371.76159999999999, -951.49349999999993 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ 157.77813, 93.962500000000006, -1000.2323 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 20735,
+			"name": "Hingan Cupboard",
+			"transform":
+			{
+				"location": [ 257.75362999999999, 492.59285999999997, -964.94759999999997 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 20741,
+			"name": "Hingan Andon Lamp",
+			"transform":
+			{
+				"location": [ 163.28328000000002, 433.1336, 0 ],
+				"rotation": [ 0, -0, 0.90630779767915515, 0.42261823891777223 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20741,
+			"name": "Hingan Andon Lamp",
+			"transform":
+			{
+				"location": [ 939.51139999999998, -204.45072999999999, -601.66829999999993 ],
+				"rotation": [ -0, 0, -0.2449809199947994, 0.96952789997941879 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20741,
+			"name": "Hingan Andon Lamp",
+			"transform":
+			{
+				"location": [ -543.19330000000002, 1163.6486, -647.1377 ],
+				"rotation": [ 0, -0, 0.50000000163871006, 0.86602540283832874 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20741,
+			"name": "Hingan Andon Lamp",
+			"transform":
+			{
+				"location": [ -533.11029999999994, -438.94495999999998, -700 ],
+				"rotation": [ -0, 0, -0.36201866125632176, 0.93217084748568513 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 21836,
+			"name": "Hanya Mask",
+			"transform":
+			{
+				"location": [ 814.40739999999994, -585.54305999999997, 249.16472000000002 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 8787,
+			"name": "Glade Stool",
+			"transform":
+			{
+				"location": [ 572.16462999999999, -512.97674000000006, -677.79717000000005 ],
+				"rotation": [ 0, -0, 0.30070572216002578, 0.95371697513477116 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ -62.848692999999997, 106.45824999999999, -301.20764000000003 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ -0.49240589999999995, 111.43198000000001, -613.71517000000006 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ -440.92190000000005, -344.74618000000004, 90 ],
+				"rotation": [ 0, -0, 0.25708064116665619, 0.96638995438556852 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 541.77790000000005, -255.02815000000001, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 571.24023, -514.94439999999997, -629.97609999999997 ],
+				"rotation": [ 0, -0, 0.1305261948688555, 0.99144486102508855 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 67.715347000000008, 108.72214, -299.73545000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 267.55579, 538.49286999999993, -659.95226000000002 ],
+				"rotation": [ 0, -0, 0.13052626678758616, 0.99144485155680528 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 231.04908, 68.923630000000003, -655.37869999999998 ],
+				"rotation": [ -0, 0, -0.21643963075206943, 0.97629600339236666 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ -230.00764999999998, 66.398900000000012, -655.37869999999998 ],
+				"rotation": [ 0, -0, 0.30070569487274401, 0.95371698373841507 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 252.71564000000001, 747.42780000000005, -753.505 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 320.86420000000004, 1351.335, -646.08249999999998 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ -262.31437, 1329.5661, -687.12176999999997 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6637,
+			"name": "Glade Lantern",
+			"transform":
+			{
+				"location": [ 0.12131219, 108.72214, -299.73545000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6624,
+			"name": "Glade Drawer Table",
+			"transform":
+			{
+				"location": [ 572.10109999999997, 491.17940000000004, -646.55265999999995 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6524,
+			"name": "Glade Bench",
+			"transform":
+			{
+				"location": [ 386.5367, -242.65183999999999, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "B9A48900"
+			}
+		},
+		{
+			"itemId": 28134,
+			"name": "Flooring Mat",
+			"transform":
+			{
+				"location": [ -400.12646000000001, -8.4098269999999999, 457.47609999999997 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 28134,
+			"name": "Flooring Mat",
+			"transform":
+			{
+				"location": [ 0, 332.76254999999998, 457.47609999999997 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 28134,
+			"name": "Flooring Mat",
+			"transform":
+			{
+				"location": [ -400.12646000000001, 391.05417999999997, 457.47609999999997 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 28134,
+			"name": "Flooring Mat",
+			"transform":
+			{
+				"location": [ -400.12646000000001, -407.79310000000004, 457.47609999999997 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 28134,
+			"name": "Flooring Mat",
+			"transform":
+			{
+				"location": [ 398.58877999999999, -402.38199999999995, 457.47609999999997 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 28134,
+			"name": "Flooring Mat",
+			"transform":
+			{
+				"location": [ -0.75885380000000002, -65.959879999999998, 457.47609999999997 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 28134,
+			"name": "Flooring Mat",
+			"transform":
+			{
+				"location": [ -0.75885380000000002, -465.34313999999995, 457.47609999999997 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -254.87913999999998, 249.28764999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 51256,
+			"name": "Everkeep Sofa",
+			"transform":
+			{
+				"location": [ -271.00353000000001, 628.33375999999998, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51256,
+			"name": "Everkeep Sofa",
+			"transform":
+			{
+				"location": [ -194.29173, 550.73489999999993, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51256,
+			"name": "Everkeep Sofa",
+			"transform":
+			{
+				"location": [ 68.733406000000002, 550.28214000000003, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51256,
+			"name": "Everkeep Sofa",
+			"transform":
+			{
+				"location": [ -271.00353000000001, 894.24130000000002, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51260,
+			"name": "Everkeep Sideboard",
+			"transform":
+			{
+				"location": [ 0, -508.53995999999995, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51255,
+			"name": "Everkeep Platform Bed",
+			"transform":
+			{
+				"location": [ 0, -38.897967000000001, -700 ],
+				"rotation": [ -0, 0, -0.99999999999998102, 1.9470717999587004e-07 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51262,
+			"name": "Everkeep Monitor",
+			"transform":
+			{
+				"location": [ 0, 1336.9272000000001, -646.08249999999998 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -64.208109999999991, 161.40584000000001, -150.90300000000002 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -512.06389999999999, 1451.5115000000001, -105.80046999999999 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -631.93425999999999, 433.40526, -105.79556000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -631.93425999999999, -291.74529999999999, -105.79556000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ 211.95552000000001, 1451.49145, -105.80046999999999 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -342.15598, -183.99870000000001, 361.34374000000003 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ 1032.1690999999998, -677.18090000000007, -144.08687 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -48.040807000000001, 1431.2815000000001, -736.08249999999998 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -631.93425999999999, 1159.7486999999999, -105.79556000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ 1075.5742, -479.75425999999999, -144.08687 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ 62.296019999999999, 208.89026999999999, -151.00294 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -89.306693999999993, -640.726, -105.79556000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51266,
+			"name": "Everkeep Kitchen Counter",
+			"transform":
+			{
+				"location": [ -342.15598, -183.99870000000001, 0 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51258,
+			"name": "Everkeep Dining Table",
+			"transform":
+			{
+				"location": [ -278.41472999999996, 90.847284000000002, 213.60465999999997 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 51258,
+			"name": "Everkeep Dining Table",
+			"transform":
+			{
+				"location": [ -178.47020000000001, -248.74969999999999, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51261,
+			"name": "Everkeep Chest",
+			"transform":
+			{
+				"location": [ -167.36096000000001, 316.61598999999995, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "61524500"
+			}
+		},
+		{
+			"itemId": 51261,
+			"name": "Everkeep Chest",
+			"transform":
+			{
+				"location": [ 5.3141522999999999, -589.24880000000007, 199.49946 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 51261,
+			"name": "Everkeep Chest",
+			"transform":
+			{
+				"location": [ 5.3141522999999999, -589.24880000000007, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 51261,
+			"name": "Everkeep Chest",
+			"transform":
+			{
+				"location": [ 0, 281.19209999999998, -648.75135 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "92816C00"
+			}
+		},
+		{
+			"itemId": 49857,
+			"name": "Eulmore Planter",
+			"transform":
+			{
+				"location": [ 322.66933999999998, 1343.9511, -796.45175999999992 ],
+				"rotation": [ 0, -0, 0.9961947134521798, 0.087155567176910809 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 21843,
+			"name": "Eorzean Lantern",
+			"transform":
+			{
+				"location": [ 653.68705, 125.84157, -609.69600000000003 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 33258,
+			"name": "Eastern Indoor Pond",
+			"transform":
+			{
+				"location": [ 893.22400000000005, 179.31485000000001, -700 ],
+				"rotation": [ 0, -0, 0.73727732380250866, 0.67559022181098138 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32222,
+			"name": "Dragon Icon",
+			"transform":
+			{
+				"location": [ -443.9298, 1352.8595, -649.6671 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 28970,
+			"name": "Dish Rack",
+			"transform":
+			{
+				"location": [ -422.90382, 19.069289999999999, 90 ],
+				"rotation": [ -0, 0, -0.70710654618650304, 0.70710701618651406 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 41822,
+			"name": "Decorative Hingan Door",
+			"transform":
+			{
+				"location": [ 976.59450000000004, -379.68410999999998, 120.14612 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 41822,
+			"name": "Decorative Hingan Door",
+			"transform":
+			{
+				"location": [ 976.59450000000004, -379.68410999999998, 418.23919999999998 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20746,
+			"name": "Crimson Coral Object",
+			"transform":
+			{
+				"location": [ 0, 299.53501, -552.03840000000002 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 15976,
+			"name": "Combed Wool Rug",
+			"transform":
+			{
+				"location": [ 9.5829450000000005, 825.6789, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "89878400"
+			}
+		},
+		{
+			"itemId": 15976,
+			"name": "Combed Wool Rug",
+			"transform":
+			{
+				"location": [ 0, -108.97224000000001, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "ACA8A200"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ 416.93600000000004, -381.42714999999998, -355.07047 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1A1F2700"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ 404.52209999999997, 1546.4395500000001, -351.35257000000001 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ 210.72543000000002, 44.906968000000006, 238.73924999999997 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 24514,
+			"name": "White Rectangular Partition",
+			"transform":
+			{
+				"location": [ -70.477599999999995, -743.80226000000005, 0 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "30211B00"
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ 146.7379, -603.6481, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -614.29919999999993, -22.173514999999998, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ 1001.4852, -365.21390000000002, -650.05826999999999 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -226.59519, -603.6481, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ 797.74957000000006, -603.6481, -650.05826999999999 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -614.29919999999993, 1099.1768999999999, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -614.29919999999993, -396.54232999999999, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -600.74883, -603.6481, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -614.29919999999993, 725.24815000000001, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -614.29919999999993, 353.42016000000001, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 39409,
+			"name": "Waterfall Partition",
+			"transform":
+			{
+				"location": [ -501.31927000000002, -75.345236, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 41110,
+			"name": "Wall Cabinet",
+			"transform":
+			{
+				"location": [ -533.58609999999999, 1414.5376000000001, -650.88524999999993 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "6A4B3700"
+			}
+		},
+		{
+			"itemId": 23892,
+			"name": "Verdant Partition",
+			"transform":
+			{
+				"location": [ 1003.7357, 62.614136999999999, -915.11869999999999 ],
+				"rotation": [ 0, -0, 0.67559029111168323, 0.73727726030010665 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 44116,
+			"name": "Vending Machine Nine",
+			"transform":
+			{
+				"location": [ -204.97730000000001, -573.38369999999998, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 44116,
+			"name": "Vending Machine Nine",
+			"transform":
+			{
+				"location": [ -205.15260000000001, -559.38195999999994, 234.66543999999999 ],
+				"rotation": [ 0, -0, 0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -720.44010000000003, 627.26417000000004, -1296.529 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -710.85810000000004, -297.33634000000001, -1327.0457999999999 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ 359.86865, 68.654319999999998, -1296.5804000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -720.44010000000003, 229.82507000000001, -1296.529 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -720.44010000000003, 1026.8029999999999, -1296.529 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ 360.47005999999999, 1026.8029999999999, -1296.529 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ 360.47005999999999, 627.26417000000004, -1296.529 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -710.85810000000004, -659.95965000000001, -1327.0058000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ 360.47005999999999, 229.82507000000001, -1296.529 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ 360.45420000000001, -297.33634000000001, -1327.0058000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ 360.47005999999999, -565.09809999999993, -1326.9688000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -324.52706999999998, -777.38829999999996, -1326.8232 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -30.466172000000004, -777.38829999999996, -1326.8433 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 48115,
+			"name": "Vault Rib",
+			"transform":
+			{
+				"location": [ -712.49036999999998, 68.654319999999998, -1296.5804000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 49847,
+			"name": "Unfriendly Yan Neon Wall Light",
+			"transform":
+			{
+				"location": [ 1000, 770.13206000000002, -406.98514 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 41829,
+			"name": "Twintop Table",
+			"transform":
+			{
+				"location": [ -2.7444600000000001, 794.11243999999999, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 8811,
+			"name": "Towel Hanger",
+			"transform":
+			{
+				"location": [ 533.05254000000002, -549.86887000000002, -555.11904000000004 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 15777,
+			"name": "Tier 3 Aquarium",
+			"transform":
+			{
+				"location": [ 295.85051999999996, 4.5103070000000001, 0 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 6594,
+			"name": "Terracotta Pot",
+			"transform":
+			{
+				"location": [ 322.02542, 1350.7644, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 7064,
+			"name": "Summoning Bell",
+			"transform":
+			{
+				"location": [ -149.7441, 474.53370000000001, 0 ],
+				"rotation": [ 0, -0, 0.99330308487059704, 0.11553779289286728 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ -591.22685999999999, 344.53845000000001, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ -591.22685999999999, 740.63287000000003, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ -373.29232999999999, -586.0779, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ 794.84253000000001, -586.0779, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ -591.22685999999999, -450.21243000000004, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ 26.004893000000003, -586.0779, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ 985.27109999999993, -380.08834999999999, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ -591.22685999999999, -53.280999999999999, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ -591.22685999999999, 1139.4312, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1C3D5400"
+			}
+		},
+		{
+			"itemId": 21839,
+			"name": "Stage Panel",
+			"transform":
+			{
+				"location": [ -480.53136000000001, -84.835594999999998, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1F464600"
+			}
+		},
+		{
+			"itemId": 46175,
+			"name": "Portable Exoterminal",
+			"transform":
+			{
+				"location": [ -79.275130000000004, -512.43819999999994, -607.89150000000006 ],
+				"rotation": [ -0, 0, -0.25881904691407132, 0.96592582580366493 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "1A1F2700"
+			}
+		},
+		{
+			"itemId": 32230,
+			"name": "Showcase",
+			"transform":
+			{
+				"location": [ 0.39013692, 149.14055999999999, -871.9298 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 32230,
+			"name": "Showcase",
+			"transform":
+			{
+				"location": [ 549.91210000000001, 1397.6523999999999, -842.97970000000009 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32230,
+			"name": "Showcase",
+			"transform":
+			{
+				"location": [ 656.61735999999996, 1181.25, -322.85212999999999 ],
+				"rotation": [ -0, 0, -0.70710665618653545, 0.7071069061865376 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32230,
+			"name": "Showcase",
+			"transform":
+			{
+				"location": [ 549.91210000000001, 1397.297, -310.54320000000001 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 35556,
+			"name": "Shoe Rack",
+			"transform":
+			{
+				"location": [ 163.65275, 330.80187000000001, 0 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "4F2D1F00"
+			}
+		},
+		{
+			"itemId": 24495,
+			"name": "Seiryu Statuette",
+			"transform":
+			{
+				"location": [ 577.45910000000003, 491.18810000000002, -547.55263000000002 ],
+				"rotation": [ -0, 0, -0.99999999999998102, 1.9470717999587004e-07 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 8786,
+			"name": "Riviera Stool",
+			"transform":
+			{
+				"location": [ -68.453467000000003, -207.89497, 0 ],
+				"rotation": [ -0, 0, -0.6427876055380416, 0.76604444659998105 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 8786,
+			"name": "Riviera Stool",
+			"transform":
+			{
+				"location": [ -68.453467000000003, -291.83683000000002, 0 ],
+				"rotation": [ -0, 0, -0.6427876055380416, 0.76604444659998105 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 24525,
+			"name": "Red Carpet",
+			"transform":
+			{
+				"location": [ 0, 215.55114, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "92816C00"
+			}
+		},
+		{
+			"itemId": 35571,
+			"name": "Wooden Blinds",
+			"transform":
+			{
+				"location": [ -439.0188, 153.28677999999999, 408.26173 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "89878400"
+			}
+		},
+		{
+			"itemId": 44882,
+			"name": "Popoto Chips",
+			"transform":
+			{
+				"location": [ 15.959659, 790.0258, -640 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 32226,
+			"name": "Wood Slat Partition",
+			"transform":
+			{
+				"location": [ -198.85386, 262.55376000000001, 0 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51263,
+			"name": "Everkeep Stereo",
+			"transform":
+			{
+				"location": [ -318.89129000000003, 1340.2958999999998, -646.08253999999999 ],
+				"rotation": [ -0, 0, -0.88701085284616266, 0.46174857545326869 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "ACA8A200"
+			}
+		},
+		{
+			"itemId": 51264,
+			"name": "Everkeep Wall Decoration",
+			"transform":
+			{
+				"location": [ -0.53444336999999997, 1400, -280.64222000000001 ],
+				"rotation": [ -0, 0, -0.99999999999999711, 7.5497899993007968e-08 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 33286,
+			"name": "Bar Rack",
+			"transform":
+			{
+				"location": [ -455.3005, -331.15516000000002, 234.52537000000001 ],
+				"rotation": [ -0, 0, -0.70710660618652454, 0.7071069561865273 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "3F332900"
+			}
+		},
+		{
+			"itemId": 7963,
+			"name": "Chilled Red",
+			"transform":
+			{
+				"location": [ 668.8877, -211.11460000000002, -602.61473999999998 ],
+				"rotation": [ -0, 0, -0.98480774417431138, 0.17364822778912534 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20740,
+			"name": "Bamboo Planter",
+			"transform":
+			{
+				"location": [ 255.46734000000001, 184.58935, -700 ],
+				"rotation": [ -0, 0, -0.70710673118654332, 0.70710683118654827 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 20740,
+			"name": "Bamboo Planter",
+			"transform":
+			{
+				"location": [ -255.47, 184.58935, -700 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 15148,
+			"name": "Ashtray",
+			"transform":
+			{
+				"location": [ -43.063175999999999, 775.26260000000002, -640 ],
+				"rotation": [ 0, -0, 0.60876136303094941, 0.79335339091775536 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 28146,
+			"name": "Allagan Tomestone of Frivolity",
+			"transform":
+			{
+				"location": [ -142.87683000000001, 65.312635999999998, -654.82044000000008 ],
+				"rotation": [ -0, 0, -0.9396926162093302, 0.34202015589971402 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 7086,
+			"name": "Ahriman Vase",
+			"transform":
+			{
+				"location": [ -424.87329999999997, -371.77004999999997, 90 ],
+				"rotation": [ -0, 0, -0.53749651345309402, 0.84326597110625057 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 37369,
+			"name": "Steel Locker",
+			"transform":
+			{
+				"location": [ -276.21646000000004, 84.053314, 284.77127999999999 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "48474200"
+			}
+		},
+		{
+			"itemId": 37369,
+			"name": "Steel Locker",
+			"transform":
+			{
+				"location": [ 168.65348, 133.53978000000001, -655.56474000000003 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 37369,
+			"name": "Steel Locker",
+			"transform":
+			{
+				"location": [ -168.65000000000001, 133.53978000000001, -400.16049999999996 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 37369,
+			"name": "Steel Locker",
+			"transform":
+			{
+				"location": [ -168.65000000000001, 133.53978000000001, -655.56474000000003 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 37369,
+			"name": "Steel Locker",
+			"transform":
+			{
+				"location": [ 168.65348, 133.53978000000001, -400.16055 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"color": "2B292300"
+			}
+		},
+		{
+			"itemId": 20739,
+			"name": "Paper Partition",
+			"transform":
+			{
+				"location": [ 432.11183999999997, -360.75217999999995, -700 ],
+				"rotation": [ 0, -0, 0.70710673118654366, 0.70710683118654805 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+			}
+		},
+		{
+			"itemId": 51254,
+			"name": "Minimalist Poplar Partition Door",
+			"transform":
+			{
+				"location": [ 0, 550.3741, 0 ],
+				"rotation": [ 0, 0, 0, 1 ],
+				"scale": [ 1, 1, 1 ]
+			},
+			"properties":
+			{
+				"material":
+				{
+					"name": "Charcoal Interior Wall",
+					"itemId": 51248
+				}
+			}
+		}
+	],
+	"properties":
+	{
+	}
+}

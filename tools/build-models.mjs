@@ -90,8 +90,7 @@ step('判斷資源種類(模型或材質)與模型的材質槽');
 const isTexture = (p) => /_[a-z]{1,2}\.uasset$/.test(p) || /_T\.uasset$/.test(p);
 const candidates = files.filter((p) => {
   if (!/^MakePlace\/Content\/(GameAssets|HouseAssets|YardAssets)\//.test(p)) return false;
-  const s = p.split('/');
-  return s.at(-1).replace(/\.uasset$/, '') === s.at(-2); // 資料夾同名
+  return cat.isFolderNamesake(p);
 });
 for (const k of shellMeshKeys) candidates.push(keyToPkg(k));
 const typesFile = join(RAW, 'types.json');
@@ -230,9 +229,12 @@ for (const [size, s] of Object.entries(shells)) {
   outShells[size] = {
     defaultStyle: s.defaultStyle,
     components: s.components.map((c) => {
-      const missing = c.mesh.includes('{style}') ? styles.filter((st) => !existsKey('m', c.mesh.replace('{style}', st))) : [];
+      const missing = cat.stylesMissing([c.mesh], styles, (k) => existsKey('m', k));
       const out = { ...c, mesh: `m/${c.mesh}.glb` };
       if (c.materials) out.materials = c.materials.map((m) => (m && !m.startsWith('{') ? `mat/${m}.glb` : m));
+      // 內裝風格沒有的材質(DarkMinimalist 沒有 MI_Ceiling):頁面改用模型自帶的材質,不去讀不存在的檔
+      const matMissing = cat.stylesMissing(c.materials ?? [], styles, (k) => existsKey('mat', k));
+      if (matMissing.length) out.materialMissingStyles = matMissing;
       if (missing.length) out.missingStyles = missing;
       else if (!c.mesh.includes('{style}') && !existsKey('m', c.mesh)) out.missing = true;
       return out;

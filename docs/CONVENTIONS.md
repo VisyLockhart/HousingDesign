@@ -43,6 +43,7 @@
 | KTX-Software 在 Dockerfile 釘版本並驗 SHA-256;升版時兩個值一起改 | 下載的執行檔要能確認沒被換掉 | D-0008 |
 | 欄位對照檔放 `tools/models/MakePlace-<引擎版本>.usmap`(進 git),只在 Re:MakePlace 換引擎版本時重做;`tools/models/` 底下只能有一個 `.usmap` | 資源檔沒有欄位資訊,沒有對照檔什麼都讀不出來;重做要裝 UE4SS | D-0008 |
 | 轉出的模型在 `tools/.cache/models/dist/`,不進 git;對照資料 `public/data/3d/*.json` 進 git | 模型約數百 MB,另外託管(D-0008 第 6 節) | D-0008 |
+| 重轉後上傳 R2 用 `rclone sync --checksum`(`t/`、`m/`、`mat/` 分開,快取標頭照 D-0008 第 6 節),先 `--dry-run` 看筆數 | `npm run models` 會重寫所有 GLB,修改時間全變;不加 `--checksum` 會多出兩千多次只改時間的寫入(R2 的 Class A 操作) | 2026-12-21 上傳 |
 
 ## 4. 介面
 
@@ -120,6 +121,13 @@
 - **根因:**`mat/…glb` 只有材質,`gltf.scene` 是 `undefined`;載入時處理材質的 `prepareMaterials(g.scene)` 丟錯,`load` 吃掉錯誤回 `null`。
 - **之後:**載入 GLB 後處理材質的程式要容許沒有場景;材質檔在 `material()` 取出時另外處理(`prepareMaterial`)。改 `house-scene.ts` 的載入流程後,確認 `materialCache` 裡有地板與牆紙。
 - **來源:**2026-12-09 實作隔離牆牆紙時發現
+
+### 小型、中型屋的燈太亮,深色染色變成淺灰
+
+- **現象:** 小型屋的深色沙發(染 `2B2923`)、中型屋的深綠皮沙發與深藍地毯,在 3D 檢視是淺灰、灰綠、灰藍;染成純紅會變成粉紅。
+- **根因:** 小型、中型屋地圖的點光源標 Lumens、值 30000~35000,照 UE 除以 4π 約 2,400 燭光;大型屋不標單位、值 35~50。Re:MakePlace 有自動曝光,這裡曝光固定,整間過曝,AgX 把亮的顏色壓向白色。染色本身沒錯。
+- **之後:** 點光源亮度一律經 `scene-plan.ts` 的 `pointLightCandela`(Lumens 除以 `LUMENS_PER_CANDELA`)。看到顏色整體偏淡、深色染不深時,先把染色換成純紅:變粉紅就是過曝,查燈光,不是查染色。
+- **來源:** 2026-12-21 對照小型、中型屋截圖
 
 ### Re:MakePlace 的佈局檔是 UTF-16
 

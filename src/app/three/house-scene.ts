@@ -499,7 +499,8 @@ export class HouseScene {
         shadows(obj);
         await this.reveal(obj);
         if (stale()) return;
-        tick(!!loaded);
+        // 本來就沒有模型的家具已列在「N 件家具沒有 3D 模型」,不再算成載入失敗
+        tick(!f.mesh || !!loaded);
       }),
     );
     if (stale()) return;
