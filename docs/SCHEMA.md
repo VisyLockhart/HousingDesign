@@ -32,11 +32,14 @@ MakePlace / Re:MakePlace / 遊戲內插件存出。解析在 `src/app/core/layou
 ### `items.json`
 
 ```
-items: { "<itemId>": [名稱, 圖示編號, 旗標, NPC 商店價, 分類] }
+items:   { "<itemId>": [名稱, 圖示編號, 旗標, NPC 商店價, 分類, 版本] }
+unnamed: [[起始 ID, 結束 ID, 版本], …]
 ```
 
 - 型別 `ItemTuple`(`src/app/core/game-data.ts`)。
 - 旗標位元:`1` 不可交易、`2` NPC 商店有賣、`4` 可上市場板(依 Universalis,D-0004)。
+- 版本:繁中服在哪個版本開放(數字,例如 `7.15`、`7`),查不到為 0。FFXIV 的版本號可以直接當小數比大小。來源與修正規則見 D-0010:Teamcraft 的 `item-patch.json`、`patch-names.json`,加上 `tools/patch-fixes.json`(`{ <itemId>: 版本 }`,進 git,用 `npm run data -- --patch-fixes` 從 Re:MakePlace 的 `ItemData` 重做)。邏輯在 `tools/patches.mjs`,有測試。
+- `unnamed`:Teamcraft 或 Re:MakePlace 有、繁中資料還沒有名稱的物品,依 ID 排序的區段。佈局檔用到新道具時,靠它知道是哪一版(`patchOf`)。包含所有種類的物品,不只家具。
 - 圖示網址由 `iconUrl(icon)` 組成 XIVAPI 路徑。
 
 ### `dyes.json`
@@ -156,7 +159,7 @@ sizes: { Small | Medium | Large | Apartment: {
 
 | 鍵 | 內容 |
 |---|---|
-| `fl:settings` | `{ basis, motion }`:價格依據(`median` / `ask`)、特效偏好(`auto` / `standard` / `reduced`) |
+| `fl:settings` | `{ basis, motion, patch }`:價格依據(`median` / `ask`)、特效偏好(`auto` / `standard` / `reduced`)、自選的伺服器版本(數字;`null` 是跟隨 `CURRENT_PATCH`,存的版本不比它新時也當 `null`) |
 | `fl:last-file` | `{ name, text }`:上次開的佈局檔;關閉清單時寫 `null` |
 | `fl:3d-quality` | `{ choice, cap? }`:3D 畫質。`choice` 是 `auto` 或 `ultra` / `high` / `medium` / `low`;`cap` 是自動模式下因為太慢降到的等級,選回「自動」時清掉。讀寫在 `src/app/three/quality.ts` |
 | `fl:bought:<fingerprint>` | 已購買勾選;`fingerprint` 是檔案內容的 FNV-1a 指紋 |

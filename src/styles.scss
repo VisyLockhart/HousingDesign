@@ -109,6 +109,8 @@ button, input, select { font: inherit; color: inherit; }
 html[data-motion='standard'] .total.play .sheen { animation: sheen 1.4s var(--ease) 0.4s both; }
 @keyframes sheen { to { transform: translateX(120%); } }
 .basis { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 18px; font-size: 13px; color: var(--muted); }
+.basis.server { margin-top: 12px; }
+.basis select { background: var(--bg-deep); border: 1px solid var(--gold-lo); padding: 5px 8px; color: var(--text); }
 .seg { display: inline-flex; border: 1px solid var(--gold-lo); }
 .seg button { background: none; border: 0; padding: 5px 12px; cursor: pointer; color: var(--muted); }
 .seg button[aria-pressed='true'] { background: var(--gold); color: #1a1307; font-weight: 700; }
@@ -121,6 +123,7 @@ html[data-motion='standard'] .total.play .sheen { animation: sheen 1.4s var(--ea
 .brow .t { color: var(--muted); }
 .brow .c { font-size: 12px; color: var(--dim); }
 .brow.out .n { color: var(--dim); font-family: var(--sans); font-size: 14px; }
+.brow.lockrow .n { color: var(--steel); font-family: var(--sans); font-size: 14px; }
 .brow.got .n { color: var(--ok); }
 
 /* ---------- 分頁與工具列 ---------- */
@@ -150,6 +153,9 @@ html[data-motion='standard'] .total.play .sheen { animation: sheen 1.4s var(--ea
 .row.head { font-size: 12px; color: var(--dim); padding-top: 8px; padding-bottom: 8px; }
 .row.head:hover { background: none; border-left-color: transparent; }
 .row.done { opacity: 0.5; }
+/* 還沒開放的物品:底色加鎖頭標籤 */
+.row.locked { background: rgba(140, 184, 230, 0.09); border-left-color: var(--steel); }
+.row.locked:hover { background: rgba(140, 184, 230, 0.15); border-left-color: var(--steel); }
 /* 從 3D 檢視跳過來的那一列:靜態標示,不做動畫(D-0007) */
 .row.located, .row.located:hover { background: rgba(201, 168, 92, 0.14); border-left-color: var(--gold); }
 .row:focus { outline: none; }
@@ -208,6 +214,8 @@ dialog.panel h2 { font: 700 18px var(--serif); color: var(--strong); margin: 0 0
 .where svg { fill: none; stroke: currentColor; stroke-width: 2; }
 .where:hover { color: var(--gold-hi); text-decoration: underline; text-underline-offset: 3px; }
 .where.ex { color: var(--steel); }
+.lock { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 0 6px; border: 1px solid var(--steel); color: var(--steel); font-size: 12px; white-space: nowrap; }
+.lock svg { fill: none; stroke: currentColor; stroke-width: 2; }
 .tab-note { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .note .sec { color: var(--muted); margin-right: 8px; }
 
@@ -300,6 +308,7 @@ dialog.map-dlg { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh 
   .row > .price { grid-area: p; text-align: left; }
   .row > .price .src { display: inline; margin-left: 6px; }
   .row > .subtotal { grid-area: s; }
+  .lock { margin-left: 6px; margin-top: 2px; }
   .where { margin-left: 0; display: flex; margin-top: 2px; min-height: 24px; }
   .map-box { padding: 14px 12px calc(14px + env(safe-area-inset-bottom)); }
   .map-vp { height: auto; flex: 0 1 340px; }

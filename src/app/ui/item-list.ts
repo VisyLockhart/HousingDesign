@@ -12,6 +12,7 @@ import {
 import { toCsv, toText } from '../core/export';
 import { iconUrl } from '../core/game-data';
 import { ListStore } from '../core/list-store';
+import { isUnreleased, patchLabel } from '../core/patch';
 import { PricedRow, sourceLabel } from '../core/pricing';
 import { ShopStore } from '../core/shops';
 import { SECTION_LABEL, Section } from '../core/shopping-list';
@@ -20,8 +21,9 @@ import { Toast } from '../core/toast';
 import { ViewNav } from '../core/view-nav';
 
 type Filter = 'all' | 'dyed' | 'issue' | 'todo';
-/** 分類分頁,加上跨分類的「無法交易或查無價格」 */
-type Tab = Section | 'missing';
+/** 分類分頁,加上跨分類的「無法交易或查無價格」與「尚未開放」 */
+type Tab = Section | 'missing' | 'unreleased';
+const UNRELEASED_LABEL = '尚未開放';
 const MISSING_LABEL = '無法交易或查無價格';
 type Sort = 'subtotal' | 'qty' | 'name';
 
@@ -62,15 +64,18 @@ const DYE_PREVIEW = 3;
     @if (tab() === 'missing') {
       <p class="tab-note">這些物品沒有價格，不計入總價。有兌換管道的可以點「兌換管道」看 NPC 位置與兌換用的物品。</p>
     }
+    @if (tab() === 'unreleased') {
+      <p class="tab-note">這些物品在 {{ patchText(settings.serverPatch()) }} 版之後才加入，目前的伺服器還拿不到。伺服器更新後，可在上方改選伺服器版本。</p>
+    }
     <div class="list" role="table" [attr.aria-label]="label(tab())">
       <div class="row head" role="row">
         <span role="columnheader"><span class="sr-only">已購買</span></span><span></span>
         <span role="columnheader">物品</span><span role="columnheader" class="r">數量</span>
-        <span role="columnheader">{{ tab() === 'dyes' ? '' : tab() === 'missing' ? '原因' : tab() === 'interior' || tab() === 'exterior' ? '染色' : '說明' }}</span>
+        <span role="columnheader">{{ tab() === 'dyes' ? '' : tab() === 'missing' ? '原因' : tab() === 'unreleased' ? '開放版本' : tab() === 'interior' || tab() === 'exterior' ? '染色' : '說明' }}</span>
         <span role="columnheader" class="r">單價</span><span role="columnheader" class="r">小計</span>
       </div>
       @for (r of rows(); track r.key) {
-        <div class="row" role="row" tabindex="-1" [attr.data-key]="r.key" [class.done]="store.bought().has(r.key)" [class.located]="located() === r.key">
+        <div class="row" role="row" tabindex="-1" [attr.data-key]="r.key" [class.done]="store.bought().has(r.key)" [class.locked]="locked(r)" [class.located]="located() === r.key">
           <input class="check" type="checkbox" [checked]="store.bought().has(r.key)" [attr.aria-label]="'已購買 ' + r.name" (change)="store.toggleBought(r.key, $any($event.target).checked)" />
           <span class="ico">
             @if (r.section === 'dyes') {
@@ -80,7 +85,10 @@ const DYE_PREVIEW = 3;
             }
           </span>
           <span class="name" role="cell">
-            <b [title]="r.name">{{ r.name }}</b><small>#{{ r.itemId }}</small>
+            <b [title]="r.name">{{ r.name }}</b><small>#{{ r.itemId }}@if (r.patch !== null && !locked(r)) {・{{ patchText(r.patch) }} 版}</small>
+            @if (locked(r)) {
+              <span class="lock"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="5" y="11" width="14" height="10" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>{{ patchText(r.patch!) }} 版・尚未開放</span>
+            }
             @if (whereLabel(r); as w) {
               <button type="button" class="where" [class.ex]="!shops.hasGil(r.itemId)" (click)="openMap(r)" [attr.aria-label]="r.name + ' 的' + w">
                 <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>{{ w }}
@@ -91,6 +99,8 @@ const DYE_PREVIEW = 3;
           <div class="dyes" role="cell">
             @if (tab() === 'missing') {
               <span class="note"><span class="sec">{{ label(r.section) }}</span>{{ reason(r) }}</span>
+            } @else if (tab() === 'unreleased') {
+              <span class="note"><span class="sec">{{ label(r.section) }}</span>{{ patchText(r.patch!) }} 版加入</span>
             } @else if (r.section === 'dyes') {
               <span class="note">{{ r.note || '每染一件用 1 瓶' }}</span>
             } @else if (r.dyes.length) {
@@ -135,7 +145,7 @@ export class ItemList {
   /** 從 3D 檢視跳過來、要標示的那一列 */
   protected readonly located = signal<string | null>(null);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly settings = inject(Settings);
+  protected readonly settings = inject(Settings);
   protected readonly preview = DYE_PREVIEW;
   protected readonly filters: { id: Filter; label: string }[] = [
     { id: 'all', label: '全部' },
@@ -145,7 +155,9 @@ export class ItemList {
   ];
   protected readonly fmtN = (n: number) => fmt.format(n);
   protected readonly icon = iconUrl;
-  protected readonly label = (s: Tab) => (s === 'missing' ? MISSING_LABEL : SECTION_LABEL[s]);
+  protected readonly label = (s: Tab) => (s === 'missing' ? MISSING_LABEL : s === 'unreleased' ? UNRELEASED_LABEL : SECTION_LABEL[s]);
+  protected readonly patchText = patchLabel;
+  protected readonly locked = (r: PricedRow) => isUnreleased(r.patch, this.settings.serverPatch());
 
   protected readonly tabs = computed(() => {
     const list = this.store.list();
@@ -157,6 +169,8 @@ export class ItemList {
       .map((s) => ({ id: s, label: SECTION_LABEL[s], count: list.rows[s].length }));
     const missing = this.missing().length;
     if (missing) tabs.push({ id: 'missing', label: MISSING_LABEL, count: missing });
+    const unreleased = this.store.unreleased().length;
+    if (unreleased) tabs.push({ id: 'unreleased', label: UNRELEASED_LABEL, count: unreleased });
     return tabs;
   });
 
@@ -174,7 +188,7 @@ export class ItemList {
         afterNextRender(() => this.scrollTo(key));
       }
     }
-    // 「無法交易或查無價格」分頁在價格重查後可能消失,這時回到室內家具
+    // 「無法交易或查無價格」在價格重查後、「尚未開放」在改選伺服器版本後可能消失,這時回到室內家具
     effect(() => {
       const tab = this.tab();
       if (tab !== 'interior' && !this.tabs().some((t) => t.id === tab)) untracked(() => this.tab.set('interior'));
@@ -197,7 +211,7 @@ export class ItemList {
     const tab = this.tab();
     const q = this.query().trim();
     const bought = this.store.bought();
-    let rows = tab === 'missing' ? this.missing() : this.store.priced().filter((r) => r.section === tab);
+    let rows = tab === 'missing' ? this.missing() : tab === 'unreleased' ? this.store.unreleased() : this.store.priced().filter((r) => r.section === tab);
     if (q) rows = rows.filter((r) => r.name.includes(q) || String(r.itemId) === q);
     switch (this.filter()) {
       case 'dyed':
@@ -226,6 +240,7 @@ export class ItemList {
   }
 
   protected reason(r: PricedRow): string {
+    if (this.locked(r)) return `${patchLabel(r.patch!)} 版加入，目前的伺服器尚未開放`;
     if (!r.info) return '查不到這個物品的資料';
     const craft = this.shops.craft(r.itemId);
     const ways = [this.shops.hasExchange(r.itemId) ? '可兌換' : '', craft ? `可製作（${craft}）` : ''].filter(Boolean);
@@ -276,7 +291,7 @@ export class ItemList {
 
   protected exportCsv(): void {
     const layout = this.store.layout();
-    const blob = new Blob([toCsv(this.store.priced(), this.store.bought())], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob([toCsv(this.store.priced(), this.store.bought(), this.settings.serverPatch())], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `${(layout?.fileName ?? 'layout').replace(/\.json$/i, '')}-採購單.csv`;
@@ -287,7 +302,7 @@ export class ItemList {
 
   protected async copyText(): Promise<void> {
     try {
-      await navigator.clipboard.writeText(toText(this.store.priced()));
+      await navigator.clipboard.writeText(toText(this.store.priced(), this.settings.serverPatch()));
       this.toast.show('已複製文字清單');
     } catch {
       this.toast.show('無法存取剪貼簿，請改用匯出表格', { tone: 'warn' });
