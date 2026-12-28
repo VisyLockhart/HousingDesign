@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { GameDataStore } from './game-data';
 import { LayoutFile, LayoutFileError, decodeLayoutBytes, parseLayout } from './layout-file';
 import { BATCH_SIZE, MarketError, MarketPrice, fetchMarketBatch } from './market';
+import { isUnreleased, laterPatches } from './patch';
 import { PricedRow, priceRow, totals } from './pricing';
 import { Settings } from './settings';
 import { Section, ShoppingList, buildShoppingList } from './shopping-list';
@@ -54,6 +55,19 @@ export class ListStore {
   });
 
   readonly totals = computed(() => totals(this.priced(), this.bought()));
+
+  /** 在選擇的伺服器版本還沒開放的物品(所有分類) */
+  readonly unreleased = computed(() => {
+    const server = this.settings.serverPatch();
+    return this.priced().filter((r) => isUnreleased(r.patch, server));
+  });
+
+  /** 伺服器版本選單裡,目前版本之後的選項 */
+  readonly laterPatches = computed(() => {
+    const data = this.gameData.data();
+    if (!data) return [];
+    return laterPatches([...[...data.items.values()].map((i) => i.patch ?? 0), ...data.unnamed.map((r) => r[2])]);
+  });
 
   /** 開啟時還原上次的檔案 */
   async restore(): Promise<void> {

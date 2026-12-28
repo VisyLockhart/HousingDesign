@@ -10,6 +10,7 @@
 | 元件一律 standalone、signals、OnPush;不引入 zone.js | 沿用 eranaut 架構,zoneless 下靠 signals 觸發更新 | D-0003 |
 | 物品一律用 `itemId` 對照 `public/data/items.json`,佈局檔裡的名稱只當備用 | 佈局檔名稱可能是英文或簡中 | D-0005 |
 | 繁中服伺服器清單只在 `src/app/core/market.ts` 的 `WORLDS` 一處 | 伺服器開關時只改一處 | D-0004 |
+| 繁中服目前版本只在 `src/app/core/patch.ts` 的 `CURRENT_PATCH` 一處;官方更新後改它,並跑 `npm run data:refresh` | 判斷道具是否已開放的預設值;忘了改會把新開放的道具標成未開放 | D-0010 |
 | localStorage 一律經 `src/app/core/storage.ts` 的 `readJson` / `writeJson`,鍵名前綴 `fl:` | 無痕模式或空間滿時不丟錯;鍵名集中管理 | D-0003 |
 | `public/data/*.json` 與 `public/game/` 是產生物,不手改;改 `tools/` 的產生程式後跑 `npm run data` | 手改會在下次產生時被覆蓋 | D-0003 |
 
@@ -22,7 +23,7 @@
 | 測行為,不測實作;邏輯相同、輸入不同的用 `it.each` | 重構時不必跟著改 | 工作流範本 |
 | 不寫死本機絕對路徑;不在測試裡打 Universalis 等外部 API | 換電腦或離線就跑不起來 | 工作流範本 |
 | 驗證指令不接管線;一定要接時先 `set -o pipefail` | 管線的結束代碼是最後一個指令的,失敗會被吃掉 | 工作流範本(見 §5) |
-| `tools/` 的純邏輯寫成 `.mjs` 模組,測試放同資料夾的 `*.spec.mjs`,由 `npm test` 後半段的 `vitest run --dir tools/models` 執行 | Angular 的測試只掃 `src/`;轉檔對照錯了要等 3D 頁面才看得出來 | D-0008 |
+| `tools/` 的純邏輯寫成 `.mjs` 模組,測試放同資料夾的 `*.spec.mjs`,由 `npm test` 後半段的 `vitest run --dir tools` 執行 | Angular 的測試只掃 `src/`;轉檔對照錯了要等 3D 頁面才看得出來 | D-0008 |
 
 **審查員會執行的檢查指令**(`code-reviewer` 依這裡執行):
 
@@ -173,6 +174,12 @@
 - **現象:** 不給 `.usmap` 時,CUE4Parse 讀任何資源都失敗或讀出空的屬性。
 - **之後:** 用 UE4SS 從執行中的 MakePlace 匯出對照檔:UE4SS 解壓到 `MakePlace/Binaries/Win64/`,加一個啟動後呼叫 `DumpUSMAP()` 的 Lua mod;UE4SS 的 DLL 沒有簽章,要先關閉「智慧型應用程式控制」。Visy 的電腦上 `D:\Projects\ReMakeplace-dump` 是裝好 UE4SS 的 Re:MakePlace 複本,重做對照檔時用它。
 - **來源:** 2026-12-08 實測(`research.md` §6)
+
+### 國際服的版本號不等於繁中服的開放版本
+
+- **現象:** 宇宙長椅等 5 件在國際服是 7.31 加入,繁中服 7.3 就能買到(市場板有成交);照國際服版號會誤標未開放。Teamcraft 另外把 6.15~6.25 的道具都記成 6.28。
+- **之後:** 繁中服更新後,用 Universalis 查「標成未開放、但可交易」的道具有沒有成交;有就在 `tools/patches.mjs` 的 `TC_PATCH` 加對照。
+- **來源:** 2026-12-27 實測(D-0010)
 
 ### 資料夾同名的資源不一定是模型
 

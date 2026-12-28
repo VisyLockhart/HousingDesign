@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test --watch=false && vitest run --dir tools/models",
+    "test": "ng test --watch=false && vitest run --dir tools",
     "data": "node tools/build-data.mjs",
     "data:refresh": "node tools/build-data.mjs --refresh",
     "icons": "node tools/make-icons.mjs",

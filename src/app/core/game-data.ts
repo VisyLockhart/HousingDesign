@@ -1,7 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 
-/** public/data/items.json 的一筆:[名稱, 圖示編號, 旗標, 商店價, 分類] */
-export type ItemTuple = [name: string, icon: number, flags: number, priceMid: number, category: number];
+/** public/data/items.json 的一筆:[名稱, 圖示編號, 旗標, 商店價, 分類, 版本] */
+export type ItemTuple = [name: string, icon: number, flags: number, priceMid: number, category: number, patch?: number];
+/** 繁中資料裡還沒有名稱的物品:[起始 ID, 結束 ID, 版本],依 ID 排序 */
+export type UnnamedRange = [from: number, to: number, patch: number];
 
 export const FLAG_UNTRADABLE = 1;
 export const FLAG_NPC_SHOP = 2;
@@ -18,6 +20,8 @@ export interface ItemInfo {
   /** NPC 商店價;沒在商店賣時沒有意義 */
   priceMid: number;
   category: number;
+  /** 繁中服在哪個版本開放;查不到為 null */
+  patch: number | null;
 }
 
 export interface Dye {
@@ -31,12 +35,21 @@ export interface Dye {
 export interface GameData {
   items: Map<number, ItemInfo>;
   dyes: Dye[];
+  /** 繁中資料裡還沒有的物品在哪個版本加入 */
+  unnamed: UnnamedRange[];
   generatedAt: string;
 }
 
+/** 物品在哪個版本開放:先看物品資料,繁中資料還沒有的看 `unnamed`;都查不到為 null */
+export function patchOf(id: number, data: GameData): number | null {
+  const info = data.items.get(id);
+  if (info) return info.patch;
+  return data.unnamed.find(([from, to]) => id >= from && id <= to)?.[2] ?? null;
+}
+
 export function toItemInfo(id: number, t: ItemTuple): ItemInfo {
-  const [name, icon, flags, priceMid, category] = t;
-  return { id, name, icon, priceMid, category, npcShop: (flags & FLAG_NPC_SHOP) !== 0, marketable: (flags & FLAG_MARKETABLE) !== 0 };
+  const [name, icon, flags, priceMid, category, patch] = t;
+  return { id, name, icon, priceMid, category, patch: patch || null, npcShop: (flags & FLAG_NPC_SHOP) !== 0, marketable: (flags & FLAG_MARKETABLE) !== 0 };
 }
 
 /** 圖示網址(XIVAPI 的高解析度圖示);由 service worker 快取 */
@@ -94,7 +107,7 @@ export class GameDataStore {
       const [items, dyes] = (await Promise.all([fetchJson('data/items.json'), fetchJson('data/dyes.json')])) as [ItemsFile, DyesFile];
       const map = new Map<number, ItemInfo>();
       for (const [id, t] of Object.entries(items.items)) map.set(Number(id), toItemInfo(Number(id), t));
-      const data: GameData = { items: map, dyes: dyes.dyes, generatedAt: items.generatedAt ?? '' };
+      const data: GameData = { items: map, dyes: dyes.dyes, unnamed: items.unnamed ?? [], generatedAt: items.generatedAt ?? '' };
       this.data.set(data);
       return data;
     } catch {
@@ -108,6 +121,7 @@ export class GameDataStore {
 interface ItemsFile {
   generatedAt?: string;
   items: Record<string, ItemTuple>;
+  unnamed?: UnnamedRange[];
 }
 interface DyesFile {
   dyes: Dye[];

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // 產生 public/data/ 底下的物品與染劑資料(繁中服)。
 // 來源:thewakingsands/ffxiv-datamining-tc 的 CSV(繁中服解包資料)。
-// 用法:node tools/build-data.mjs [--refresh]
-//   下載的 CSV 暫存在 tools/.cache/,加 --refresh 重新下載。
+// 道具加入的版本來自 Teamcraft,缺的小版本用 tools/patch-fixes.json 補(D-0010)。
+// 用法:node tools/build-data.mjs [--refresh] [--patch-fixes]
+//   下載的檔案暫存在 tools/.cache/,加 --refresh 重新下載。
+//   --patch-fixes 用 npm run models 抽出的 ItemData 重做 tools/patch-fixes.json(要先在這台電腦跑過轉檔)。
 // 也產生 NPC 商店位置(public/data/shops.json)與用到的地圖底圖、地圖標示圖示
 // (public/game/maps/*.webp、public/game/map-icons/*.png;已存在就略過)。底圖轉 WebP 需要 PATH 上有 ffmpeg。
 import { execFileSync } from 'node:child_process';
@@ -12,11 +14,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCsv } from './csv.mjs';
 import { npcShopPlaces } from './npc-shops.mjs';
+import { patchFixes, tcPatches, teamcraftPatches, unnamedRanges } from './patches.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'tools', '.cache');
 const OUT = join(ROOT, 'public', 'data');
 const SOURCE = 'https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/master';
+const TEAMCRAFT = 'https://raw.githubusercontent.com/ffxiv-teamcraft/ffxiv-teamcraft/staging/libs/data/src/lib/json';
+const PATCH_FIXES = join(ROOT, 'tools', 'patch-fixes.json');
 const refresh = process.argv.includes('--refresh');
 
 /** 房屋相關的物品分類(ItemUICategory):家具、房屋部件、庭具、畫作 */
@@ -42,6 +47,20 @@ async function sheet(name) {
     return i;
   };
   return { rows: rows.slice(3).filter((r) => r.length > 1), col };
+}
+
+async function teamcraft(name) {
+  const file = join(CACHE, `teamcraft-${name}.json`);
+  const cached = await stat(file).then(() => true, () => false);
+  if (!cached || refresh) {
+    process.stdout.write(`下載 Teamcraft ${name}.json … `);
+    const res = await fetch(`${TEAMCRAFT}/${name}.json`);
+    if (!res.ok) throw new Error(`Teamcraft ${name}.json 下載失敗:HTTP ${res.status}`);
+    await mkdir(CACHE, { recursive: true });
+    await writeFile(file, Buffer.from(await res.arrayBuffer()));
+    console.log('完成');
+  }
+  return JSON.parse(await readFile(file, 'utf8'));
 }
 
 const int = (s) => Number.parseInt(s, 10) || 0;
@@ -104,8 +123,20 @@ if (refresh || !(await stat(marketableFile).then(() => true, () => false))) {
 }
 const marketable = new Set(JSON.parse(await readFile(marketableFile, 'utf8')));
 
+// 道具加入的版本
+const patchNames = await teamcraft('patch-names');
+const teamcraftPatch = teamcraftPatches(await teamcraft('item-patch'), patchNames);
+if (process.argv.includes('--patch-fixes')) {
+  const dump = JSON.parse(await readFile(join(CACHE, 'models', 'raw', 'core.json'), 'utf8'));
+  const fixes = patchFixes(teamcraftPatch, patchNames, dump['MakePlace/Content/Data/ItemData.uasset'][0].Rows);
+  await writeFile(PATCH_FIXES, JSON.stringify(fixes, null, 1) + '\n');
+  console.log(`版本修正 ${Object.keys(fixes).length} 筆 → tools/patch-fixes.json`);
+}
+const patches = tcPatches(teamcraftPatch, JSON.parse(await readFile(PATCH_FIXES, 'utf8')));
+
 /**
- * items[id] = [名稱, 圖示編號, 旗標, 商店價, 分類]
+ * items[id] = [名稱, 圖示編號, 旗標, 商店價, 分類, 版本]
+ * 版本:繁中服在哪個版本開放,例如 7.15;查不到為 0
  * 旗標:bit0 = 無法交易(解包資料),bit1 = NPC 商店有賣,bit2 = 市場板可交易(Universalis)
  */
 const items = {};
@@ -115,12 +146,14 @@ for (const r of item.rows) {
   if (!id || !r[I.name]) continue;
   if (!wanted.has(id) && !HOUSING_CATEGORIES.has(cat)) continue;
   const flags = (bool(r[I.untradable]) ? 1 : 0) | (soldByNpc.has(id) ? 2 : 0) | (marketable.has(id) ? 4 : 0);
-  items[id] = [r[I.name], int(r[I.icon]), flags, int(r[I.price]), cat];
+  items[id] = [r[I.name], int(r[I.icon]), flags, int(r[I.price]), cat, patches.get(id) ?? 0];
 }
 
 const meta = { generatedAt: new Date().toISOString(), source: 'thewakingsands/ffxiv-datamining-tc' };
 await mkdir(OUT, { recursive: true });
-await writeFile(join(OUT, 'items.json'), JSON.stringify({ ...meta, items }));
+// 繁中資料裡還沒有的物品:佈局檔用到時,才知道是還沒開放的版本
+const unnamed = unnamedRanges(patches, new Set(item.rows.filter((r) => r[I.name]).map((r) => int(r[0]))));
+await writeFile(join(OUT, 'items.json'), JSON.stringify({ ...meta, items, unnamed }));
 await writeFile(join(OUT, 'dyes.json'), JSON.stringify({ ...meta, dyes: dyes.sort((a, b) => a.shade - b.shade || a.order - b.order) }));
 console.log(`物品 ${Object.keys(items).length} 筆、染劑 ${dyes.length} 種 → public/data/`);
 

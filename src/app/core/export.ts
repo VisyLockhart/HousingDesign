@@ -1,3 +1,4 @@
+import { isUnreleased, patchLabel } from './patch';
 import { PricedRow } from './pricing';
 import { SECTION_LABEL } from './shopping-list';
 
@@ -19,8 +20,8 @@ function dyeText(r: PricedRow): string {
 }
 
 /** 匯出成 CSV(UTF-8 加 BOM,Excel 直接開不會亂碼) */
-export function toCsv(rows: readonly PricedRow[], bought: ReadonlySet<string>): string {
-  const head = ['分類', '物品 ID', '名稱', '數量', '染色或位置', '單價', '價格來源', '小計', '狀態'];
+export function toCsv(rows: readonly PricedRow[], bought: ReadonlySet<string>, server: number): string {
+  const head = ['分類', '物品 ID', '名稱', '數量', '染色或位置', '單價', '價格來源', '小計', '狀態', '版本', '開放'];
   const body = rows.map((r) => [
     SECTION_LABEL[r.section],
     r.itemId,
@@ -31,6 +32,8 @@ export function toCsv(rows: readonly PricedRow[], bought: ReadonlySet<string>): 
     SOURCE_TEXT[r.price.source] + (r.price.world ? `/${r.price.world}` : ''),
     r.total ?? '',
     bought.has(r.key) ? '已購買' : '',
+    r.patch === null ? '' : patchLabel(r.patch),
+    isUnreleased(r.patch, server) ? '尚未開放' : '',
   ]);
   return '﻿' + [head, ...body].map((line) => line.map(csvCell).join(',')).join('\r\n');
 }
@@ -41,7 +44,7 @@ function csvCell(v: unknown): string {
 }
 
 /** 純文字清單(貼到 Discord 或備忘錄用) */
-export function toText(rows: readonly PricedRow[]): string {
+export function toText(rows: readonly PricedRow[], server: number): string {
   const lines: string[] = [];
   let section = '';
   for (const r of rows) {
@@ -51,7 +54,7 @@ export function toText(rows: readonly PricedRow[]): string {
       lines.push(`【${SECTION_LABEL[r.section]}】`);
     }
     const extra = r.section === 'interior' || r.section === 'exterior' ? dyeText(r) : '';
-    lines.push(`${r.name} ×${r.qty}${extra ? `(${extra})` : ''}`);
+    lines.push(`${r.name} ×${r.qty}${extra ? `(${extra})` : ''}${isUnreleased(r.patch, server) ? `[${patchLabel(r.patch!)} 尚未開放]` : ''}`);
   }
   return lines.join('\n');
 }

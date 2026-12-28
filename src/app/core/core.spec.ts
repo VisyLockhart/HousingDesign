@@ -1,7 +1,8 @@
 import { toCsv, toText } from './export';
-import { Dye, GameData, ItemInfo, iconUrl, matchDye } from './game-data';
+import { Dye, GameData, ItemInfo, iconUrl, matchDye, patchOf, toItemInfo } from './game-data';
 import { LayoutFileError, decodeLayoutBytes, normalizeColor, parseLayout } from './layout-file';
 import { MarketPrice, median, summarize } from './market';
+import { CURRENT_PATCH, isUnreleased, laterPatches, patchLabel, restorePatch } from './patch';
 import { priceRow, totals, unitPrice } from './pricing';
 import { buildShoppingList } from './shopping-list';
 import { ShopsFile, coordToFrac, craftOf, exchangesOf, placesOf } from './shops';
@@ -12,7 +13,7 @@ const dyes: Dye[] = [
 ];
 
 const info = (id: number, o: Partial<ItemInfo> = {}): ItemInfo => ({
-  id, name: `物品${id}`, icon: 52000 + id, npcShop: false, marketable: true, priceMid: 0, category: 57, ...o,
+  id, name: `物品${id}`, icon: 52000 + id, npcShop: false, marketable: true, priceMid: 0, category: 57, patch: 7.1, ...o,
 });
 
 const data: GameData = {
@@ -26,6 +27,7 @@ const data: GameData = {
     [5729, info(5729, { name: '素雪白染劑', marketable: false, npcShop: true, priceMid: 216 })],
   ]),
   dyes,
+  unnamed: [[900, 950, 7.4], [951, 951, 7.5]],
   generatedAt: '',
 };
 
@@ -151,6 +153,38 @@ describe('matchDye', () => {
   });
 });
 
+describe('道具版本', () => {
+  it.each([
+    ['已開放的', 7.15, 7.3, false],
+    ['同一版', 7.3, 7.3, false],
+    ['7.15 比 7.2 舊', 7.2, 7.15, true],
+    ['較新的', 7.35, 7.3, true],
+    ['查不到版本當作已開放', null, 7.3, false],
+  ])('%s', (_, patch, server, expected) => expect(isUnreleased(patch, server)).toBe(expected));
+
+  it('繁中資料還沒有的物品從區段查版本', () => {
+    expect([100, 900, 950, 951, 952].map((id) => patchOf(id, data))).toEqual([7.1, 7.4, 7.4, 7.5, null]);
+  });
+
+  it('物品資料的版本 0 或缺少時為 null', () => {
+    expect(toItemInfo(1, ['a', 0, 0, 0, 57, 0]).patch).toBeNull();
+    expect(toItemInfo(1, ['a', 0, 0, 0, 57]).patch).toBeNull();
+    expect(toItemInfo(1, ['a', 0, 0, 0, 57, 7.15]).patch).toBe(7.15);
+  });
+
+  it('選單只列目前版本之後的,由舊到新、不重複', () => {
+    const [a, b] = [CURRENT_PATCH + 0.1, CURRENT_PATCH + 0.2];
+    expect(laterPatches([b, 2, a, CURRENT_PATCH, b])).toEqual([a, b]);
+  });
+
+  it('App 的目前版本追上自選版本後,回到跟隨目前版本', () => {
+    expect(restorePatch(CURRENT_PATCH + 0.1)).toBe(CURRENT_PATCH + 0.1);
+    for (const v of [CURRENT_PATCH, 7, undefined, null, '7.9']) expect(restorePatch(v)).toBeNull();
+  });
+
+  it('整數版本補上 .0', () => expect([7, 7.15].map(patchLabel)).toEqual(['7.0', '7.15']));
+});
+
 describe('iconUrl', () => {
   it('依圖示編號組出資料夾與檔名', () => {
     expect(iconUrl(53286)).toBe('https://v2.xivapi.com/api/asset?path=ui/icon/053000/053286_hr1.tex&format=png');
@@ -261,15 +295,25 @@ describe('totals 與匯出', () => {
   });
 
   it('CSV 有 BOM、標題列,並跳脫逗號', () => {
-    const csv = toCsv(rows, new Set());
+    const csv = toCsv(rows, new Set(), 7.3);
     expect(csv.startsWith('﻿分類,物品 ID,名稱')).toBe(true);
     expect(csv).toContain('室內家具,100,純白隔離牆,4,煤煙黑×2、不染色×1、素雪白(近似)×1,1000,7 日成交中位數,4000,');
-    const tricky = toCsv([{ ...rows[0], name: 'A, "B"' }], new Set());
+    const tricky = toCsv([{ ...rows[0], name: 'A, "B"' }], new Set(), 7.3);
     expect(tricky).toContain(',"A, ""B""",');
   });
 
+  it('匯出標示版本與尚未開放;繁中資料沒有的物品沿用檔案裡的名稱', () => {
+    const layout = parseLayout(JSON.stringify({ interiorFurniture: [{ itemId: 100 }, { itemId: 900, name: 'New Shelf' }] }), 'x.json');
+    const list = buildShoppingList(layout, data).rows.interior.map((r) => priceRow(r, new Map(), 'median', true));
+    const lines = toCsv(list, new Set(), 7.3).split('\r\n');
+    expect(lines[1]).toMatch(/,7\.1,$/);
+    expect(lines[2]).toMatch(/^室內家具,900,New Shelf,.*,7\.4,尚未開放$/);
+    expect(toText(list, 7.3)).toContain('New Shelf ×1(不染色×1)[7.4 尚未開放]');
+    expect(toText(list, 7.4)).not.toContain('尚未開放');
+  });
+
   it('文字清單依分類分段', () => {
-    const text = toText(rows);
+    const text = toText(rows, 7.3);
     expect(text.split('\n')[0]).toBe('【室內家具】');
     expect(text).toContain('【染劑】\n煤煙黑染劑 ×2');
   });
